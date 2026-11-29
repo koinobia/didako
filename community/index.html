@@ -3656,8 +3656,11 @@ function bindOpen(kind, id) {
   BIND.info[id] = info; ls.set(BIND_INFO, JSON.stringify(BIND.info));
   const abs = rel => new URL(rel, location.href).href;
   const motif = (src.b.cover || {}).motif || 'star';
-  const common = () => ({ book: src.b, info: BIND.info[id], logoHtml: window.KoinobiaLogo ? window.KoinobiaLogo.html() : '', symbolSrc: abs('img/covers-print/' + motif + '.webp') });
+  let symbol = abs('img/covers-print/' + motif + '.webp');
+  const common = () => ({ book: src.b, info: BIND.info[id], logoHtml: window.KoinobiaLogo ? window.KoinobiaLogo.html() : '', symbolSrc: symbol });
   window.DidakoBookJob = {
+    // 새 창이 상징 그림을 바탕색에 눌러 붙인 불투명 그림으로 바꿔 끼운다(투명 그림은 PDF를 어떤 보기 프로그램에서 열면 흰 격자선이 생긴다)
+    symbolSrc: symbol, bg: kind === 'cover' ? DidakoBookPrint.coverBg(src.b) : '#ffffff', setSymbol: u => { symbol = u; },
     kind, title: src.b.title + (kind === 'cover' ? ' 표지' : ' 본문'),
     build: memo => kind === 'cover' ? DidakoBookPrint.cover({ ...common(), pages: Number(BIND.pages[id]) || 0 })
       : DidakoBookPrint.body({ ...common(), lessons: src.lessons, md: mdHtml, imgBase: abs('img/books/'), memo, today: new Date() }),

@@ -65,9 +65,20 @@ body { margin: 0; font: 400 14px/1.6 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 
     }
     await Promise.all(imgs.map(im => (im.decode && im.naturalWidth ? im.decode().catch(() => {}) : 0)));
   }
+  // 투명한 그림은 PDF에서 투명도 처리가 들어가 일부 보기 프로그램에 흰 격자선이 생긴다. 바탕색 위에 눌러 붙인 불투명 그림으로 바꿔 쓴다
+  async function flattenSymbol() {
+    if (!job.symbolSrc || !job.bg || !job.setSymbol) return;
+    try {
+      const im = new Image(); im.src = job.symbolSrc; await im.decode();
+      const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+      const x = c.getContext('2d', { alpha: false }); x.fillStyle = job.bg; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0);
+      job.setSymbol(c.toDataURL('image/png'));
+    } catch (e) { /* 실패하면 원래 그림을 그대로 쓴다 */ }
+  }
   const clean = () => { $('#stage').innerHTML = ''; $('#src').innerHTML = ''; };
   document.title = job.title + ' - 디다코';
 
+  await flattenSymbol();
   if (job.kind === 'cover') {
     document.body.classList.add('cover');
     const r = job.build();
