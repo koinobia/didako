@@ -65,6 +65,12 @@ window.DidakoBookPrint = (() => {
     return `<svg viewBox="0 0 117 74" xmlns="http://www.w3.org/2000/svg"><rect width="117" height="74" fill="#fff"/><g fill="#000">${bars}</g>`
       + `<g font-family="IBM Plex Sans KR, sans-serif" font-size="8.4" fill="#000"><text x="2" y="69">${d[0]}</text><text x="${11 + 3}" y="69" textLength="42" lengthAdjust="spacing">${d.slice(1, 7)}</text><text x="${11 + 50}" y="69" textLength="42" lengthAdjust="spacing">${d.slice(7)}</text></g></svg>`;
   }
+  // 표지 바탕색(#rrggbb): 표지 CSS의 color-mix(in srgb, 포인트색 16%, #F7F8F6)와 같은 값. 상징 그림을 이 색 위에 눌러 붙일 때 쓴다(투명 그림이 PDF에서 흰 격자선을 만들지 않게)
+  const coverBg = book => {
+    const A = COLORS[(book.cover || {}).color] || COLORS.amber, F = [0xF7, 0xF8, 0xF6];
+    const a = [1, 3, 5].map(i => parseInt(A.slice(i, i + 2), 16));
+    return '#' + a.map((v, i) => Math.round(v * .16 + F[i] * .84).toString(16).padStart(2, '0')).join('');
+  };
   // 책등 폭(mm): 직접 정한 값이 있으면 그것, 없으면 종이 한 장(2쪽) 0.1mm와 표지 0.4mm로 셈한다(모조지 80g 가정)
   const spineOf = (pages, info) => { const n = Number(info.spine); return n > 0 ? n : Math.max(3, +(pages / 2 * 0.1 + 0.4).toFixed(1)); };
 
@@ -321,5 +327,5 @@ html { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
     return { css, html: outside + inside, title: `${book.title} 표지 B5`, spine, spreadW, spreadH };
   }
 
-  return { body, cover, infoOf, spineOf, isbnOk, isbn13, barcodeSvg, splitTitle, INFO_DEFAULT };
+  return { body, cover, infoOf, spineOf, coverBg, isbnOk, isbn13, barcodeSvg, splitTitle, INFO_DEFAULT };
 })();
