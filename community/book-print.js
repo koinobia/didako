@@ -9,9 +9,11 @@ window.DidakoBookPrint = (() => {
   // 책 정보의 처음 값. 서버에 맡긴 값(info)이 있으면 그것이 우선이다
   // 지은이 소개(표2)와 만든 과정(표3)은 모든 교재에 같은 글로 시작하고, 책 정보 화면에서 교재마다 고친다(2026-11-28, 사용자)
   const AUTHOR_DEFAULT = '이준유 + Claude.ai';
-  const BIO_DEFAULT = '이준유\n학습과학을 전공하는 박사과정에 있으며, 서울 동작구에 있는 대한예수교장로회(합동) 소속 교회에 속해 있습니다. 교회 소그룹이 성경을 함께 묻고 나눌 수 있도록 돕는 앱 디다코를 만들고 있습니다.\nClaude.ai\nAnthropic이 만든 인공지능입니다. 이 책의 원고를 이준유와 함께 썼습니다.';
+  const BIO_DEFAULT = '이준유\n교육데이터과학전공 석사학위를 마친 뒤 학습과학전공 박사과정 중에 있습니다. 현재 에듀테크 기업에서 근무 중이며, 서울 동작구에 소재한 대한예수교장로회(합동) 소속 교회에 속해 있습니다. 서로를 위해 기도할 수 있도록 돕는 앱인 \'코이데\'와, 성경을 함께 묻고 나눌 수 있도록 돕는 앱인 \'디다코\'를 만들고 있습니다.\nClaude.ai\nAnthropic이 만든 인공지능으로, 이준유와 함께 이 책의 원고를 썼습니다.';
   // 만든 과정은 한 줄이 한 단계다. '제목 | 설명'으로 쓰고, 줄 앞에 +를 붙이면 앞 단계와 나란히 서며, ※로 시작하면 아래 덧붙임 글이다
-  const PROCESS_DEFAULT = '기획 | 이준유가 교재의 주제, 방향, 질문의 틀을 정합니다.\n원고 | Claude.ai 에이전트가 과마다 나눠 초안을 씁니다.\n+그림 | 원고에 맞는 그림을 따로 만들어 붙입니다.\n검토 | 다른 에이전트가 원고와 구성을 따로 살핍니다.\n고치기 | 이준유가 읽고 고칩니다.\n앱에 싣기 | 디다코에 올려 앱 화면에서 확인합니다.\n감수 | 교역자 감수를 받습니다. (아직 받기 전입니다)\n※ 성경 본문은 싣지 않고 장절만 적었습니다. 각자 성경을 펴서 읽어 주세요.';
+  const PROCESS_DEFAULT = '기획 | 이준유가 교재의 주제와 신학적 방향, 과 구성, 질문의 틀을 설계합니다.\n원고 | Claude.ai 에이전트가 과별 원고를 나누어 맡아 본문 해설과 질문을 초안으로 작성합니다.\n+그림 | 원고의 장면과 개념에 맞춘 삽화와 지도를 별도 작업으로 제작해 각 과에 배치합니다.\n검토 | 작성과 분리된 에이전트가 원고의 사실 관계, 성경 장절 참조, 구성의 일관성을 교차 검토합니다.\n고치기 | 이준유가 전체를 읽고 고친 뒤, 앱 화면에서 직접 확인하여 교재로 확정합니다.';
+  // 처음 초안 글 그대로 저장된 것은 고치지 않은 것으로 보고 새 글로 바꿔 보인다(2026-11-29)
+  const OLD_BIO = '이준유\n학습과학을 전공하는 박사과정에 있으며, 서울 동작구에 있는 대한예수교장로회(합동) 소속 교회에 속해 있습니다. 교회 소그룹이 성경을 함께 묻고 나눌 수 있도록 돕는 앱 디다코를 만들고 있습니다.\nClaude.ai\nAnthropic이 만든 인공지능입니다. 이 책의 원고를 이준유와 함께 썼습니다.', OLD_PROCESS = '기획 | 이준유가 교재의 주제, 방향, 질문의 틀을 정합니다.\n원고 | Claude.ai 에이전트가 과마다 나눠 초안을 씁니다.\n+그림 | 원고에 맞는 그림을 따로 만들어 붙입니다.\n검토 | 다른 에이전트가 원고와 구성을 따로 살핍니다.\n고치기 | 이준유가 읽고 고칩니다.\n앱에 싣기 | 디다코에 올려 앱 화면에서 확인합니다.\n감수 | 교역자 감수를 받습니다. (아직 받기 전입니다)\n※ 성경 본문은 싣지 않고 장절만 적었습니다. 각자 성경을 펴서 읽어 주세요.';
   const INFO_DEFAULT = { publisher: '', madeAt: '', isbn: '', blurb: '', review: false, guide: true, lines: 2, spine: '', author: AUTHOR_DEFAULT, bio: BIO_DEFAULT, process: PROCESS_DEFAULT };
   // 교재마다 처음부터 들어 있는 표4 소개 글. 서버에 맡긴 글이 있으면 그것이 우선이다
   const BLURB = {
@@ -20,6 +22,8 @@ window.DidakoBookPrint = (() => {
   const infoOf = (bookId, saved) => {
     const i = Object.assign({}, INFO_DEFAULT, saved || {});
     if (!String(i.blurb || '').trim() && BLURB[bookId]) i.blurb = BLURB[bookId];
+    if (i.bio === OLD_BIO) i.bio = BIO_DEFAULT;
+    if (i.process === OLD_PROCESS) i.process = PROCESS_DEFAULT;
     i.lines = [0, 2, 3].includes(Number(i.lines)) ? Number(i.lines) : 2;
     return i;
   };
@@ -289,13 +293,13 @@ html { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
 .in .tx .ttl { font: 700 15pt/1.6 'Gowun Batang'; color: color-mix(in srgb, ${A} 72%, #1b1b1b); margin-bottom: 7mm; }
 .in .tx p + p { margin-top: 2.6mm; } .in .tx p.nm { font-weight: 700; margin-top: 6mm; color: color-mix(in srgb, ${A} 72%, #1b1b1b); } .in .tx .lab2 + .ttl + p.nm { margin-top: 0; }
 .in .fl { margin-top: 5mm; } .in .fl-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3mm; }
-.in .fl-node { background: #fff; border: .3mm solid color-mix(in srgb, ${A} 35%, #fff); border-left: 1.2mm solid ${A}; border-radius: 1.6mm; padding: 2.2mm 3.2mm 2.4mm; break-inside: avoid; }
+.in .fl-node { background: #fff; border: .3mm solid color-mix(in srgb, ${A} 35%, #fff); border-left: 1.2mm solid ${A}; border-radius: 1.6mm; padding: 3.4mm 4mm 3.6mm; break-inside: avoid; }
 .in .fl-node .n { display: block; font: 600 6.4pt/1.2 'IBM Plex Sans KR'; letter-spacing: .22em; color: ${A}; margin-bottom: .6mm; }
-.in .fl-node b { display: block; font: 700 10pt/1.5 'Gowun Batang'; color: #2E261C; }
-.in .fl-node .d { display: block; font: 400 8.6pt/1.55 'Gowun Batang'; color: #4a4137; margin-top: .4mm; }
-.in .fl-arr { height: 5mm; position: relative; }
-.in .fl-arr::before { content: ""; position: absolute; left: 50%; top: 0; width: .3mm; height: 3mm; margin-left: -.15mm; background: ${A}; }
-.in .fl-arr::after { content: ""; position: absolute; left: 50%; top: 2.6mm; margin-left: -1.1mm; border: 1.1mm solid transparent; border-top: 1.5mm solid ${A}; border-bottom: 0; }
+.in .fl-node b { display: block; font: 700 11pt/1.5 'Gowun Batang'; color: #2E261C; }
+.in .fl-node .d { display: block; font: 400 9.2pt/1.65 'Gowun Batang'; color: #4a4137; margin-top: 1mm; }
+.in .fl-arr { height: 6mm; position: relative; }
+.in .fl-arr::before { content: ""; position: absolute; left: 50%; top: 0; width: .3mm; height: 4mm; margin-left: -.15mm; background: ${A}; }
+.in .fl-arr::after { content: ""; position: absolute; left: 50%; top: 3.6mm; margin-left: -1.1mm; border: 1.1mm solid transparent; border-top: 1.5mm solid ${A}; border-bottom: 0; }
 .in .fl-note { margin-top: 5mm; font: 400 8.6pt/1.7 'Gowun Batang'; color: #6b6458; }
 .in .t2 { left: ${B + 20}mm; right: 20mm; } .in .t3 { left: 20mm; right: ${B + 20}mm; }
 .in .tag { position: absolute; left: 0; right: 0; top: ${B + 14}mm; text-align: center; font: 600 7.6pt 'IBM Plex Sans KR'; letter-spacing: .3em; color: ${A}; }
