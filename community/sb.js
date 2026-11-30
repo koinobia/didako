@@ -93,8 +93,15 @@ window.DidakoSb = (() => {
     BACK.forEach(k => q.delete(k));
     const qs = q.toString();
     const dest = location.origin + location.pathname + (qs ? '?' + qs : '');
-    const r = await (await instance()).auth.signInWithOAuth({ provider, options: { redirectTo: dest } });
+    // 아이폰 앱 안의 구글 로그인은 시스템 로그인 창으로 연다(앱 안 웹 화면은 구글이 막는다). 돌아오면 아래 dest로 이어진다(family-native-auth.js)
+    const NA = window.FamilyNativeAuth, nat = !!(NA && NA.uses(provider));
+    const r = await (await instance()).auth.signInWithOAuth({ provider, options: nat ? { redirectTo: NA.redirectTo(), skipBrowserRedirect: true } : { redirectTo: dest } });
     if (r.error) throw fail('bad', '로그인 화면을 열지 못했어요.');
+    if (nat) {
+      const res = await NA.open(r.data && r.data.url, dest);
+      if (res === 'cancel') throw { cancelled: true };
+      if (res !== 'ok') throw fail('bad', '로그인 화면을 열지 못했어요.');
+    }
   }
   async function signOut() {
     try { await (await instance()).auth.signOut(); } catch (e) { /* 이 기기의 세션만 지우면 된다 */ }
