@@ -150,7 +150,7 @@ body.tabs-off .stickbar { bottom: env(safe-area-inset-bottom, 0px); }
 .tabs :is(button, a).pray-tab.on .ic { background: var(--accent); color: var(--on-accent); }
 .tabs :is(button, a).pray-tab.on::after { content: none; }
 /* 모든 화면 폭의 상단 바. 넓은 화면은 글자 메뉴를 쓰고 하단 탭을 숨긴다 */
-.topbar { display: none; position: sticky; top: 0; z-index: 20; height: 52px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.topbar { display: none; position: sticky; top: 0; z-index: 20; height: calc(52px + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); background: var(--surface); border-bottom: 1px solid var(--line); }   /* 아이폰 앱처럼 화면이 상태 막대(시계) 밑까지 이어질 때 위 막대가 시계와 겹치지 않게, 위 안전 여백만큼 내려 앉힌다(교회·공동체 .topbar와 같다) */
 .topbar-in { position: relative; max-width: var(--w-shell); height: 100%; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: .6em; }   /* 막대 높이 52px · 좌우 여백 16px · 칸 사이 .6em은 코이데와 같다(가족 앱 공용 규칙 48번) */
 .brand { display: inline-flex; align-items: center; gap: .45em; padding: .3em 0; min-height: 44px; font: 400 1rem var(--f-body); white-space: nowrap; color: var(--ink); text-decoration: none; }
 .brand > span:last-child { font-family: var(--f-display); font-size: 1.05em; font-weight: 700; }
@@ -199,7 +199,7 @@ body.tabs-off .stickbar { bottom: env(safe-area-inset-bottom, 0px); }
 #setMenu > .mlabel:first-child { font-size: .97rem; font-weight: 600; color: var(--ink); }
 #setMenu { max-height: calc(100dvh - 74px); overflow-y: auto; }
 @media (max-width: 999px) {
-  .topbar { height: 52px; transition: transform .22s ease; }
+  .topbar { height: calc(52px + env(safe-area-inset-top, 0px)); transition: transform .22s ease; }
   .topbar-in { padding-left: 16px; padding-right: 16px; }
   .topnav { display: none; }
   body.tabs-off .topbar { transform: translateY(-100%); }
@@ -2101,7 +2101,7 @@ function viewMore() {
       <a class="gr" href="#/more/guide"><span class="gt"><b>사용법</b></span><span class="ch" aria-hidden="true">›</span></a>
       <a class="gr" href="#/more/feedback"><span class="gt"><b>의견 보내기</b></span><span class="ch" aria-hidden="true">›</span></a>
       <a class="gr" href="https://koinobia.com/privacy/" target="_blank" rel="noopener"><span class="gt"><b>개인정보 처리방침</b></span><span class="ch" aria-hidden="true">›</span></a>
-      <a class="gr" href="#/more/support"><span class="gt"><b>후원 안내</b></span><span class="ch" aria-hidden="true">›</span></a>
+      ${FamilySupport.hidden() ? '' : `<a class="gr" href="#/more/support"><span class="gt"><b>후원 안내</b></span><span class="ch" aria-hidden="true">›</span></a>`}
     </div>`;
   return `<div class="col more">${pageHead('', '더보기')}
     ${LIVE && !sbMode() && ls.get('didako-church-name') ? `<div class="sm" style="margin:-4px 0 12px">${esc((ls.get('didako-church-name') || '') + (ls.get('didako-church-kind') === 'test' ? ' · 테스트' : ''))}</div>` : ''}
