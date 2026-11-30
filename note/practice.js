@@ -14,6 +14,8 @@
     clear: () => mem.clear(), key: () => null, get length() { return mem.size; }
   };
   try { Object.defineProperty(window, 'localStorage', { value: store, configurable: true }); } catch (e) { /* 막히면 기기 저장소를 그대로(index.html이 연습 중에는 쓰지 않는다) */ }
+  // 탐구하기 통독 카드를 덮는 목록 링크는 연습 중에 끈다: 읽기 단추 둘레의 빈틈을 눌러도 목록으로 새지 않게
+  try { const st = document.createElement('style'); st.textContent = '.wk-stretch{pointer-events:none}'; (document.head || document.documentElement).appendChild(st); } catch (e) { /* 못 붙여도 연습은 된다 */ }
   // 로그인한 사람처럼 열리게(이름은 연습용). 진짜 로그인 기록에는 적지 않는다
   mem.set('didako-note-session', JSON.stringify({ name: '나', at: Date.now() }));
   // 시작 화면은 건너뛴다: splash.js는 이 열쇠가 있으면 바로 닫는다
