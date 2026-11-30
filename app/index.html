@@ -3217,7 +3217,7 @@ function moreView() {
         <a class="gr" href="#guide"><span class="gt"><b>사용법</b></span>${chevron}</a>
         <a class="gr" href="#feedback"><span class="gt"><b>의견 보내기</b></span>${chevron}</a>
         <a class="gr" href="https://koinobia.com/privacy/" target="_blank" rel="noopener"><span class="gt"><b>개인정보 처리방침</b></span>${chevron}</a>
-        <a class="gr" href="#support"><span class="gt"><b>후원 안내</b></span>${chevron}</a>
+        ${FamilySupport.hidden() ? '' : `<a class="gr" href="#support"><span class="gt"><b>후원 안내</b></span>${chevron}</a>`}
       </div>
     </div></div>`;
 }
@@ -3269,7 +3269,7 @@ function accountView() {
     <div class="page-top" style="margin-top:8px"><h1>계정과 동기화</h1></div>${card}
     <section class="card"><p class="mlabel">동기화</p><p><b>${syncInfo().on ? '연결됨' : '꺼짐'}</b>${esc(syncInfo().at)}</p>
       <p class="hint">${syncInfo().on ? '기록은 암호화되기 때문에 운영자도 볼 수 없어요. 교회 기록도 노트와 같은 비밀번호로 함께 동기화해요.' : '켜면 기기를 바꿔도 기록이 이어져요. 교회 기록도 노트에서 켜면 함께 동기화해요.'}</p>
-      <p style="margin:.4em 0 0"><a class="quiet-link" href="../note/#/more/sync">디다코 노트에서 켜고 끄기 ›</a></p></section>
+      <a class="btn ghost wide" style="margin-top:14px" href="../note/#/more/sync">디다코 노트에서 켜고 끄기 ›</a></section>
     <button class="logout" type="button" data-act="more-logout">이 기기에서 로그아웃</button>
     ${ACCT.can() ? '<button class="logout danger" type="button" data-act="acct-del-open">계정 탈퇴</button>' : ''}</div>`;
 }

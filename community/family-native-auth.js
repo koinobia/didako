@@ -9,8 +9,8 @@
      const NA = window.FamilyNativeAuth, nat = !!(NA && NA.uses(provider));
      signInWithOAuth({ provider, options: nat ? { redirectTo: NA.redirectTo(), skipBrowserRedirect: true } : { redirectTo: dest } })
      if (nat) { const res = await NA.open(r.data.url, dest); … }   // res: 'ok'(곧 주소가 바뀐다) · 'cancel' · 'fail'
-   돌아올 주소 `didako://auth`는 Supabase 화면 Authentication › URL Configuration › Redirect URLs에 더해 둬야 한다(docs/setup.md).
-   다른 앱(코이데)이 쓸 때는 페이지에서 window.FAMILY_APP_SCHEME = 'koide'처럼 먼저 정한다. */
+   돌아올 주소는 이미 허락된 `https://didako.koinobia.com/note/auth-return.html`이고, 이 페이지가 `didako://auth`로 앱에 넘겨 준다(Supabase에 따로 더할 것 없음).
+   다른 앱(코이데)이 쓸 때는 페이지에서 window.FAMILY_APP_SCHEME = 'koide', window.FAMILY_AUTH_RETURN = '<코이데 다리 페이지 주소>'처럼 먼저 정한다. */
 (function () {
   var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.familyAuth;
   var SCHEME = window.FAMILY_APP_SCHEME || 'didako';
@@ -20,7 +20,9 @@
 
   // 이 로그인 방법을 시스템 창으로 열어야 하는지(앱 안이고, 정해 둔 방법일 때만)
   function uses(provider) { return !!h && NATIVE.indexOf(provider) >= 0; }
-  function redirectTo() { return SCHEME + '://auth'; }
+  // 로그인 서버(Supabase)에 알려 줄 "돌아올 주소". 이미 허락된 웹 주소(https://didako.koinobia.com/**)의 중간 다리 페이지 auth-return.html로 돌아오면,
+  // 그 페이지가 곧바로 `didako://auth?code=…`로 넘겨서 로그인 창이 닫힌다. 그래서 Supabase에 `didako://auth`를 따로 더해 두지 않아도 된다(더해 두어도 상관없다).
+  function redirectTo() { return window.FAMILY_AUTH_RETURN || 'https://didako.koinobia.com/note/auth-return.html'; }
 
   // 시스템 로그인 창을 연다. dest: 로그인이 끝난 뒤 원래 돌아가야 할 웹 주소(지금까지 redirectTo로 넘기던 것)
   function open(url, dest) {
