@@ -2854,7 +2854,9 @@ function lvFirstBack() {
 // 디다코 교회 안내(코이데 안내 화면 cintro와 같은 모양·같은 흐름, 앱 이름과 앱 고유 내용만 다르다): 교회에 들어오지 않은 사람에게
 // 역할별로 하는 일·지키는 것·쓰려면·이용료를 보이고, 교역자는 여기서 신청서를 쓴다. 다음에 보인다: 로그인 전 안내 링크(?cinfo), 로그인 뒤 교회 코드 화면의
 // "디다코 교회 안내 보기", 서버의 교회 문이 닫혀 있을 때(LV.closed). 신청 상태(LV.ap)는 applyState가 준다: open(신청을 받는지)·mine(내 신청)·auth(로그인했는지)
-const cinfoText = () => '우리 교회 말씀 나눔을 함께하는 앱이에요. 신청한 교회만 쓸 수 있어요: ' + location.origin + location.pathname + '?cinfo';
+// 남에게 보내는 링크는 늘 공개 웹 주소로 만든다. 아이폰 앱은 웹 파일을 앱 안에 넣어 쓰므로 주소가 capacitor://localhost/…가 되는데, 그 주소는 받는 사람이 열 수 없다
+const webBase = () => (location.protocol === 'capacitor:' ? 'https://didako.koinobia.com' : location.origin) + location.pathname;
+const cinfoText = () => '우리 교회 말씀 나눔을 함께하는 앱이에요. 신청한 교회만 쓸 수 있어요: ' + webBase() + '?cinfo';
 // 안내 화면 안에서 고른 것이 바뀔 때는 맨 위로 올리지 않고 그 자리에서 다시 그린다(코이데와 같다)
 function introRedraw() { const y = window.scrollY; route(false); window.scrollTo(0, y); }
 function introView() {
@@ -7641,12 +7643,12 @@ if (ADL) Object.assign(acts, {
     })();
   },
   'adl-unleave'(e, el) { adlRun('adUnleave', { fam: el.dataset.v }, '되돌렸어요'); },
-  'adl-copy'(e, el) { adlCopy(location.origin + location.pathname + '?join=' + encodeURIComponent(el.dataset.v), '링크를 복사했어요'); },
+  'adl-copy'(e, el) { adlCopy(webBase() + '?join=' + encodeURIComponent(el.dataset.v), '링크를 복사했어요'); },
   'adl-renew'(e, el) { adlRun('adInviteRenew', { room: el.dataset.v || null }, '새 링크를 만들었어요'); },
   'adl-unlink-staff'(e, el) { adlRun('adUnlink', { link: el.dataset.v }, '연결을 해제했어요'); },
   'adl-staff-end'(e, el) { AD.ask = 'staffend:' + el.dataset.v; adRedraw('[data-act="ad-ask-yes"]'); },
   'adl-admin-invite'() { adlRun('adAdminInvite', {}, '초대 링크를 만들었어요'); },
-  'adl-admin-link'(e, el) { adlCopy(location.origin + location.pathname + '?setup=' + encodeURIComponent(el.dataset.v), '초대 링크를 복사했어요'); },
+  'adl-admin-link'(e, el) { adlCopy(webBase() + '?setup=' + encodeURIComponent(el.dataset.v), '초대 링크를 복사했어요'); },
   'adl-admin-remove'(e, el) { AD.ask = 'adm:' + el.dataset.v; adRedraw('[data-act="ad-ask-yes"]'); },
   'adl-admin-cancel'(e, el) { adlRun('adAdminRemove', { token: el.dataset.v }, '초대 링크를 취소했어요'); },
   'adl-dept-close'(e, el) { AD.ask = 'dclose:' + el.dataset.v; adRedraw('[data-act="ad-ask-yes"]'); },
