@@ -1753,7 +1753,8 @@ function cmRenameCheck() {
 // 이름표 글: 승인 기다림 · 모임장 · 회원. 끝난 곳(끝나는 날 지남·끝맺음)은 "끝남", 운영자가 닫은 곳은 "닫힘"
 const cmTagText = g => g.wait ? '승인 기다림' : g.state === '닫음' ? '닫힘' : (g.state === '끝남' || g.state === '끝맺음') ? '끝남' : g.role === 'leader' ? '모임장' : '회원';
 const cmUntil = g => { const d = new Date(g.invite.made + CM_DAYS * 86400000); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
-const cmLink = g => new URL('./?join=' + g.invite.code, location.href).href;
+// 남에게 보내는 링크는 늘 공개 웹 주소로 만든다. 아이폰 앱은 웹 파일을 앱 안에 넣어 쓰므로 주소가 capacitor://localhost/…가 되는데, 그 주소는 받는 사람이 열 수 없다
+const cmLink = g => new URL('./?join=' + g.invite.code, location.protocol === 'capacitor:' ? 'https://didako.koinobia.com' + location.pathname : location.href).href;
 const cmEndText = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${m[1]}년 ${Number(m[2])}월 ${Number(m[3])}일까지` : ''; };
 // 책장의 바탕 책(질문으로 묵상하기 연재와 디다코 기본 교재). 모임장이 쓴 교재는 공동체마다 따로 얹는다
 //  FILE_GUIDES는 공개 연재(walks-books.js)의 질문 자료뿐이다. 디다코 기본 교재의 질문 자료는 공개 파일에 없고 서버에서만 받는다(아래 GSRV)
