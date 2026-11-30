@@ -68,6 +68,7 @@ h2 { font-size: 1.05em; margin: 0; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin: 12px 0; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4em; min-height: 44px; padding: 0 1.1em; border-radius: 12px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer; }
 .btn.small { min-height: 36px; padding: 0 .8em; font-size: .88em; border-radius: 10px; }   /* 끝맺기·나가기처럼 되돌리기 어려운 단추(코이데 .btn.danger와 같다) */
+a.btn { text-decoration: none; }   /* 링크로 만든 단추(계정과 동기화의 '디다코 노트에서 켜고 끄기')에 밑줄이 생기지 않게. 교회 화면 app/index.html과 같다 */
 .cm-pick { display: grid; gap: 8px; margin: .6em 0; }
 .cm-manage { display: grid; gap: 14px; margin: .2em 0 0; }   /* 공동체 관리 시트: 단추가 세로로 한 줄씩 꽉 차게(코이데 kc-panel과 같다) */
 .cm-manage .link { align-self: center; }
@@ -2985,7 +2986,7 @@ function moreView() {
         <a class="gr" href="#guide"><span class="gt"><b>사용법</b></span>${chevron}</a>
         <a class="gr" href="#feedback"><span class="gt"><b>의견 보내기</b></span>${chevron}</a>
         <a class="gr" href="https://koinobia.com/privacy/" target="_blank" rel="noopener"><span class="gt"><b>개인정보 처리방침</b></span>${chevron}</a>
-        <a class="gr" href="#support"><span class="gt"><b>후원 안내</b></span>${chevron}</a>
+        ${FamilySupport.hidden() ? '' : `<a class="gr" href="#support"><span class="gt"><b>후원 안내</b></span>${chevron}</a>`}
       </div>
       ${isAppAdmin() ? `<div class="gl">앱 관리</div><div class="gc">${linkRow('디다코 교재 만들기', '', '#admin/books')}</div>` : ''}
     </div></div>`;
@@ -3084,7 +3085,7 @@ function accountView() {
     <div class="page-top" style="margin-top:8px"><h1>계정과 동기화</h1></div>${card}
     <section class="card"><p class="mlabel">동기화</p><p><b>${i.on ? '연결됨' : '꺼짐'}</b>${esc(i.at)}</p>
       <p class="hint">${i.on ? '기록은 암호화되기 때문에 운영자도 볼 수 없어요.' : '켜면 기기를 바꿔도 기록이 이어져요.'}</p>
-      <p style="margin:.4em 0 0"><a href="../note/#/more/sync">디다코 노트에서 켜고 끄기 ›</a></p></section>
+      <a class="btn ghost wide" style="margin-top:14px" href="../note/#/more/sync">디다코 노트에서 켜고 끄기 ›</a></section>
     <button class="logout" type="button" data-act="sb-logout">이 기기에서 로그아웃</button>
     <button class="logout danger" type="button" data-act="acct-del-open">계정 탈퇴</button></div>`;
 }
