@@ -130,7 +130,6 @@ textarea.field { resize: none; line-height: 1.6; }
 :root[data-mode="dark"] .kakao.sso-apple { background: #FFFFFF; color: #000000; }
 .col { max-width: var(--w-page); margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-right, 0px)) calc(120px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 .back-row { display: flex; align-items: center; }
-.h1 { font: 700 1.375rem/1.4 var(--f-display); margin: 0; }
 .col.more { max-width: var(--w-page); }
 /* 탭 첫 화면 제목 줄: 높이 44px, 세로 가운데. 오른쪽 칸(날짜·돋보기·종류 전환)이 있어도 없어도 제목의 자리가 같다 */
 .page-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; }
@@ -170,7 +169,7 @@ body.tabs-off .stickbar { bottom: env(safe-area-inset-bottom, 0px); }
 .menu .mlabel, .ex .mlabel { font-size: .84em; font-weight: 600; color: var(--ink-2); margin: .6em .7em .3em; }
 .menu .seg { margin: 0 .3em .3em; }
 .topbar:not([hidden]) { display: block; }
-@media (min-width: 1000px) { .tabs { display: none !important; } .col { padding-top: 28px; padding-bottom: 56px; } .h1 { font-size: 1.625rem; } }
+@media (min-width: 1000px) { .tabs { display: none !important; } .col { padding-top: 28px; padding-bottom: 56px; } }
 
 .top-actions { display: flex; align-items: center; gap: .6em; margin-left: auto; }
 .top-actions .ic-btn { margin-left: 0; }
@@ -1881,7 +1880,7 @@ const HEAD_ICON = {
     <path d="M40 26v13l4-3 4 3V26" fill="currentColor" fill-opacity=".28"/>
     </g></svg></span>`
 };
-const pageHead = (ic, title, right) => `<div class="page-top"><h1 class="h1">${title}${ic ? ` ${HEAD_ICON[ic]}` : ''}</h1>${right || ''}</div>`;
+const pageHead = (ic, title, right) => `<div class="page-top"><h1 class="fsh-tab">${title}${ic ? ` ${HEAD_ICON[ic]}` : ''}</h1>${right || ''}</div>`;
 // 지난 질문 한 줄: 누르면 그 질문이 펴진다. on은 지금 펴 둔 줄
 const pastCard = (p, on) => `<button class="pcard card${on ? ' on' : ''}" type="button" data-act="past-item" data-d="${p.date}"${on ? ' aria-current="true"' : ''}><div class="d">${dLine(p.d)}${p.rel ? ' · ' + p.rel : ''}</div><div class="pq">${esc(p.q)}</div><div class="sm">${esc(p.ref)} · ${esc(p.asker)}</div></button>`;
 // 넓은 화면 왼쪽의 지난 질문 목록: 어제부터 7일, 맨 아래에 모두 보기 링크. on은 지금 펴 둔 날, more는 링크가 가는 곳
@@ -1931,7 +1930,7 @@ function viewPast(ym) {
   }
   return `<div class="col">
     <div class="back-row"><a class="tx" href="#/today" style="padding-left:0">← 오늘의 질문</a></div>
-    <h1 class="h1" style="margin-top:2px">지난 질문</h1>
+    <h1 class="fsh-tab" style="margin-top:2px">지난 질문</h1>
     ${nav}${cards}
   </div>`;
 }
@@ -1963,7 +1962,7 @@ function viewAll(season) {
   const chips = `<div class="chips" role="group" aria-label="절기 고르기">${Object.entries(SEASON_NAMES).map(([key, name]) => `<button class="flt${key === season ? ' on' : ''}" type="button" aria-pressed="${key === season}" data-act="all-season" data-season="${key}">${name}</button>`).join('')}</div>`;
   const rows = Q.today[season].map((q, i) => `<button class="pcard card" type="button" data-act="all-question" data-season="${season}" data-item="${i + 1}"><div class="d">${esc(q.label)}${questionKey(q) === questionKey(today) ? ' · 오늘' : ''}</div><div class="pq">${esc(q.q)}</div><div class="sm">${esc(q.ref)} · ${esc(q.asker)}</div></button>`).join('');
   if (wide) return `<div class="t8">${pastSide('', '')}<div class="t8-main"><div class="t8-in">${pageHead('bubble', '모든 질문', '<a class="tx" href="#/today" style="padding:0">← 오늘의 질문</a>')}${chips}${rows}</div></div></div>`;
-  return `<div class="col"><div class="back-row"><a class="tx" href="#/today" style="padding-left:0">← 오늘의 질문</a></div><h1 class="h1">모든 질문</h1>${chips}${rows}</div>`;
+  return `<div class="col"><div class="back-row"><a class="tx" href="#/today" style="padding-left:0">← 오늘의 질문</a></div><h1 class="fsh-tab">모든 질문</h1>${chips}${rows}</div>`;
 }
 // viewQ는 내 기록의 질문 화면이므로 절기별 질문 화면은 따로 둔다.
 function viewTodayQ(season, item) {
