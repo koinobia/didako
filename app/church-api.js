@@ -16,6 +16,7 @@
 //   bookSave → didako_ch_book_save · bookClose → didako_ch_book_close · bookDelete → didako_ch_book_delete(027) · bookCopy → didako_ch_book_copy · basicImport → didako_ch_basic_import
 //   lessonSave → didako_ch_lesson_save · lessonStatus → didako_ch_lesson_status · lessonDelete → didako_ch_lesson_delete
 //   baseList(새 길에만 있는 일) → didako_base_list(supabase/005·007, 디다코 공동체와 같은 함수): 디다코 기본 교재 가져오기 목록이 앱 관리자의 숨김·삭제·고친 판을 따르게 한다
+//   baseGuides(새 길에만 있는 일, 2026-11-30) → didako_base_guides(supabase/034): 기본 교재 한 권의 본문(과별 질문 자료). 교회에 연결된 사람(열람 자격)에게만 서버가 준다. 가져오기를 누를 때 한 번 받아 메모리에만 둔다
 //   관리 화면(3단계-4가, supabase/012): adCtx → didako_ch_ops_ctx · adRoster → didako_ch_roster · adPending → didako_ch_pending(부서) · adInvites → didako_ch_invites
 //    · adDecide·adApproveAll·adUnlink → didako_ch_decide·approve_all·unlink(부서) · adRoomSave → didako_ch_room_save · adPersonAdd·adPeopleAdd → didako_ch_person_add·people_add
 //    · adRole·adMove·adLeave·adUnleave·adAdminFlag → didako_ch_roster_role·move·leave·unleave·admin · adRoleSet(교재 담당) → didako_ch_role_set
@@ -85,6 +86,18 @@ window.didakoChurchApi = (() => {
           stages: arr(g.stages).filter(isObj).slice(0, 30).map((st, i) => ({ name: str(st.name), qs: arr(st.qs).filter(isObj).slice(0, 100).map((q, j) => baseQ(q, 'q' + L.no + '-' + i + '-' + j)) })),
           triple: arr(g.triple).filter(isObj).slice(0, 6).map((t, i) => ({ id: qid(t.id, 't' + L.no + '-' + i), who: str(t.who), t: str(t.t) })) };
       });
+    });
+    return out;
+  }
+  // 기본 교재 본문(didako_base_guides의 답 { guides: { 과 번호: 질문 자료 } })을 baseOf가 만드는 것과 같은 모양({ '교재id:과번호': 질문 자료 })으로 바꾼다
+  function baseGuidesOf(res, id) {
+    const out = {}, gm = isObj(res) && isObj(res.guides) ? res.guides : {};
+    Object.keys(gm).forEach(k => {
+      if (!/^[1-9][0-9]{0,2}$/.test(k) || !isObj(gm[k])) return;
+      const g = gm[k], no = Number(k);
+      out[id + ':' + no] = { guide: str(g.guide),
+        stages: arr(g.stages).filter(isObj).slice(0, 30).map((st, i) => ({ name: str(st.name), qs: arr(st.qs).filter(isObj).slice(0, 100).map((q, j) => baseQ(q, 'q' + no + '-' + i + '-' + j)) })),
+        triple: arr(g.triple).filter(isObj).slice(0, 6).map((t, i) => ({ id: qid(t.id, 't' + no + '-' + i), who: str(t.who), t: str(t.t) })) };
     });
     return out;
   }
@@ -187,6 +200,8 @@ window.didakoChurchApi = (() => {
       case 'lessonDelete': return rpc('didako_ch_lesson_delete', { p_book: uuid(body.bookId, '교재를 찾지 못했어요.'), p_no: lessonNo(body.no) });
       // 디다코 기본 교재 가져오기 목록: 앱 관리자가 서버에서 숨기거나 지운 교재와 고친 판(공동체와 같은 didako_base_list). 화면이 앱 파일 판과 맞춘다
       case 'baseList': return baseOf(await rpc('didako_base_list'));
+      // 기본 교재 한 권의 본문(supabase/034): 자격이 없거나 서버에 아직 없으면 서버가 쉬운 글과 함께 거절한다(code 'bad')
+      case 'baseGuides': { const id = bid(body.bookId); if (!id) throw err('bad', '교재를 찾지 못했어요.'); return { guides: baseGuidesOf(await rpc('didako_base_guides', { p_book: id }), id) }; }
       case 'logout': await window.DidakoSb.signOut(); return {};
       // 관리 화면(3단계-4가, supabase/012). dept는 보고 있는 부서 id, fam은 가정 id, link는 연결 줄 id, room은 사랑방 id(모두 uuid)
       case 'adCtx': return rpc('didako_ch_ops_ctx', { p_dept: body.dept ? uuid(body.dept, '맡은 부서가 아니에요.') : null });
