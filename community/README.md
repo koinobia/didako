@@ -8,7 +8,7 @@
 - 노트·교회에서 공동체로 오면 세 겹 끈과 '디다코 공동체' 전환 화면을 1.5초 보여 줘요(움직임 줄이기는 0.6초). 같은 곳을 새로고침하면 조용히 열려요.
 - 위쪽 이름표는 공동체 이름과 역할이고, 누르면 내 공동체 사이를 바꿔요. 데모에는 모임장인 곳(금요 말씀 모임)과 회원인 곳(새벽 창세기 모임)이 들어 있어요.
 - 첫 접속(`#start/list`, `#start/new`, `#start/join`, `#start/wait`): 내 공동체 목록, 공동체 만들기, 초대 링크로 들어오기 신청.
-- 책장: 질문으로 묵상하기 연재(`../note/walks-data.js`를 `walks-books.js`가 교재 모양으로 바꿔요) + 디다코 기본 교재(`book-trinity.js`, `book-family.js`, `book-jesus-walk.js`, `book-hebrew-eyes.js`, `book-second-temple.js`, `book-feasts.js`, `book-gospel.js`, `book-lords-prayer.js`, `book-creeds.js`, `book-church-path-1.js`, `book-church-path-2.js`, `book-church-path-3.js`, `book-church-path-4.js`, `book-church-path-5.js`, `book-heresy.js`) + 모임장이 이 공동체에서 쓴 교재. 지금 읽는 책과 과는 모임장만 바꿔요.
+- 책장: 질문으로 묵상하기 연재(`../note/walks-data.js`를 `walks-books.js`가 교재 모양으로 바꿔요) + 디다코 기본 교재 15권(제목·표지·과 목록은 공개 목차 파일 `books-outline.js`, 과별 질문 자료는 서버) + 모임장이 이 공동체에서 쓴 교재. 지금 읽는 책과 과는 모임장만 바꿔요.
 - 교재 관리와 과 편집은 모임장만 열어요. 배포·공개 범위·대상 모임이 없고, 쓰면 그 공동체 책장에 바로 보여요. 쓴 교재는 그 공동체 안에서만 보여요. 한 공동체의 교재는 5권까지(복제한 교재도 세요)이고, 지금 읽는 책은 지울 수 없어요. 실제 서버에서는 교재 한 권을 통째로 서버에 저장해요(`supabase/004_didako_community_book.sql`).
 - 배포, 사랑방 전체 보기, 관리(부서 관리, 교회 전체, 연도 개편) 화면은 없어요.
 - 기록은 이 기기에만 남아요. 디다코 노트의 동기화에 맡기지 않아요.
@@ -20,11 +20,11 @@
 - `sb.js`: Supabase 로그인과 서버 함수 부르기(`window.DidakoSb`). 로그인은 디다코 노트와 같은 세션 자리(`didako-note-sb`)를 함께 써요. supabase-js는 `../note/vendor/supabase.js`를 늦게 불러와요.
 - `cm-api.js`: 서버 답을 데모 자료 모양으로 바꾸는 얇은 층(`window.DidakoCm`).
 - `walks-books.js`: 데모 자료에서 교회 것(예시 교재, 명단, 관리)을 빼고 연재를 꽂아요.
-- `demo-data.js`, `covers.js`, `design-styles.css`, `book-*.js`, `img/`, `icons/`: 교회 앱과 같은 파일이에요.
+- `demo-data.js`, `covers.js`, `design-styles.css`, `books-outline.js`, `img/`, `icons/`: 교회 앱과 같은 파일이에요(`books-outline.js`는 `docs/basic-books/dist/`의 교재 원본에서 `docs/basic-books/make-outline.js`로 만든 목차 파일이라 손으로 고치지 않아요).
 - `sw.js`: `CACHE`는 `didako-cm-v○`. `community/` 파일을 바꾸면 하나 올려요.
 
 저장 자리는 모두 `didako-cm-`로 시작해서 교회 앱의 기록과 섞이지 않아요. 화면 설정(`didako-note-display`)만 노트·교회와 함께 써요.
 
 실제 서버에서 더 쓰는 저장 자리: `didako-cm-sbh`(로그인한 계정의 해시. 계정 번호 대신 둬요), `didako-cm-sb-cache.해시`(계정마다 내 공동체의 마지막 답 사본. 인터넷이 없어도 먼저 그려요), `didako-cm-join`(초대 링크로 받은 토큰. 로그인하러 다녀와도 남게 둬요), `didako-cm-sb-books.해시.공동체 id`(그 공동체 교재의 마지막 받은 사본), `didako-cm-mg-unsaved.b.공동체 id.교재 id`(저장하지 못한 교재 글의 임시 보관. 다시 저장하면 지워요). 로그아웃하면 사본과 임시 보관을 지워요. 로그인 세션 `didako-note-sb`는 노트와 함께 써요.
 
-기본 교재 본문(과별 질문 자료, 2026-11-30): 서버(`didako_base_guides`, `supabase/034`)가 로그인한 공동체·교회 분께만 줘요. 책마다 받아 `didako-cm-base-guides.해시.교재 id`에 사본으로 두고(로그아웃·계정이 바뀔 때 지워요), 인터넷이 없으면 사본으로 열어요. 이번 단계는 `book-*.js` 파일이 그대로 있어 서버에서 못 받은 책은 파일로 읽어요. 앱 관리자는 디다코 교재 만들기 맨 위 카드에서 본문을 서버로 올려요(`docs/setup.md` 3-23).
+기본 교재 본문(과별 질문 자료, 2026-11-30): 서버(`didako_base_guides`, `supabase/034`)가 로그인한 공동체·교회 분께만 줘요. 책마다 받아 `didako-cm-base-guides.해시.교재 id`에 사본으로 두고(로그아웃·계정이 바뀔 때 지워요), 인터넷이 없으면 사본으로 열어요. 질문 자료는 공개 파일에 없어요(2026-11-30, `book-*.js` 15개는 `docs/basic-books/dist/`로 옮겼어요). 서버에서 못 받으면 읽는 화면에 안내와 [다시 불러오기]가 떠요. 미리 보기(`?demo`)는 서버가 없어서 기본 교재 본문이 비어 있어요(`docs/setup.md` 3-23).
