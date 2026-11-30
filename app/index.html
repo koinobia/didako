@@ -1655,7 +1655,36 @@ const BASIC = LIVE && !CHURCH_ON ? { books: BASIC_FILE.books.filter(b => b.start
 function basicApply(r) {
   const hide = r ? new Set([...r.hidden, ...r.removed]) : new Set(), shown = new Set(r && Array.isArray(r.shown) ? r.shown : []);
   BASIC.books = BASIC_FILE.books.filter(b => !hide.has(b.id) && (b.startHidden !== true || shown.has(b.id))).map(b => (r && r.books.find(o => o.id === b.id)) || b);
-  BASIC.guides = Object.assign({}, BASIC_FILE.guides, r ? r.guides : {});
+  BASIC_EDIT = r ? r.guides : {};
+  BASIC.guides = Object.assign({}, BASIC_FILE.guides, BASIC_SRV, BASIC_EDIT);
+}
+// 기본 교재 본문(과별 질문 자료, 2026-11-30, supabase/034): 목차는 공개 파일(BASIC_FILE)에 있고, 질문 자료는 서버(didako_base_guides)가 교회에 연결된 사람에게만 준다.
+//  [가져오기]를 누르면 그 책 한 권을 받아 메모리(BASIC_SRV)에만 둔다(이 기기에 사본을 두지 않는다. 가져오기 한 번이면 끝이라서). 앱 관리자가 고친 판(BASIC_EDIT)이 있으면 그것이 앞선다.
+//  이번 단계에는 book-*.js 파일이 그대로 있어서, 서버에서 못 받은 책은 파일 판으로 가져온다(다음 PR에서 파일과 이 폴백을 지운다)
+let BASIC_EDIT = {};
+const BASIC_SRV = {}, BASIC_SRV_OK = new Set(), BASIC_SRV_RUN = {};
+// 한 권을 받는다. 받았거나 새 길이 아니면 '', 못 받았으면 서버가 준 쉬운 글(없으면 기본 글)
+function basicGuides(id) {
+  if (!CHURCH_ON || BASIC_SRV_OK.has(id)) return Promise.resolve('');
+  if (BASIC_SRV_RUN[id]) return BASIC_SRV_RUN[id];
+  return (BASIC_SRV_RUN[id] = (async () => {
+    try {
+      const r = await api('baseGuides', { bookId: id });
+      Object.keys(BASIC_SRV).filter(k => k.startsWith(id + ':')).forEach(k => { delete BASIC_SRV[k]; });
+      Object.assign(BASIC_SRV, r && r.guides ? r.guides : {});
+      BASIC_SRV_OK.add(id);
+      BASIC.guides = Object.assign({}, BASIC_FILE.guides, BASIC_SRV, BASIC_EDIT);
+      return '';
+    } catch (err) {
+      if (err && err.cancelled) throw err;
+      return (err && err.message) || '본문을 불러오지 못했어요. 잠시 뒤 다시 해 주세요.';
+    } finally { delete BASIC_SRV_RUN[id]; }
+  })());
+}
+// 가져오기 앞에서: 받고, 못 받았는데 파일 판도 없으면 쉬운 글로 멈춘다
+async function basicGuidesNeed(id) {
+  const msg = await basicGuides(id);
+  if (msg && !Object.keys(BASIC.guides).some(k => k.startsWith(id + ':'))) throw { code: 'bad', message: msg };
 }
 
 // 이용 통계 끄기(더보기 › 앱 설정): 이 기기에만 기억한다. 노트·공동체·교회가 같은 주소라 키 하나를 함께 쓴다. '1'이면 끈 것. 사용 기록을 붙일 때(설계서 3장) 이 값이 '1'이면 모으지도 보내지도 않는다
@@ -2420,7 +2449,7 @@ function liveReset() {
   Object.keys(LS.timers).forEach(k => clearTimeout(LS.timers[k])); LS.timers = {}; LS.busy = {}; LS.again = {};
   LV.eraseReq = null;
   LV.writer = false; LV.writeDepts = []; LV.hold = []; LV.booksOk = false; LV.booksWork = null; LV.basicOk = false; LV.basicWork = null;
-  if (CHURCH_ON) { BASIC.books = []; BASIC.guides = {}; }
+  if (CHURCH_ON) { BASIC.books = []; BASIC.guides = {}; BASIC_EDIT = {}; Object.keys(BASIC_SRV).forEach(k => { delete BASIC_SRV[k]; }); BASIC_SRV_OK.clear(); }
   MG = null; DATA.books = []; DATA.guides = {}; DATA.roomBook = '';
 }
 
@@ -7359,6 +7388,7 @@ if (LIVE) {
     // 디다코 기본 교재 가져오기: 확인 한 번 → 우리 교회 교재로 복제(모든 과가 준비 중, 출처가 남는다)
     'mg-basic'(e, el) {
       const src = BASIC.books.find(b => b.id === el.dataset.v); if (!src || !canManage()) return;
+      basicGuides(src.id).catch(() => {});   // 확인하는 동안 본문을 미리 받아 둔다
       const list = LV.writeDepts, def = liveDefaultDept();
       openSheet(sheetHead('디다코 기본 교재 가져오기') + `<p><b>${esc(src.title)}</b></p><p>우리 교회 교재로 복제돼요. 모든 과가 준비 중으로 들어오고, 읽고 고친 뒤 배포해요.</p>`
         + (list.length > 1 ? `<div class="keep-form"><div><label for="mgBasicDept">대상 모임</label><select class="field" id="mgBasicDept">${list.map(d => `<option value="${esc(d.id)}"${d.id === def ? ' selected' : ''}>${esc(d.name)}</option>`).join('')}</select></div></div>` : '')
@@ -7367,6 +7397,7 @@ if (LIVE) {
     'mg-basic-do': mgRun(async (e, el) => {
       const src = BASIC.books.find(b => b.id === el.dataset.v); if (!src || !canManage()) return;
       const sel = $('#mgBasicDept'), deptId = sel ? sel.value : liveDefaultDept();
+      await basicGuidesNeed(src.id);   // 본문을 서버에서 받은 뒤에 보낸다(못 받고 파일 판도 없으면 쉬운 글로 멈춘다)
       const lessons = src.lessons.map(L => {
         const g = BASIC.guides[src.id + ':' + L.no] || { stages: [], triple: [] };
         return { name: L.name, ref: L.ref, intro: L.intro || '', body: L.body || '', wrap: L.wrap || '', guide: g.guide || '', stages: g.stages, triple: g.triple && g.triple.length ? g.triple : mgNewTriple() };
