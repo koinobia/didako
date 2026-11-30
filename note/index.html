@@ -161,7 +161,7 @@ body.tabs-off .stickbar { bottom: env(safe-area-inset-bottom, 0px); }
 .topnav { display: flex; align-items: center; gap: .2em; margin-left: 1.2em; }
 @media (min-width: 1000px) { .col.more { max-width: var(--w-shell); } }   /* 첫 화면(탭 화면) 폭 1160px: 코이데 노트와 같다. 하위 페이지는 .col의 640px(--w-page) */
 .tm { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 12px; border-radius: 10px; background: none; border: 0; font: 500 .875rem var(--f-body); color: var(--ink-2); white-space: nowrap; text-decoration: none; }
-.tm.on { background: var(--accent-soft); color: var(--accent-deep); font-weight: 700; }
+/* 위쪽 메뉴 글자 모양(.topnav 안 .tm)은 공용 family-subhead.js가 정한다. 아래 .tm는 설정 톱니(.tm.ic-btn)를 위한 것 */
 .tm.ic-btn { width: 44px; padding: 0; color: var(--ink); margin-left: auto; font-size: 1rem; }
 .tm.ic-btn .ic { width: 1.35em; height: 1.35em; }
 .menu { position: absolute; top: calc(100% + 6px); right: 16px; width: min(300px, calc(100vw - 32px)); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 16px 40px -12px var(--shadow); padding: .5em; z-index: 25; }
