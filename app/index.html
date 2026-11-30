@@ -3416,7 +3416,7 @@ const mgCurrent = () => { const a = parseHash().arg; return a && a.startsWith('m
 function manageView(arg) {
   if (!canManage()) return `<div class="page-top"><h1>교재 관리</h1></div><section class="card calm"><p class="calm-t">${LIVE ? '교재를 꾸리는 분이 여는 화면이에요' : '목사님과 관리자가 여는 화면이에요'}</p>${LIVE ? '' : '<p class="soft" style="margin:0">데모 설정에서 역할을 목사님이나 관리자로 바꿔 보세요.</p>'}<a class="btn ghost" href="#more">더보기로 돌아가기</a></section>`;
   if (arg && arg.startsWith('mb-')) { const b = mgBook(arg.slice(3)); if (b) return mgBookView(b); }
-  if (arg && arg.startsWith('mxb-')) { const b = mgBook(arg.slice(4)); if (b) return mgBookView(b); }   // 교재 전체 인쇄는 없다(2026-11-30). 옛 주소는 교재 화면으로 보낸다
+  if (arg && arg.startsWith('mxb-')) { const b = mgBook(arg.slice(4)); if (b) return ppBookOk(b) ? mgBookPrintView(b) : mgBookView(b); }   // 교재 전체 인쇄는 직접 쓴 교재만. 기본 교재 계열이면 교재 화면으로 보낸다
   const m = /^(me|mp|mx)-([\w-]+)\.(\d+)$/.exec(arg || '');
   if (m) {
     const b = mgBook(m[2]), L = b && b.lessons.find(l => l.no === Number(m[3]));
@@ -3566,6 +3566,8 @@ function ppPagesHtml(src, o, n0) {
   return { html, count: n - n0 };
 }
 // 인쇄 단추: PDF는 기기의 인쇄 창을 연다(거기서 'PDF로 저장'). 인쇄할 때는 종이 쪽만 나간다
+// 교재 전체 인쇄·Word는 직접 쓴 교재에만 연다(2026-11-30, 사용자). 디다코 기본 교재와 그것을 가져오거나 복제한 교재(출처가 '디다코 기본 교재를 바탕으로')는 과 하나씩만 내려받는다
+const ppBookOk = b => !!b && !String(b.source || '').startsWith('디다코 기본 교재를 바탕으로');
 const ppBar = wordAct => `<div class="print-bar"><div class="pb-btns"><button class="btn" type="button" data-act="pp-pdf">PDF로 내려받기</button><button class="btn ghost" type="button" data-act="${wordAct}">Word로 내려받기</button></div></div>`;
 // 고르는 칸(대상·답변 공간)은 화면에서만 기억한다
 const PP = { leader: false, space: 'mid' };
@@ -3577,6 +3579,17 @@ function mgPrintView(b, L) {
     <p class="eyebrow top-eyebrow mg-pills">${mgChips([b.title, `제${L.no}과${L.name ? ' ' + L.name : ''}`])}</p><div class="page-top"><h1>인쇄용 보기</h1></div>
     <div class="pp-layout"><aside class="pp-side">${ppOptsHtml()}${ppBar('pp-word')}</aside>
     <div class="pp-main"><div class="print-area" id="ppArea"></div></div></div>`;
+}
+// 교재 전체 인쇄용 보기(#mxb-교재): 1쪽 차례, 2쪽부터 과마다 새 쪽
+function mgBookPrintView(b) {
+  return `<a class="back-link" href="#mb-${b.id}">${ic('back')}<span>${esc(b.title)}</span></a>
+    <p class="eyebrow top-eyebrow mg-pills">${mgChips([b.kind, b.period])}</p><div class="page-top"><h1>인쇄용 보기</h1></div>
+    <div class="pp-layout"><aside class="pp-side">${ppOptsHtml()}${ppBar('pp-word-book')}</aside>
+    <div class="pp-main"><div class="print-area" id="ppArea"></div></div></div>`;
+}
+function ppTocHtml(b) {
+  return `<div class="paper-wrap"><article class="paper" aria-label="${esc(b.title)} 차례"><div class="pp-head"><span class="mg-cover pp-cover">${bookCover({ ...b, id: '' }, 'list')}</span><div><h3>${esc(b.title)}</h3><p class="pp-ref">${esc(b.target || deptLabel())}</p></div></div>
+    <h4>차례</h4><ul class="pp-toc">${b.lessons.map(L => `<li><span>제${L.no}과${L.name ? ' ' + esc(L.name) : ''}</span><span>${esc(L.ref || L.date || '')}</span></li>`).join('') || '<li><span>아직 과가 없어요</span><span></span></li>'}</ul>${ppPg(1)}</article></div>`;
 }
 // 진행 준비의 인쇄(#prepprint): 이번 주 과. 회원용(처음) 또는 리더용(해설 + 내 진행 메모, 이 기기의 내 것만)
 function prepSource() {
@@ -3601,6 +3614,11 @@ function ppFill() {
   const area = $('#ppArea'); if (!area) return;
   if (currentView() === 'prepprint') { if (G) area.innerHTML = ppPagesHtml(prepSource(), prepPrintOpts()).html; return; }
   const arg = parseHash().arg || '', o = { leader: PP.leader, space: PP.space, memo: null };
+  if (arg.startsWith('mxb-')) {
+    const b = mgBook(arg.slice(4)); if (!b || !ppBookOk(b)) return;
+    let n = 2; area.innerHTML = ppTocHtml(b) + b.lessons.map(L => { const r = ppPagesHtml(ppSource(b, L), o, n); n += r.count; return r.html; }).join('');
+    return;
+  }
   const m = /^mx-([\w-]+)\.(\d+)$/.exec(arg), b = m && mgBook(m[1]), L = b && b.lessons.find(l => l.no === Number(m[2]));
   if (L) area.innerHTML = ppPagesHtml(ppSource(b, L), o).html;
 }
@@ -3620,8 +3638,9 @@ function ppDocTitle() {
   let name = '';
   if (v === 'prepprint') { if (G) { const s = prepSource(); name = `${s.book} · ${s.no}과`; } }
   else if (v === 'manage') {
-    const ls = /^mx-([\w-]+)\.(\d+)$/.exec(arg);
-    if (ls) { const b = mgBook(ls[1]); if (b && b.lessons.some(l => l.no === Number(ls[2]))) name = `${b.title} · ${Number(ls[2])}과`; }
+    const bk = /^mxb-([\w-]+)$/.exec(arg), ls = /^mx-([\w-]+)\.(\d+)$/.exec(arg);
+    if (bk) { const b = mgBook(bk[1]); if (b) name = b.title; }
+    else if (ls) { const b = mgBook(ls[1]); if (b && b.lessons.some(l => l.no === Number(ls[2]))) name = `${b.title} · ${Number(ls[2])}과`; }
   }
   return name ? `${clean(name)}${end} - 디다코` : '';
 }
@@ -3749,7 +3768,7 @@ function wordLessonXml(src, o, brk, media) {
   }
   return ps.join('');
 }
-// body는 이미 만든 본문 XML 글이다(과 하나와 리더용이 같이 쓴다). A4, 아래 가운데 쪽 번호
+// body는 이미 만든 본문 XML 글이다(과 하나, 직접 쓴 교재 전체, 리더용이 같이 쓴다). A4, 아래 가운데 쪽 번호
 function buildDocxBlob(body, media) {
   media = media || { items: [] };
   const brand = media.brand;   // 있으면 첫 쪽만 다른 바닥글(디다코·코이노비아 로고 + 쪽 번호), 나머지는 쪽 번호만
@@ -3774,6 +3793,15 @@ function buildDocxBlob(body, media) {
     ...(brand ? [['word/footer2.xml', footerFirst], ['word/_rels/footer2.xml.rels', `${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/image" Target="media/brand-didako.png"/><Relationship Id="rId2" Type="${REL}/image" Target="media/brand-koinobia.png"/></Relationships>`], ['word/media/brand-didako.png', brand.dd.data], ['word/media/brand-koinobia.png', brand.koi.data]] : []),
     ...media.items.map(f => ['word/media/' + f.src, f.data])
   ]);
+}
+function wordTocXml(b) {
+  const ps = [];
+  ps.push(wPara(wRun(b.title, { f: W_SERIF, b: true, sz: 52 }), { before: 0, after: 80, line: 380 }));
+  ps.push(wPara(wRun(b.target || deptLabel(), { f: W_SERIF, b: true, sz: 24 }), { after: 120 }));
+  ps.push(wPara(wRun('차례', { f: W_SERIF, b: true, sz: 26 }), { keep: true, bot: [W_ACC, 4], before: 240, after: 120 }));
+  b.lessons.forEach(L => ps.push(wPara(wRun(`제${L.no}과${L.name ? ' ' + L.name : ''}`) + wTab + wRun(L.ref || L.date || '', { c: W_GRAY, sz: 19 }), { tab: true, bot: ['DDE4E0', 4], before: 60, after: 60 })));
+  if (!b.lessons.length) ps.push(wPara(wRun('아직 과가 없어요', { c: W_GRAY })));
+  return ps.join('');
 }
 // Word에는 외부 주소가 아닌 앱 JPG·PNG만 넣는다. 받지 못한 파일은 그 그림만 건너뛴다.
 async function wordMedia(sources) {
@@ -3853,7 +3881,7 @@ function mgBookView(b) {
     <div class="more-grid"><div>${!b.closed ? `<div class="mg-acts" style="margin-top:0"><button class="btn" type="button" data-act="mg-lesson-add">과 추가</button>${b.lessons.some(L => mgStatus(b, L) === 'draft') ? '<button class="btn ghost" type="button" data-act="mg-pub-all">한꺼번에 배포</button>' : ''}</div>` : ''}<div class="gl">과</div><div class="gc">
       ${b.lessons.map(L => { const st = mgStatus(b, L); return `<div class="gr mg-lrow"><a class="mg-lmain" href="#me-${b.id}.${L.no}"><span class="gt"><b>제${L.no}과 ${esc(L.name || '(제목을 적어 주세요)')}</b><span class="gd mg-pills">${mgChips([L.date, L.ref && [L.ref, true]])}</span></span></a><button class="btn${st === 'draft' ? '' : ' ghost'} small mg-lpub" type="button" data-act="mg-lpub" data-no="${L.no}" aria-label="제${L.no}과 배포 (지금 ${esc((STATUS.find(x => x[0] === st) || STATUS[0])[1])})">${st === 'draft' ? '배포하기' : st === 'leader' ? '리더까지 ›' : '배포됨 ›'}</button></div>`; }).join('') || '<div class="gr"><span class="gt"><span class="gd">아직 과가 없어요. 과를 더해 시작해요.</span></span></div>'}
     </div></div><div><div class="gc"><div class="gr"><span class="mg-cover big">${bookCover({ ...b, id: '' }, 'list')}</span><span class="gt"><b>${esc(b.title)}</b><span class="gd">${esc(b.kind)}</span></span></div><dl class="mg-info"><div><dt>대상 모임</dt><dd>${esc(b.target || deptLabel())}</dd></div>${b.source ? `<div><dt>출처</dt><dd>${esc(b.source)}</dd></div>` : ""}${levelName(b) ? `<div><dt>난이도</dt><dd>${esc(levelStars(levelNum(b)))} ${esc(levelName(b))}${b.levelNote ? ' · ' + esc(b.levelNote) : ''}</dd></div>` : ''}${b.start ? `<div><dt>시작 날짜</dt><dd>${esc(mgLongDate(b.start))}</dd></div>` : ''}${b.closed && b.end ? `<div><dt>끝난 날짜</dt><dd>${esc(mgLongDate(b.end))}</dd></div>` : ''}</dl></div>
-    <div class="gc">${row('교재 정보 편집', '', 'mg-edit')}${row('교재 통째로 복제', '내용만 가져오고 배포 이력은 가져오지 않아요', 'mg-dup')}${b.closed ? '' : row('교재 닫기', '오늘 날짜로 끝내고 지난 교재로 옮겨요', 'mg-close')}${mgCanDelete(b) ? row('교재 삭제', '배포하기 전 교재만 지울 수 있어요', 'mg-del') : ''}</div>${b.closed ? '<button class="quiet-link" type="button" data-act="mg-reopen">다시 열기</button>' : ''}</div></div>`;
+    <div class="gc">${row('교재 정보 편집', '', 'mg-edit')}${row('교재 통째로 복제', '내용만 가져오고 배포 이력은 가져오지 않아요', 'mg-dup')}${ppBookOk(b) ? `<a class="gr" href="#mxb-${b.id}"><span class="gt"><b>인쇄용 보기</b></span><span class="ch" aria-hidden="true">›</span></a>` : ''}${b.closed ? '' : row('교재 닫기', '오늘 날짜로 끝내고 지난 교재로 옮겨요', 'mg-close')}${mgCanDelete(b) ? row('교재 삭제', '배포하기 전 교재만 지울 수 있어요', 'mg-del') : ''}</div>${b.closed ? '<button class="quiet-link" type="button" data-act="mg-reopen">다시 열기</button>' : ''}</div></div>`;
 }
 function mgForm(b) {
   mgEditing = b ? b.id : '';
@@ -6943,6 +6971,11 @@ const acts = {
   later() { toast('다음 단계에서 열려요.'); },
   // 인쇄: PDF는 기기의 인쇄 창, 대상·답변 공간을 바꾸면 종이를 다시 그린다
   async 'pp-pdf'() { await ppImagesReady(); window.print(); },
+  async 'pp-word-book'() {
+    const b = mgBook((parseHash().arg || '').slice(4)); if (!b || !ppBookOk(b)) return;
+    const o = { leader: PP.leader, space: PP.space, memo: null }, sources = b.lessons.map(L => ppSource(b, L));
+    await exportWord(sources, media => wordTocXml(b) + sources.map(src => wordLessonXml(src, o, true, media)).join(''), ppDocTitle() || `${b.title} 전체${PP.leader ? ' (리더용)' : ''}`);
+  },
   async 'pp-word-prep'() {
     if (!isLead() || !(G = readyGuide())) return;
     const src = prepSource();
