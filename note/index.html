@@ -23,6 +23,7 @@
 <script src="info-tip.js"></script>
 <script src="family-push.js"></script>
 <script src="family-vault.js"></script>
+<script src="family-subhead.js"></script>
 <script src="family-support.js"></script>
 <script src="account-delete.js"></script>
 <script>
@@ -481,7 +482,6 @@ html.kg-on body.tabs-off .topbar, html.kg-on body.tabs-off .tabs { transform: no
 .set-row { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
 .set-row > span { flex: 1; min-width: 0; }
 .set-row b { display: block; font-size: .96875rem; }
-.bk { min-height: 44px; margin-left: -6px; padding: 0 6px; background: none; border: 0; color: var(--accent); font: 500 1rem var(--f-body); display: inline-flex; align-items: center; gap: 2px; text-decoration: none; }
 .sc { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-top: 14px; }
 .sl { font-size: .875rem; color: var(--ink-2); font-weight: 500; margin-bottom: 8px; }
 .lk { display: inline-flex; align-items: center; min-height: 44px; background: none; border: 0; padding: 0; color: var(--accent); font: 700 .9375rem var(--f-body); text-decoration: none; }
@@ -2109,11 +2109,11 @@ function viewMore() {
     ${LIVE && !sbMode() && ls.get('didako-church-name') ? `<div class="sm" style="margin:-4px 0 12px">${esc((ls.get('didako-church-name') || '') + (ls.get('didako-church-kind') === 'test' ? ' · 테스트' : ''))}</div>` : ''}
     <div class="more-grid"><div>${places}${account}</div><div>${set1}${app1}</div></div></div>`;
 }
-const back = `<a class="bk" href="#/more">${CHEV_L}더보기</a>`;
+const back = FamilySubhead.back('더보기', '#/more');
 // 후원 안내(더보기 › 후원 안내): 본문 글과 모양은 코이데 노트와 한 파일(family-support.js, FamilySupport)을 같이 쓴다. 여기서는 위 "‹ 더보기"와 제목만 그린다(2026-11-30)
 function viewSupport() {
   return colWrap(`${back}
-    <h1 class="tt" style="margin-top:14px;margin-bottom:18px">후원 안내</h1>
+    ${FamilySubhead.title('후원 안내')}
     ${FamilySupport.html('디다코')}`);
 }
 const colWrap = inner => `<div class="col">${inner}</div>`;
@@ -2123,7 +2123,7 @@ function viewAbout() {
     <div class="na-film" aria-hidden="true"></div>
     <div class="sc" style="text-align:center;margin-top:6px;padding:24px 18px">
       <span class="ab-mark" aria-hidden="true"><svg class="mk"><use href="#i-didako"/></svg></span>
-      <h1 class="tt" style="margin-top:14px">디다코 노트</h1>
+      <h1 class="fsh-title" style="margin-top:14px">디다코 노트</h1>
       <div class="sm" style="margin-top:6px;font-size:.9375rem">신앙의 질문을 품고, 답을 만날 때까지 품고 가요.</div>
       <div class="nm" style="margin-top:20px"><div class="nb"><b>디다케</b><span class="gk">διδαχή</span><span class="sm">가르침</span></div><span class="pl" aria-hidden="true">+</span><div class="nb"><b>코이노니아</b><span class="gk">κοινωνία</span><span class="sm">교제</span></div></div>
       <p class="pg" style="margin-top:18px">디다코는 '가르침'을 뜻하는 디다케(διδαχή, didachē)와 '교제'를 뜻하는 코이노니아(κοινωνία, koinōnia)에서 영감을 얻은 이름이에요.</p>
@@ -2165,7 +2165,7 @@ let faqOpen = new Set();
 function viewGuide() {
   const faq = FAQ.map(([q, a, l], i) => `<button class="fq" type="button" data-act="faq" data-i="${i}" aria-expanded="${faqOpen.has(i)}" aria-controls="fa${i}"><span>${q}</span><span data-chev>${faqOpen.has(i) ? CHEV_UP2 : CHEV_DOWN}</span></button><div class="fa" id="fa${i}"${faqOpen.has(i) ? '' : ' hidden'}><p class="pg">${a}</p>${l ? `<div style="margin-top:6px"><a class="lk" href="${l[0]}">${l[1]}</a></div>` : ''}</div>`).join('');
   return colWrap(`${back}
-    <h1 class="tt" style="margin-top:14px">사용법</h1>
+    <h1 class="fsh-title" style="margin-top:14px">사용법</h1>
     <div class="sc" style="margin-top:18px"><div class="sl">처음처럼 따라 해 보기</div><p class="pg">예시로 오늘의 질문, 탐구하기, 묵상하기, 내 기록을 직접 눌러 보며 한 걸음씩 익혀요.</p><div style="margin-top:16px"><button class="btn lg wide" type="button" data-act="guidere"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17l14-8.5z"/></svg>따라 하기 시작</button></div></div>
     <div class="sc"><div class="sl">궁금한 것 찾아보기</div>${faq}</div>
     <div class="sc"><div class="sl">만든 곳 · 의견 보내기</div><p class="pg">${LIVE && !sbMode() && ls.get('didako-church-name') ? '우리 교회(' + esc(ls.get('didako-church-name')) + ')가' : '쓰는 분들이'} 함께 만들어 가고 있어요. 불편한 점이나 바라는 점, 고마운 점을 보내 주세요.</p><div style="margin-top:6px"><a class="lk" href="#/more/feedback">의견 보내기 ›</a></div></div>
@@ -2180,7 +2180,7 @@ const fb = { kind: '이랬으면', named: false, text: '' };
 function viewFeedback() {
   return colWrap(`${back}
     <div class="sm" style="margin-top:10px">디다코를 함께 만들어요</div>
-    <h1 class="tt" style="margin-top:2px">의견 보내기${DidakoTip.btn('디다코를 만드는 사람이 읽어요. 답장은 따로 오지 않아요.', '의견 보내기')}</h1>
+    <h1 class="fsh-title" style="margin-top:2px">의견 보내기${DidakoTip.btn('디다코를 만드는 사람이 읽어요. 답장은 따로 오지 않아요.', '의견 보내기')}</h1>
     <div class="sc" style="margin-top:16px;display:flex;flex-direction:column;gap:12px">
       <div class="seg" role="radiogroup" aria-label="의견 종류">${FB_KINDS.map(k => `<button type="button" class="${fb.kind === k ? 'on' : ''}" role="radio" aria-checked="${fb.kind === k}" data-act="fbkind" data-v="${k}">${k}</button>`).join('')}</div>
       <p class="sm warn">내 질문과 발견은 여기 쓰지 말아 주세요.</p>
@@ -2207,7 +2207,7 @@ function viewSync() {
       <input type="file" id="restore-file" accept="application/json,.json" hidden></div>`;
   const how = on ? '' : `<div class="ft"><div class="sl">켜는 순서</div><ol class="os"><li>비밀번호를 두 번 적어요</li><li>복구용 낱말 여섯 개를 보고 적어 둬요</li><li>기록이 암호화되어 동기화돼요</li></ol></div>`;
   return colWrap(`${back}
-    <h1 class="tt" style="margin-top:8px">계정과 동기화</h1>
+    <h1 class="fsh-title" style="margin-top:8px">계정과 동기화</h1>
     ${acctCard()}
     <div class="sc sy" style="margin-top:14px"><div class="hd"><h2>동기화 켜기</h2><button class="switch${on ? ' on' : ''}" type="button" role="switch" aria-checked="${on}" aria-label="동기화 켜기" data-act="${on ? 'cut-sheet' : 'keep-start'}"><span></span></button></div>
       <p class="stt${on ? '' : ' off'}"><i aria-hidden="true"></i><span>${on ? `연결됨 · ${syncLine() ? '마지막 동기화 ' + syncLine() : '아직 동기화하지 않았어요'}` : '켜면 기기를 바꿔도 기록이 이어져요'}</span></p>
@@ -2272,8 +2272,8 @@ function acctResult() {
 const acctManualSheet = () => openSheet('<h2>계정 연결이 꺼져 있어요</h2><p>서버 설정에서 계정 연결을 켜야 해요. 운영하는 분께 알려 주세요.</p><div class="ra"><button class="btn" type="button" data-act="sheet-x">닫기</button></div>');
 function viewAcctDel() {
   const A = AD || (AD = { step: 'check' }), D2 = window.DidakoAcctDel;
-  const head = `<a class="bk" href="#/more/sync">${CHEV_L}계정과 동기화</a>
-    <h1 class="tt" style="margin-top:14px">계정 탈퇴</h1>
+  const head = `${FamilySubhead.back('계정과 동기화', '#/more/sync')}
+    <h1 class="fsh-title" style="margin-top:14px">계정 탈퇴</h1>
     <p class="sm" style="margin:8px 0 0">계정 삭제는 탈퇴로 해요. 먼저 지워지는 것을 확인해요.</p>`;
   if (A.step === 'check') return colWrap(`${head}<div class="sc"><p class="sm" style="margin:0">확인하는 중이에요…</p></div>`);
   if (A.step === 'block') {
@@ -4190,7 +4190,7 @@ function viewVine() {
   const lap = vineLap(), done = vineTreesDone();
   const past = Array.from({ length: lap }, (_, i) => i + 1);   // 새 포도원이 시작된 뒤(다음 알이 열린 뒤)에야 지난 포도원 줄이 생긴다
   const orchard = `<div class="vine-copy"><h2 class="xlb2 vine-badge-title">${lap ? vineOrd(lap + 1) + ' ' : ''}포도원</h2><div class="vine-orchard">${Array.from({ length: VINE_PER_LAP }, (_, i) => `<img${i < done ? '' : ' class="vacant"'} src="img/vine/badges/vine.webp" alt="" width="64" height="64" decoding="async">`).join('')}</div>${past.length ? `<h2 class="xlb2 vine-badge-title">지난 포도원</h2><div class="vine-past">${past.map(i => { const d = parseYmd(vineLapDay(i)); return `<button class="card vine-past-item" type="button" data-act="vine-story" data-key="lap-${i}"><span class="sf">${vineOrd(i)} 포도원</span><span class="sm">${d ? `${d.y}년 ${d.m}월 ${d.d}일에 마쳤어요` : ''}</span></button>`; }).join('')}</div>` : ''}</div>`;
-  return `<div class="col vine-page"><div class="vine-copy"><div class="back-row"><a class="bk" href="#/today">← 오늘의 질문</a></div><div class="vine-heading"><h1 class="tt">포도나무${DidakoTip.btn('오늘의 질문에 생각 쓰기, 남기기, 연재 읽기와 묵상하기, 탐구 노트 쓰기를 그날 처음 하면 포도알이 하나씩 열려요. 열 알이 차면 성령의 열매 한 송이가 맺히고, 아홉 송이가 다 맺히면 포도원에 새 나무를 심어요. 여섯 그루가 자라면 포도원 한 바퀴를 돌고, 새 포도원에서 다시 시작해요. 쉬어도 시들지 않아요.', '포도나무')}</h1><span class="sm">요 15:1~8</span></div><p class="sm">포도알이 하나씩 열리고, 열 알이 차면 성령의 열매가 맺혀요</p></div>
+  return `<div class="col vine-page"><div class="vine-copy"><div class="back-row">${FamilySubhead.back('오늘의 질문', '#/today')}</div><div class="vine-heading"><h1 class="fsh-title">포도나무${DidakoTip.btn('오늘의 질문에 생각 쓰기, 남기기, 연재 읽기와 묵상하기, 탐구 노트 쓰기를 그날 처음 하면 포도알이 하나씩 열려요. 열 알이 차면 성령의 열매 한 송이가 맺히고, 아홉 송이가 다 맺히면 포도원에 새 나무를 심어요. 여섯 그루가 자라면 포도원 한 바퀴를 돌고, 새 포도원에서 다시 시작해요. 쉬어도 시들지 않아요.', '포도나무')}</h1><span class="sm">요 15:1~8</span></div><p class="sm">포도알이 하나씩 열리고, 열 알이 차면 성령의 열매가 맺혀요</p></div>
     <div class="vine-stage">${vineScene()}</div><div class="vine-fruits">${FRUITS.map((fruit, i) => {
       const n = vineBerries(i + 1), state = n === 10 ? 'earned' : n ? 'growing' : 'waiting', tag = n === 10 ? 'button' : 'div';
       return `<${tag} class="card vine-fruit ${state}"${n === 10 ? ` type="button" data-act="vine-story" data-key="${fruit.k}"` : ''}>${vineCluster(n)}<span class="vine-fruit-name">${fruit.name}</span></${tag}>`;
@@ -4212,7 +4212,7 @@ const BADGE_GROUPS = [['처음 해 본 일', b => b.kind === 'try'], ['기념', 
 function viewBadges() {
   const days = badgeDays(), vine = vineBadgeDays(), seen = badgeSeen([...B.seen, ...BADGES.filter(b => days[b.k]).map(b => b.k), ...Object.keys(vine).filter(k => vine[k])]);
   if (seen.length !== B.seen.length) { B.seen = seen; saveBadges(); }
-  return `<div class="col"><div class="back-row"><a class="bk" href="#/mine">‹ 내 기록</a></div><h1 class="tt">나의 배지${DidakoTip.btn('앱을 하나씩 써 보며 받는 표시예요.', '나의 배지')}</h1>
+  return `<div class="col"><div class="back-row">${FamilySubhead.back('내 기록', '#/mine')}</div><h1 class="fsh-title">나의 배지${DidakoTip.btn('앱을 하나씩 써 보며 받는 표시예요.', '나의 배지')}</h1>
     ${BADGE_GROUPS.map(([t, f]) => `<section class="card badge-group"><p class="badge-group-t">${t}</p><div class="badge-grid">${BADGES.filter(f).map(b => `<button type="button" class="badge-item${days[b.k] ? ' earned' : ''}" data-act="badge-open" data-badge="${b.k}">${badgeVisual(b.k, days[b.k], false)}<span class="sm badge-name">${esc(b.name)}</span></button>`).join('')}</div></section>`).join('')}${vineBadgeGroups(vine)}</div>`;
 }
 function openBadge(k) {
@@ -4278,7 +4278,7 @@ function viewJournal() {
     const m = new Date(e.t).getMonth() + 1, head = m !== month ? `<div class="xlb">${m}월</div>` : ''; month = m;
     return head + `<div class="card xcard jn-day"><span class="sm">${walkDay(dnOfMs(e.t))}</span><span class="sf">${esc(e.head)}</span>${e.ref ? `<span class="sm">${esc(e.ref)}</span>` : ''}${e.parts.map(p => `<div class="jn-part"><div class="sm"><b>${p.name}</b>${p.q ? ` ${esc(p.q)}` : ''}</div><p class="jn-text">${esc(p.text)}</p></div>`).join('')}</div>`;
   }).join('');
-  return `<div class="col"><div class="back-row"><a class="bk" href="#/mine">← 내 기록</a></div><h1 class="tt">묵상 모아 보기</h1>
+  return `<div class="col"><div class="back-row">${FamilySubhead.back('내 기록', '#/mine')}</div><h1 class="fsh-title">묵상 모아 보기</h1>
     ${years.length ? `<div class="weeks-year"><button class="ib" type="button" aria-label="이전 해" data-act="journal-year" data-year="${years[index + 1] || ''}"${index === years.length - 1 ? ' disabled' : ''}>‹</button><span>${journalYear}년</span><button class="ib" type="button" aria-label="다음 해" data-act="journal-year" data-year="${years[index - 1] || ''}"${index === 0 ? ' disabled' : ''}>›</button></div>${rows}<button class="btn lt wide" type="button" data-act="journal-export" style="margin-top:16px">${journalYear}년 묵상 내보내기</button>` : '<div class="empty"><div class="ph">묵상하기에서 묵상이나 나의 해석을 적으면 여기에 날짜순으로 모여요</div></div>'}</div>`;
 }
 // 나의 대답은 묵상 모아 보기와 섞지 않고 질문별·해마다 따로 돌아본다.
@@ -4301,7 +4301,7 @@ function viewAnswers() {
     const head = m !== month ? `<div class="xlb">${m}월</div>` : ''; month = m;
     return head + `<a class="card xcard jn-day ta-row" href="#/today/q/${e.q.season}/${e.q.item}"><span class="sm">${mdLine(d)}</span><span class="sf">${esc(e.q.q)}</span><span class="ta-preview">${esc(e.mine)}</span></a>`;
   }).join('');
-  return `<div class="col"><div class="back-row"><a class="bk" href="#/mine">← 내 기록</a></div><h1 class="tt">나의 대답</h1>
+  return `<div class="col"><div class="back-row">${FamilySubhead.back('내 기록', '#/mine')}</div><h1 class="fsh-title">나의 대답</h1>
   <div class="sm" style="margin-top:6px">질문은 다시 찾아오고, 나의 대답은 자라납니다.</div>
   ${all.length ? `${again}<div class="xlb">해마다 모아 보기</div><div class="weeks-year"><button class="ib" type="button" aria-label="이전 해" data-act="answers-year" data-year="${years[index + 1] || ''}"${index === years.length - 1 ? ' disabled' : ''}>‹</button><span>${answersYear}년</span><button class="ib" type="button" aria-label="다음 해" data-act="answers-year" data-year="${years[index - 1] || ''}"${index === 0 ? ' disabled' : ''}>›</button></div>${rows}` : '<div class="sm" style="margin-top:20px">오늘의 질문에 대답을 남기면 여기에 모여요.</div>'}</div>`;
 }
@@ -4414,7 +4414,7 @@ function qBody(q) {
 function viewQ(id) {
   if (isWide()) return viewMine(id);   // 넓은 화면은 벽 위 오른쪽 패널로 펴진다(T12)
   const q = getQ(id);
-  return `<div class="col"><div class="page-top" style="align-items:center"><a class="bk" href="#/mine">← 내 기록</a><div style="display:flex;align-items:center;margin-right:-10px">${trashButton('q', q.id)}${q.state === 'found' ? `<button class="ib" type="button" aria-label="이 질문 더 보기" data-act="q-more" data-id="${q.id}">${DOTS_IC(24)}</button>` : ''}</div></div>${qBody(q)}</div>`;
+  return `<div class="col"><div class="page-top" style="align-items:center">${FamilySubhead.back('내 기록', '#/mine')}<div style="display:flex;align-items:center;margin-right:-10px">${trashButton('q', q.id)}${q.state === 'found' ? `<button class="ib" type="button" aria-label="이 질문 더 보기" data-act="q-more" data-id="${q.id}">${DOTS_IC(24)}</button>` : ''}</div></div>${qBody(q)}</div>`;
 }
 // 질문 ⋯ (M27b)와 발견 ⋯ (M27)
 function qMoreSheet(q) {
@@ -4474,7 +4474,7 @@ const RADIO_OFF = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" a
 function viewPair(fid) {
   const f = getF(fid), cands = candQs(f, 3);
   if (P.fid !== fid || !cands.some(q => q.id === P.sel)) P = { fid, sel: cands[0] ? cands[0].id : '' };
-  return `<div class="col"><div class="back-row" style="justify-content:space-between"><a class="bk" href="#/mine">← 내 기록</a>${trashButton('d', f.id)}</div>
+  return `<div class="col"><div class="back-row" style="justify-content:space-between">${FamilySubhead.back('내 기록', '#/mine')}${trashButton('d', f.id)}</div>
     <div class="band lf" style="margin-top:10px;font-size:1rem;padding:12px 14px"><b>!</b> ${esc(f.text)}</div>
     <div class="sm pdate">${fDate(f)}</div>
     ${cands.length ? `<div class="pq-h">이 질문의 답일까요?</div>
@@ -4489,7 +4489,7 @@ function viewPick(fid) {
   if (P.fid !== fid) P = { fid, sel: '' };
   if (!list.some(q => q.id === P.sel)) P.sel = '';
   const paired = Boolean(f.q);
-  return `<div class="col"><div class="back-row"><a class="bk" href="${paired ? '#/mine' : '#/mine/pair/' + f.id}">${paired ? '← 내 기록' : '← 짝 찾기'}</a></div>
+  return `<div class="col"><div class="back-row">${FamilySubhead.back(paired ? '내 기록' : '짝 찾기', paired ? '#/mine' : '#/mine/pair/' + f.id)}</div>
     <div class="band lf" style="margin-top:10px;font-size:1rem;padding:12px 14px"><b>!</b> ${esc(f.text)}</div>
     <div style="font-size:1.25rem;font-weight:700;margin-top:12px">어느 질문의 답인가요?</div>
     <div role="radiogroup" aria-label="질문 고르기">${list.map(q => `<button class="card pc pk" type="button" role="radio" aria-checked="${q.id === P.sel}" data-act="pick-sel" data-id="${q.id}"><span><span style="display:block">${esc(q.text)}</span><span class="sm">${qSub(q)}</span></span>${q.id === P.sel ? RADIO_ON : RADIO_OFF}</button>`).join('')}</div>
@@ -5074,7 +5074,7 @@ const acts = {
   },
   'rec-done'() {
     D.sync = 'on'; D.syncAt = Date.now(); saveDemo(); closeSheet(true); render(); toast('기록을 암호화해서 동기화했어요(시안)');
-    const t = $('.tt'); if (t) t.setAttribute('tabindex', '-1'), t.focus({ preventScroll: true });
+    const t = $('.fsh-title') || $('.tt'); if (t) t.setAttribute('tabindex', '-1'), t.focus({ preventScroll: true });
   },
   'rec-new'() { confirmSheet('복구용 낱말을 새로 만들까요?', '새로 만들면 예전 복구용 낱말은 더 쓸 수 없어요. 새로 만들까요?', '취소', '새로 만들기', 'rec-new-go'); },
   'rec-new-go'() { words = DATA.wordPool.slice().sort(() => Math.random() - .5).slice(0, 6); recSheet(); },
