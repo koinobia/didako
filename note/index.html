@@ -25,6 +25,7 @@
 <script src="family-vault.js"></script>
 <script src="family-subhead.js"></script>
 <script src="family-support.js"></script>
+<script src="family-native-auth.js"></script>
 <script src="account-delete.js"></script>
 <script>
 // 저장된 화면 설정을 그림이 그려지기 전에 먼저 입힌다(밝은 화면이 잠깐 번쩍이지 않게). 읽을 수 없으면 기기 설정을 따른다
@@ -5425,8 +5426,16 @@ async function sbOauth(provider, after) {
   const q = new URLSearchParams(location.search); ['code', 'state', 'error', 'error_code', 'error_description'].forEach(k => q.delete(k));
   const qs = q.toString().replace(/=(&|$)/g, '$1');
   const c = await sbClient();
-  const r = await c.auth.signInWithOAuth({ provider, options: { redirectTo: location.origin + location.pathname + (qs ? '?' + qs : '') } });
+  const dest = location.origin + location.pathname + (qs ? '?' + qs : '');
+  // 아이폰 앱 안의 구글 로그인은 시스템 로그인 창으로 연다(앱 안 웹 화면은 구글이 막는다). 돌아오면 dest로 이어진다(family-native-auth.js)
+  const NA = window.FamilyNativeAuth, nat = !!(NA && NA.uses(provider));
+  const r = await c.auth.signInWithOAuth({ provider, options: nat ? { redirectTo: NA.redirectTo(), skipBrowserRedirect: true } : { redirectTo: dest } });
   if (r && r.error) throw r.error;
+  if (nat) {
+    const res = await NA.open(r.data && r.data.url, dest);
+    if (res === 'cancel') { ls.del('didako-note-sb-go'); throw { cancelled: true }; }
+    if (res !== 'ok') { ls.del('didako-note-sb-go'); throw { code: 'bad', message: '로그인 화면을 열지 못했어요.' }; }
+  }
 }
 const sbButtons = () => sbList.map(k => `<button class="kakao sso-${k}" type="button" data-act="sb-login" data-v="${k}">${k === 'kakao' ? BUBBLE : SB_LOGO[k]}${SB_START[k]}</button>`).join('');
 // 예전 길 기기가 새 보관함을 쓰려 할 때 여는 로그인 창. after: 'vault'(동기화 켜기) · 'vault-move'(옮기기) · 'sync'(다시 로그인)
@@ -5790,7 +5799,7 @@ if (LIVE) {
     try { await sbOauth(k, inSheet ? sbAfter : 'door'); }
     catch (err) {
       setAuthBusy(false); $$('[data-act="sb-login"]').forEach(b => { b.disabled = false; });
-      liveError(err && err.code === 'net' ? err : { message: '로그인을 시작하지 못했어요. 다시 해 주세요.' });
+      liveError(err && (err.code === 'net' || err.cancelled) ? err : { message: '로그인을 시작하지 못했어요. 다시 해 주세요.' });
     }
   };
   acts['sb-relogin'] = () => sbLoginOpen('sync');
@@ -5803,10 +5812,18 @@ if (LIVE) {
     const qs = q.toString().replace(/=(&|$)/g, '$1');
     try {
       ls.set('didako-note-sb-go', '1'); ls.set('didako-note-link', k + '|' + Date.now());
-      const r = await (await sbClient()).auth.linkIdentity({ provider: k, options: { redirectTo: location.origin + location.pathname + (qs ? '?' + qs : '') } });
+      const dest = location.origin + location.pathname + (qs ? '?' + qs : '');
+      const NA = window.FamilyNativeAuth, nat = !!(NA && NA.uses(k));   // 아이폰 앱 안의 구글은 시스템 로그인 창으로(family-native-auth.js)
+      const r = await (await sbClient()).auth.linkIdentity({ provider: k, options: nat ? { redirectTo: NA.redirectTo(), skipBrowserRedirect: true } : { redirectTo: dest } });
       if (r && r.error) throw r.error;
+      if (nat) {
+        const res = await NA.open(r.data && r.data.url, dest);
+        if (res === 'cancel') throw { cancelled: true };
+        if (res !== 'ok') throw { code: 'bad', message: '로그인 화면을 열지 못했어요.' };
+      }
     } catch (e) {
       ls.del('didako-note-sb-go'); ls.del('didako-note-link'); ACCT_BUSY = false;
+      if (e && e.cancelled) { render(); return; }
       const t = String((e && (e.code || '')) + ' ' + (e && e.message || ''));
       if (/manual_linking_disabled|manual linking/i.test(t)) { render(); acctManualSheet(); return; }
       ACCT_ERR = e && e.code === 'net' ? e.message : '연결하지 못했어요. 다시 해 주세요.'; render();
