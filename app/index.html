@@ -1636,7 +1636,7 @@ const clone = x => JSON.parse(JSON.stringify(x));
 // 디다코 기본 교재(공동체와 같은 디다코 교재 세 권: 《삼위일체 하나님》·가정예배·《예수님과 함께 걷기》, 2026-11-19 사용자 결정). 제목·표지·과 목록(목차)은 공개 파일 ../community/books-outline.js에 있고
 //  그 파일이 DIDAKO_DEMO.books에 더하는 것을 여기서 바로 떼어 낸다(2026-11-30부터 과별 질문 자료는 이 파일들에 없고 서버가 준다. 아래 basicGuides). 그래서 교회 데모 책장(DATA.books)과 데모 화면은 예전 그대로다(12소예언서 파일은 데모에서 그대로 쓴다. 옛 GOSPEL 9과는 2026-11-24에 새 기본 교재 「복음」으로 바꿨다).
 //  교재 관리의 "디다코 기본 교재"에서 [가져오기]를 누르면 우리 교회 교재로 복제된다(서버 basicImport). 실제 모드에서는 DATA.books를 서버 교재로 바꾸니 떼어 둔 것이 따로 남는다
-const BASIC_IDS = ['trinity', 'family', 'jesus-walk', 'hebrew-eyes', 'second-temple', 'feasts', 'gospel', 'lords-prayer', 'creeds', 'church-path-1', 'church-path-2', 'church-path-3', 'church-path-4', 'church-path-5', 'heresy'];
+const BASIC_IDS = ['trinity', 'family', 'jesus-walk', 'hebrew-eyes', 'second-temple', 'feasts', 'gospel', 'lords-prayer', 'creeds', 'church-path-1', 'church-path-2', 'church-path-3', 'church-path-4', 'church-path-5', 'heresy', 'hebrew-basics', 'greek-basics'];
 const BASIC_FILE = { books: DATA.books.filter(b => BASIC_IDS.includes(b.id)) };
 DATA.books = DATA.books.filter(b => !BASIC_IDS.includes(b.id));
 // 예전 길(Apps Script)은 앱 파일 판 세 권을 그대로 쓴다. 새 길(CHURCH_ON)은 서버에서 앱 관리자의 숨김·삭제·고친 판을 받아(liveEnsureBasic) 맞추고, 못 받으면 앱 파일 판으로 둔다. 받기 전에는 비어 있다
