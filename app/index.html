@@ -1442,6 +1442,7 @@ html.tutorial .demo-tag { display: none !important; }
 .pp-foot .pf-k .wm { height: .8em; width: auto; display: block; }
 .paper .mk { width: 1.5em; height: 1.5em; flex: none; }
 .pp-pg { position: absolute; left: 0; right: 0; bottom: calc(var(--mm) * 8); text-align: center; font-size: .8em; color: #5B6965; letter-spacing: .04em; }
+.pp-mark { position: absolute; left: calc(var(--mm) * 18); right: calc(var(--mm) * 18); bottom: calc(var(--mm) * 4); text-align: center; font-size: .62em; color: #8F9A96; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .paper-wrap { container-type: inline-size; width: 100%; max-width: 640px; margin: 0 auto 14px; }
 .paper { --mm: calc(100cqw / 210); width: 100%; aspect-ratio: 210 / 297; overflow: hidden; background: #FFFFFF; color: #1B2523; border: 1px solid #DDE4E0; box-shadow: 0 12px 28px -14px var(--shadow); padding: calc(var(--mm) * 16) calc(var(--mm) * 18); font-family: var(--f-body); font-size: calc(var(--mm) * 3.88); line-height: 1.6; box-sizing: border-box; }
 .paper p { margin: 0; }
@@ -3415,7 +3416,7 @@ const mgCurrent = () => { const a = parseHash().arg; return a && a.startsWith('m
 function manageView(arg) {
   if (!canManage()) return `<div class="page-top"><h1>교재 관리</h1></div><section class="card calm"><p class="calm-t">${LIVE ? '교재를 꾸리는 분이 여는 화면이에요' : '목사님과 관리자가 여는 화면이에요'}</p>${LIVE ? '' : '<p class="soft" style="margin:0">데모 설정에서 역할을 목사님이나 관리자로 바꿔 보세요.</p>'}<a class="btn ghost" href="#more">더보기로 돌아가기</a></section>`;
   if (arg && arg.startsWith('mb-')) { const b = mgBook(arg.slice(3)); if (b) return mgBookView(b); }
-  if (arg && arg.startsWith('mxb-')) { const b = mgBook(arg.slice(4)); if (b) return mgBookPrintView(b); }
+  if (arg && arg.startsWith('mxb-')) { const b = mgBook(arg.slice(4)); if (b) return mgBookView(b); }   // 교재 전체 인쇄는 없다(2026-11-30). 옛 주소는 교재 화면으로 보낸다
   const m = /^(me|mp|mx)-([\w-]+)\.(\d+)$/.exec(arg || '');
   if (m) {
     const b = mgBook(m[2]), L = b && b.lessons.find(l => l.no === Number(m[3]));
@@ -3475,7 +3476,14 @@ function mgPublishView(b, L) {
 // 종이 위아래 여백 16mm씩, 2mm는 넉넉하게 남긴다. 교재 관리의 인쇄에는 회원의 개인 기록을 넣지 않는다
 const PAGE_AV = 297 - 16 * 2 - 2;
 // 1쪽 바닥에만 디다코·코이노비아 로고를 넣고, 2쪽부터는 쪽 번호만 둔다(2026-11-23, 사용자). 낱장으로 나눠도 첫 쪽에 출처가 남는다
-const ppPg = n => n === 1 && window.KoinobiaLogo ? `<div class="pp-foot"><span class="pf-d"><span class="dm"><svg aria-hidden="true"><use href="#i-didako"/></svg></span>디다코</span><span class="pf-n">${n}</span><span class="pf-k">${window.KoinobiaLogo.html()}</span></div>` : `<span class="pp-pg">${n}</span>`;
+// 내려받은 종이·Word 맨 아래에 작게 찍는 출처 줄(2026-11-30): 어느 교회에서 언제 받았는지. 퍼졌을 때 어디서 나왔는지 알 수 있게 한다. 사람 이름·기록은 넣지 않는다
+function ppMarkText() {
+  const name = LIVE ? ((LV.me && LV.me.church && LV.me.church.name) || ls.get(LK.name) || '디다코 교회') : '디다코 교회 예시';
+  const d = new Date();
+  return `${name} · ${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} 내려받음`;
+}
+const ppMarkHtml = () => `<span class="pp-mark">${esc(ppMarkText())}</span>`;
+const ppPg = n => n === 1 && window.KoinobiaLogo ? `<div class="pp-foot"><span class="pf-d"><span class="dm"><svg aria-hidden="true"><use href="#i-didako"/></svg></span>디다코</span><span class="pf-n">${n}</span><span class="pf-k">${window.KoinobiaLogo.html()}</span></div>${ppMarkHtml()}` : `<span class="pp-pg">${n}</span>${ppMarkHtml()}`;
 const ppHas = v => !!String(v || '').trim();
 // 인쇄 자료를 한 모양으로 맞춘다(교재 관리는 화면에서만 기억하는 mg() 자료)
 function ppSource(b, L) {
@@ -3570,17 +3578,6 @@ function mgPrintView(b, L) {
     <div class="pp-layout"><aside class="pp-side">${ppOptsHtml()}${ppBar('pp-word')}</aside>
     <div class="pp-main"><div class="print-area" id="ppArea"></div></div></div>`;
 }
-// 교재 전체 인쇄용 보기(#mxb-교재): 1쪽 차례, 2쪽부터 과마다 새 쪽
-function mgBookPrintView(b) {
-  return `<a class="back-link" href="#mb-${b.id}">${ic('back')}<span>${esc(b.title)}</span></a>
-    <p class="eyebrow top-eyebrow mg-pills">${mgChips([b.kind, b.period])}</p><div class="page-top"><h1>인쇄용 보기</h1></div>
-    <div class="pp-layout"><aside class="pp-side">${ppOptsHtml()}${ppBar('pp-word-book')}</aside>
-    <div class="pp-main"><div class="print-area" id="ppArea"></div></div></div>`;
-}
-function ppTocHtml(b) {
-  return `<div class="paper-wrap"><article class="paper" aria-label="${esc(b.title)} 차례"><div class="pp-head"><span class="mg-cover pp-cover">${bookCover({ ...b, id: '' }, 'list')}</span><div><h3>${esc(b.title)}</h3><p class="pp-ref">${esc(b.target || deptLabel())}</p></div></div>
-    <h4>차례</h4><ul class="pp-toc">${b.lessons.map(L => `<li><span>제${L.no}과${L.name ? ' ' + esc(L.name) : ''}</span><span>${esc(L.ref || L.date || '')}</span></li>`).join('') || '<li><span>아직 과가 없어요</span><span></span></li>'}</ul>${ppPg(1)}</article></div>`;
-}
 // 진행 준비의 인쇄(#prepprint): 이번 주 과. 회원용(처음) 또는 리더용(해설 + 내 진행 메모, 이 기기의 내 것만)
 function prepSource() {
   const L = thisLesson();
@@ -3604,11 +3601,6 @@ function ppFill() {
   const area = $('#ppArea'); if (!area) return;
   if (currentView() === 'prepprint') { if (G) area.innerHTML = ppPagesHtml(prepSource(), prepPrintOpts()).html; return; }
   const arg = parseHash().arg || '', o = { leader: PP.leader, space: PP.space, memo: null };
-  if (arg.startsWith('mxb-')) {
-    const b = mgBook(arg.slice(4)); if (!b) return;
-    let n = 2; area.innerHTML = ppTocHtml(b) + b.lessons.map(L => { const r = ppPagesHtml(ppSource(b, L), o, n); n += r.count; return r.html; }).join('');
-    return;
-  }
   const m = /^mx-([\w-]+)\.(\d+)$/.exec(arg), b = m && mgBook(m[1]), L = b && b.lessons.find(l => l.no === Number(m[2]));
   if (L) area.innerHTML = ppPagesHtml(ppSource(b, L), o).html;
 }
@@ -3628,9 +3620,8 @@ function ppDocTitle() {
   let name = '';
   if (v === 'prepprint') { if (G) { const s = prepSource(); name = `${s.book} · ${s.no}과`; } }
   else if (v === 'manage') {
-    const bk = /^mxb-([\w-]+)$/.exec(arg), ls = /^mx-([\w-]+)\.(\d+)$/.exec(arg);
-    if (bk) { const b = mgBook(bk[1]); if (b) name = b.title; }
-    else if (ls) { const b = mgBook(ls[1]); if (b && b.lessons.some(l => l.no === Number(ls[2]))) name = `${b.title} · ${Number(ls[2])}과`; }
+    const ls = /^mx-([\w-]+)\.(\d+)$/.exec(arg);
+    if (ls) { const b = mgBook(ls[1]); if (b && b.lessons.some(l => l.no === Number(ls[2]))) name = `${b.title} · ${Number(ls[2])}과`; }
   }
   return name ? `${clean(name)}${end} - 디다코` : '';
 }
@@ -3758,7 +3749,7 @@ function wordLessonXml(src, o, brk, media) {
   }
   return ps.join('');
 }
-// body는 이미 만든 본문 XML 글이다(과 하나, 교재 전체, 리더용이 같이 쓴다). A4, 아래 가운데 쪽 번호
+// body는 이미 만든 본문 XML 글이다(과 하나와 리더용이 같이 쓴다). A4, 아래 가운데 쪽 번호
 function buildDocxBlob(body, media) {
   media = media || { items: [] };
   const brand = media.brand;   // 있으면 첫 쪽만 다른 바닥글(디다코·코이노비아 로고 + 쪽 번호), 나머지는 쪽 번호만
@@ -3766,10 +3757,11 @@ function buildDocxBlob(body, media) {
   const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
   const fr = c => `<w:r><w:rPr><w:color w:val="${W_GRAY}"/><w:sz w:val="16"/></w:rPr>${c}</w:r>`;
   const pageNo = `${fr('<w:fldChar w:fldCharType="begin"/>')}${fr('<w:instrText xml:space="preserve"> PAGE </w:instrText>')}${fr('<w:fldChar w:fldCharType="separate"/>')}${fr('<w:t>1</w:t>')}${fr('<w:fldChar w:fldCharType="end"/>')}`;
-  const footer = `${X}<w:ftr ${W_NS}><w:p><w:pPr><w:jc w:val="center"/></w:pPr>${pageNo}</w:p></w:ftr>`;
+  const markPara = `<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:color w:val="A0A9A6"/><w:sz w:val="13"/></w:rPr><w:t xml:space="preserve">${esc(ppMarkText())}</w:t></w:r></w:p>`;   // 출처 줄(ppMarkText)
+  const footer = `${X}<w:ftr ${W_NS}><w:p><w:pPr><w:jc w:val="center"/></w:pPr>${pageNo}</w:p>${markPara}</w:ftr>`;
   // 첫 쪽 바닥글: 왼쪽 갈색 디다코 로고와 글자, 가운데 쪽 번호, 오른쪽 코이노비아 로고(높이 0.5cm, EMU 180000)
   const bpic = (rid, id, nm, cx) => `<w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="180000"/><wp:docPr id="${id}" name="${nm}" descr="${nm}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="${nm}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="180000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
-  const footerFirst = brand ? `${X}<w:ftr ${W_NS}><w:p><w:pPr><w:tabs><w:tab w:val="center" w:pos="4933"/><w:tab w:val="right" w:pos="9866"/></w:tabs></w:pPr>${bpic('rId1', 9001, 'didako', 180000)}<w:r><w:rPr><w:b/><w:color w:val="6B4A2E"/><w:sz w:val="16"/></w:rPr><w:t xml:space="preserve"> 디다코</w:t></w:r><w:r><w:tab/></w:r>${pageNo}<w:r><w:tab/></w:r>${bpic('rId2', 9002, 'koinobia', 910800)}</w:p></w:ftr>` : '';
+  const footerFirst = brand ? `${X}<w:ftr ${W_NS}><w:p><w:pPr><w:tabs><w:tab w:val="center" w:pos="4933"/><w:tab w:val="right" w:pos="9866"/></w:tabs></w:pPr>${bpic('rId1', 9001, 'didako', 180000)}<w:r><w:rPr><w:b/><w:color w:val="6B4A2E"/><w:sz w:val="16"/></w:rPr><w:t xml:space="preserve"> 디다코</w:t></w:r><w:r><w:tab/></w:r>${pageNo}<w:r><w:tab/></w:r>${bpic('rId2', 9002, 'koinobia', 910800)}</w:p>${markPara}</w:ftr>` : '';
   const styles = `${X}<w:styles ${W_NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Malgun Gothic" w:hAnsi="Malgun Gothic" w:eastAsia="Malgun Gothic" w:cs="Malgun Gothic"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="ko-KR" w:eastAsia="ko-KR"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`;
   const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
   return zipStore([
@@ -3782,15 +3774,6 @@ function buildDocxBlob(body, media) {
     ...(brand ? [['word/footer2.xml', footerFirst], ['word/_rels/footer2.xml.rels', `${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/image" Target="media/brand-didako.png"/><Relationship Id="rId2" Type="${REL}/image" Target="media/brand-koinobia.png"/></Relationships>`], ['word/media/brand-didako.png', brand.dd.data], ['word/media/brand-koinobia.png', brand.koi.data]] : []),
     ...media.items.map(f => ['word/media/' + f.src, f.data])
   ]);
-}
-function wordTocXml(b) {
-  const ps = [];
-  ps.push(wPara(wRun(b.title, { f: W_SERIF, b: true, sz: 52 }), { before: 0, after: 80, line: 380 }));
-  ps.push(wPara(wRun(b.target || deptLabel(), { f: W_SERIF, b: true, sz: 24 }), { after: 120 }));
-  ps.push(wPara(wRun('차례', { f: W_SERIF, b: true, sz: 26 }), { keep: true, bot: [W_ACC, 4], before: 240, after: 120 }));
-  b.lessons.forEach(L => ps.push(wPara(wRun(`제${L.no}과${L.name ? ' ' + L.name : ''}`) + wTab + wRun(L.ref || L.date || '', { c: W_GRAY, sz: 19 }), { tab: true, bot: ['DDE4E0', 4], before: 60, after: 60 })));
-  if (!b.lessons.length) ps.push(wPara(wRun('아직 과가 없어요', { c: W_GRAY })));
-  return ps.join('');
 }
 // Word에는 외부 주소가 아닌 앱 JPG·PNG만 넣는다. 받지 못한 파일은 그 그림만 건너뛴다.
 async function wordMedia(sources) {
@@ -3870,7 +3853,7 @@ function mgBookView(b) {
     <div class="more-grid"><div>${!b.closed ? `<div class="mg-acts" style="margin-top:0"><button class="btn" type="button" data-act="mg-lesson-add">과 추가</button>${b.lessons.some(L => mgStatus(b, L) === 'draft') ? '<button class="btn ghost" type="button" data-act="mg-pub-all">한꺼번에 배포</button>' : ''}</div>` : ''}<div class="gl">과</div><div class="gc">
       ${b.lessons.map(L => { const st = mgStatus(b, L); return `<div class="gr mg-lrow"><a class="mg-lmain" href="#me-${b.id}.${L.no}"><span class="gt"><b>제${L.no}과 ${esc(L.name || '(제목을 적어 주세요)')}</b><span class="gd mg-pills">${mgChips([L.date, L.ref && [L.ref, true]])}</span></span></a><button class="btn${st === 'draft' ? '' : ' ghost'} small mg-lpub" type="button" data-act="mg-lpub" data-no="${L.no}" aria-label="제${L.no}과 배포 (지금 ${esc((STATUS.find(x => x[0] === st) || STATUS[0])[1])})">${st === 'draft' ? '배포하기' : st === 'leader' ? '리더까지 ›' : '배포됨 ›'}</button></div>`; }).join('') || '<div class="gr"><span class="gt"><span class="gd">아직 과가 없어요. 과를 더해 시작해요.</span></span></div>'}
     </div></div><div><div class="gc"><div class="gr"><span class="mg-cover big">${bookCover({ ...b, id: '' }, 'list')}</span><span class="gt"><b>${esc(b.title)}</b><span class="gd">${esc(b.kind)}</span></span></div><dl class="mg-info"><div><dt>대상 모임</dt><dd>${esc(b.target || deptLabel())}</dd></div>${b.source ? `<div><dt>출처</dt><dd>${esc(b.source)}</dd></div>` : ""}${levelName(b) ? `<div><dt>난이도</dt><dd>${esc(levelStars(levelNum(b)))} ${esc(levelName(b))}${b.levelNote ? ' · ' + esc(b.levelNote) : ''}</dd></div>` : ''}${b.start ? `<div><dt>시작 날짜</dt><dd>${esc(mgLongDate(b.start))}</dd></div>` : ''}${b.closed && b.end ? `<div><dt>끝난 날짜</dt><dd>${esc(mgLongDate(b.end))}</dd></div>` : ''}</dl></div>
-    <div class="gc">${row('교재 정보 편집', '', 'mg-edit')}${row('교재 통째로 복제', '내용만 가져오고 배포 이력은 가져오지 않아요', 'mg-dup')}${`<a class="gr" href="#mxb-${b.id}"><span class="gt"><b>인쇄용 보기</b></span><span class="ch" aria-hidden="true">›</span></a>`}${b.closed ? '' : row('교재 닫기', '오늘 날짜로 끝내고 지난 교재로 옮겨요', 'mg-close')}${mgCanDelete(b) ? row('교재 삭제', '배포하기 전 교재만 지울 수 있어요', 'mg-del') : ''}</div>${b.closed ? '<button class="quiet-link" type="button" data-act="mg-reopen">다시 열기</button>' : ''}</div></div>`;
+    <div class="gc">${row('교재 정보 편집', '', 'mg-edit')}${row('교재 통째로 복제', '내용만 가져오고 배포 이력은 가져오지 않아요', 'mg-dup')}${b.closed ? '' : row('교재 닫기', '오늘 날짜로 끝내고 지난 교재로 옮겨요', 'mg-close')}${mgCanDelete(b) ? row('교재 삭제', '배포하기 전 교재만 지울 수 있어요', 'mg-del') : ''}</div>${b.closed ? '<button class="quiet-link" type="button" data-act="mg-reopen">다시 열기</button>' : ''}</div></div>`;
 }
 function mgForm(b) {
   mgEditing = b ? b.id : '';
@@ -6960,11 +6943,6 @@ const acts = {
   later() { toast('다음 단계에서 열려요.'); },
   // 인쇄: PDF는 기기의 인쇄 창, 대상·답변 공간을 바꾸면 종이를 다시 그린다
   async 'pp-pdf'() { await ppImagesReady(); window.print(); },
-  async 'pp-word-book'() {
-    const b = mgBook((parseHash().arg || '').slice(4)); if (!b) return;
-    const o = { leader: PP.leader, space: PP.space, memo: null }, sources = b.lessons.map(L => ppSource(b, L));
-    await exportWord(sources, media => wordTocXml(b) + sources.map(src => wordLessonXml(src, o, true, media)).join(''), ppDocTitle() || `${b.title} 전체${PP.leader ? ' (리더용)' : ''}`);
-  },
   async 'pp-word-prep'() {
     if (!isLead() || !(G = readyGuide())) return;
     const src = prepSource();
