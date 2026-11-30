@@ -1463,21 +1463,7 @@ html.tutorial .demo-tag { display: none !important; }
 <script src="account-delete.js"></script>
 <script src="covers.js"></script>
 <script src="demo-data.js"></script>
-<script src="book-trinity.js"></script>
-<script src="book-family.js"></script>
-<script src="book-jesus-walk.js"></script>
-<script src="book-hebrew-eyes.js"></script>
-<script src="book-second-temple.js"></script>
-<script src="book-feasts.js"></script>
-<script src="book-gospel.js"></script>
-<script src="book-lords-prayer.js"></script>
-<script src="book-creeds.js"></script>
-<script src="book-church-path-1.js"></script>
-<script src="book-church-path-2.js"></script>
-<script src="book-church-path-3.js"></script>
-<script src="book-church-path-4.js"></script>
-<script src="book-church-path-5.js"></script>
-<script src="book-heresy.js"></script>
+<script src="books-outline.js"></script>
 <script src="book-print.js"></script>
 <script src="../note/guide.js"></script>
 <script src="../note/places.js"></script>
@@ -1503,7 +1489,7 @@ const DATA = window.DIDAKO_DEMO;
 const clone = x => JSON.parse(JSON.stringify(x));
 // 디다코 기본 교재(삼위일체·가정예배·예수님과 함께 걷기). 실제 모드에서는 DATA.books를 서버 교재로 바꾸니, 그 전에 복사해 둔다.
 //  교재 관리의 "디다코 기본 교재"에서 [가져오기]를 누르면 우리 교회 교재로 복제된다(서버 basicImport)
-const BASIC = LIVE ? { books: ['trinity', 'family', 'jesus-walk'].map(id => DATA.books.find(b => b.id === id)).filter(Boolean).map(clone), guides: clone(DATA.guides) } : { books: [], guides: {} };
+const BASIC = LIVE ? { books: ['trinity', 'family', 'jesus-walk'].map(id => DATA.books.find(b => b.id === id)).filter(Boolean).map(clone), guides: {} } : { books: [], guides: {} };   // 2026-11-30: 본문(질문 자료)은 공개 파일에 없다. 이 예전 길(Apps Script)에는 본문을 받을 곳이 없어서 가져오기는 쉬운 글로 멈춘다
 
 // 이용 통계 끄기(더보기 › 앱 설정): 이 기기에만 기억한다. 노트·공동체·교회가 같은 주소라 키 하나를 함께 쓴다. '1'이면 끈 것. 사용 기록을 붙일 때(설계서 3장) 이 값이 '1'이면 모으지도 보내지도 않는다
 const USAGE_OFF = 'didako-usage-off';
@@ -1759,22 +1745,23 @@ const cmUntil = g => { const d = new Date(g.invite.made + CM_DAYS * 86400000); r
 const cmLink = g => new URL('./?join=' + g.invite.code, location.href).href;
 const cmEndText = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${m[1]}년 ${Number(m[2])}월 ${Number(m[3])}일까지` : ''; };
 // 책장의 바탕 책(질문으로 묵상하기 연재와 디다코 기본 교재). 모임장이 쓴 교재는 공동체마다 따로 얹는다
+//  FILE_GUIDES는 공개 연재(walks-books.js)의 질문 자료뿐이다. 디다코 기본 교재의 질문 자료는 공개 파일에 없고 서버에서만 받는다(아래 GSRV)
 const FILE_BOOKS = DATA.books.slice(), FILE_GUIDES = Object.assign({}, DATA.guides);
 const baseAppId = id => FILE_BOOKS.some(b => b.id === id && b.group !== 'walk');
 // ── 기본 교재 본문(질문 자료)을 서버에서 받기 (2026-11-30, supabase/034) ──
 // 제목·표지·과 목록(목차)은 공개 파일에 있고, 과별 질문 자료(단계·질문·깊이 묵상하기)는 서버가 로그인한 열람 자격자(공동체·교회 회원, 앱 관리자)에게만 준다.
-// 이번 단계에서는 book-*.js 파일이 그대로 있어서 서버에서 못 받은 책은 파일 판으로 읽는다(다음 PR에서 파일과 이 폴백을 지운다).
-// 받은 것은 GSRV에 두고(파일 판보다 앞), 이 기기에도 책마다 사본으로 둔다(didako-cm-base-guides.계정해시.교재id, 로그아웃·계정 바뀜 때 지운다).
-// 데모(?demo)는 서버가 없어서 지금처럼 파일 판만 쓴다.
+// 질문 자료는 공개 파일에 없다(2026-11-30 2번 PR에서 치웠다). 서버에서 못 받으면 읽기 화면은 안내와 [다시 불러오기]를 보이고, 파일 판으로 대신하지 않는다.
+// 받은 것은 GSRV에 두고, 이 기기에도 책마다 사본으로 둔다(didako-cm-base-guides.계정해시.교재id, 로그아웃·계정 바뀜 때 지운다). 인터넷이 없으면 사본으로 연다.
+// 데모(?demo)는 서버가 없어서 기본 교재의 본문이 비어 있다(GDEMO 안내). 데모에서도 공개 연재의 질문 자료는 그대로 보인다.
 const BASE_GUIDES_COPY = 'didako-cm-base-guides.';
 const GSRV = {};   // 서버(또는 사본)에서 받은 질문 자료: { '교재id:과번호': 질문 자료 }
 const GST = {};    // 책마다 받은 상태: { 교재id: { s: 'wait'|'srv'|'copy'|'err', msg, at } }
 const GRUN = {};   // 받는 중인 약속(같은 책을 두 번 부르지 않는다)
 let GWAIT = false; // "본문을 불러오는 중" 화면을 그려 두었다(받으면 다시 그린다)
-const baseFileGuide = key => GSRV[key] || FILE_GUIDES[key];
-const baseGuideKeys = id => Object.keys(GSRV).concat(Object.keys(FILE_GUIDES)).filter(k => k.startsWith(id + ':'));
-// 서버에서 받아야 하는 책인가: 실제 서버(SB)의 앱 교재이고, 앱 관리자가 고친 판(질문 자료가 목록 안에 있다)이 아닌 것
-const guidesNeeded = id => SB && baseAppId(id) && !BASE_OWN.books.some(b => b.id === id);
+const GDEMO = '미리 보기에서는 본문이 비어 있어요. 로그인하면 볼 수 있어요.';
+const baseGuideKeys = id => Object.keys(GSRV).filter(k => k.startsWith(id + ':'));
+// 서버에서 받아야 하는 책인가: 기본 교재이고, 앱 관리자가 고친 판(질문 자료가 목록 안에 있다)이 아닌 것. 데모는 받을 곳이 없어 늘 비어 있다
+const guidesNeeded = id => !LIVE && baseAppId(id) && !BASE_OWN.books.some(b => b.id === id);
 const baseGuidesReady = id => !guidesNeeded(id) || baseGuideKeys(id).length > 0;
 const guidesCopyKey = id => { const h = ls.get(SBH); return h ? BASE_GUIDES_COPY + h + '.' + id : ''; };
 const guidesCopyKeys = () => { const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(BASE_GUIDES_COPY)) out.push(k); } } catch (e) { /* 저장소를 못 쓰면 사본도 없다 */ } return out; };
@@ -1800,10 +1787,11 @@ function guidesAfter(changed) {
   const wait = GWAIT; GWAIT = false;
   if (wait || (changed && sbCalm())) { const y = window.scrollY; route(false); window.scrollTo(0, y); }
 }
-// 책 한 권의 질문 자료를 받아 둔다. 받았거나 파일 판이 있으면 true. 서버가 거절·오류면(이번 단계는 파일 판으로) 상태에 까닭을 남긴다.
+// 책 한 권의 질문 자료를 받아 둔다. 받았으면(또는 기기 사본으로 열었으면) true. 서버가 거절·오류면 false이고 상태에 까닭을 남긴다.
 // force가 아니면 못 받은 뒤 1분 안에는 다시 부르지 않는다(서버를 계속 두드리지 않으려고)
 function ensureBaseGuides(id, force) {
   if (!guidesNeeded(id)) return Promise.resolve(true);
+  if (!SB) return Promise.resolve(false);   // 데모: 서버가 없다
   const st = GST[id];
   if (st && st.s === 'srv') return Promise.resolve(true);
   if (GRUN[id]) return GRUN[id];
@@ -1815,17 +1803,20 @@ function ensureBaseGuides(id, force) {
     try { res = await DidakoCm.baseGuides(id); } catch (e) { err = e || {}; }
     if (ls.get(SBH) !== h) return false;   // 받는 사이에 로그아웃했거나 다른 계정이 들어왔으면 쓰지 않는다
     if (err && err.code === 'login') { sbFail(err); return false; }
-    let src = 'err', raw = null;
-    if (res && res.guides && typeof res.guides === 'object' && !Array.isArray(res.guides)) { src = 'srv'; raw = res; }
-    else if (err && err.code === 'net') { const c = guidesCopyRead(id); if (c) { src = 'copy'; raw = c; } }   // 인터넷이 없으면 기기의 사본으로 연다
-    const sig = () => baseGuideKeys(id).map(k => JSON.stringify(baseFileGuide(k))).join('|');
+    let src = 'err', raw = null, emptyMsg = '';
+    if (res && res.guides && typeof res.guides === 'object' && !Array.isArray(res.guides)) {
+      if (Object.keys(DidakoCm.toBaseGuides(res, id)).length) { src = 'srv'; raw = res; }
+      else emptyMsg = '이 교재의 본문이 서버에 아직 없어요. 앱 관리자에게 알려 주세요.';   // 서버가 빈 답을 주면 "불러오는 중"에서 멈추지 않게 못 받은 것으로 본다
+    }
+    else if (err && err.code === 'net') { const c = guidesCopyRead(id); if (c && Object.keys(DidakoCm.toBaseGuides(c, id)).length) { src = 'copy'; raw = c; } }   // 인터넷이 없으면 기기의 사본으로 연다
+    const sig = () => baseGuideKeys(id).map(k => JSON.stringify(GSRV[k])).join('|');
     const before = sig();
     if (raw) {
       Object.keys(GSRV).filter(k => k.startsWith(id + ':')).forEach(k => { delete GSRV[k]; });
       Object.assign(GSRV, DidakoCm.toBaseGuides(raw, id));
       baseSync();
     }
-    GST[id] = { s: src, msg: raw ? '' : ((err && err.message) || '본문을 받지 못했어요.'), at: Date.now() };
+    GST[id] = { s: src, msg: raw ? '' : (emptyMsg || (err && err.message) || '본문을 받지 못했어요.'), at: Date.now() };
     if (src === 'srv') guidesCopyKeep(id, raw);
     guidesAfter(before !== sig());
     return baseGuidesReady(id);
@@ -1833,8 +1824,8 @@ function ensureBaseGuides(id, force) {
   return GRUN[id];
 }
 // 받지 못했을 때 알림 글(서버가 준 쉬운 글이 있으면 그것)
-const guidesFailText = id => (GST[id] && GST[id].msg) || '본문을 불러오지 못했어요. 잠시 뒤 다시 해 주세요.';
-// 단추 동작 앞에서: 받고, 못 받았으면(파일 판도 없으면) 알리고 false
+const guidesFailText = id => !SB ? GDEMO : (GST[id] && GST[id].msg) || '본문을 불러오지 못했어요. 잠시 뒤 다시 해 주세요.';
+// 단추 동작 앞에서: 받고, 못 받았으면 알리고 false
 async function guidesOrToast(id) {
   const ok = await ensureBaseGuides(id);
   if (!ok) toast(guidesFailText(id));
@@ -1844,7 +1835,9 @@ async function guidesOrToast(id) {
 function guidesKick(v, arg) {
   if (!SB || !D.entered || !sbReady) return;
   const ids = [];
-  if (['week', 'wq', 'read', 'share', 'prep', 'prepprint'].includes(v) && DATA.roomBook) ids.push(DATA.roomBook);
+  // 읽는 화면은 모두 지금 읽는 책(DATA.roomBook)의 과만 연다. 다른 책의 과로 바로 들어가는 길은 없다(책장의 다른 책은 목차만 보인다).
+  //  모임장이 지금 읽는 책을 바꾸거나 다른 공동체로 옮긴 뒤 어느 화면에 있어도 새 책의 본문을 미리 받아 둔다
+  if (v !== 'start' && DATA.roomBook) ids.push(DATA.roomBook);
   if (v === 'shelf' && arg && !isAllArg(arg)) ids.push(arg);
   if (v === 'admin/bind' && arg) ids.push(arg);
   ids.filter(guidesNeeded).forEach(id => { ensureBaseGuides(id); });
@@ -3609,70 +3602,8 @@ function baseBooksView() {
   }).join('');
   return `<div class="col-n"><a class="back-link" href="#more">${ic('back')}<span>더보기</span></a>
     <h1>디다코 교재 만들기${DidakoTip.btn('디다코가 내는 교재예요. 숨긴 교재는 공동체가 새로 고르는 곳에서 빠지고, 이미 읽고 있는 공동체는 그대로 읽어요.', '디다코 교재 만들기')}</h1>
-    ${SB ? guidesUpCard() : ''}
     <button class="btn wide" type="button" data-act="mg-new">새 교재 쓰기</button>
     <div class="gc" style="margin-top:14px">${rows}</div></div>`;
-}
-// ── 앱 관리자: 기본 교재 본문 서버로 올리기 (2026-11-30, supabase/034. 다음 PR에서 파일과 함께 지운다) ──
-// 앱에 들어 있는 기본 교재 15권의 질문 자료를 파일 판 그대로 서버에 올리고, 서버 글자 수와 파일 글자 수를 견줘 같은지 본다.
-const GU = { busy: false, msg: '', rows: [] };
-const guidesSeedIds = () => FILE_BOOKS.filter(b => baseAppId(b.id) && Object.keys(FILE_GUIDES).some(k => k.startsWith(b.id + ':'))).map(b => b.id);
-const guidesTitle = id => { const b = FILE_BOOKS.find(x => x.id === id); return b ? b.title : id; };
-// 파일 판의 { 과 번호: 질문 자료 }. 올릴 때와 견줄 때 같은 것을 쓴다
-function guidesOfFile(id) {
-  const o = {};
-  Object.keys(FILE_GUIDES).filter(k => k.startsWith(id + ':')).forEach(k => { o[k.slice(id.length + 1)] = FILE_GUIDES[k]; });
-  return o;
-}
-// 글로 된 값의 글자 수(글자 단위). 서버의 didako_base_guides_chars와 같은 규칙이다
-const guidesChars = v => typeof v === 'string' ? Array.from(v).length : Array.isArray(v) ? v.reduce((n, x) => n + guidesChars(x), 0) : v && typeof v === 'object' ? Object.keys(v).reduce((n, k) => n + guidesChars(v[k]), 0) : 0;
-const guidesFileStat = id => { const g = guidesOfFile(id); return { lessons: Object.keys(g).length, chars: guidesChars(g) }; };
-function guidesUpCard() {
-  const count = guidesSeedIds().length, dis = GU.busy ? ' disabled' : '';
-  const rows = GU.rows.map(r => `<div class="gr"><span class="gt"><b>${esc(r.title)}</b><span class="gd">${esc(r.text)}</span></span><span class="walk-tag">${esc(r.mark)}</span></div>`).join('');
-  return `<section class="card" id="guidesUp" style="margin:14px 0"><p class="eyebrow" style="margin:0">기본 교재 본문 서버로 올리기</p>
-    <p style="margin:.4em 0 .8em">기본 교재 ${count}권의 본문(질문 자료)을 서버에 올려요. 올린 뒤에는 로그인한 공동체·교회 분만 볼 수 있어요. 여러 번 눌러도 괜찮아요.</p>
-    <div class="set-btns" style="gap:8px"><button class="btn ghost" type="button" data-act="guides-status"${dis}>서버 상태 보기</button><button class="btn" type="button" data-act="guides-seed"${dis}>${count}권 올리기</button></div>
-    <p class="hint" id="guidesMsg" aria-live="polite" style="margin:.6em 0">${esc(GU.msg)}</p>${rows ? `<div class="gc">${rows}</div>` : ''}</section>`;
-}
-function guidesPaint() { const el = $('#guidesUp'); if (el) el.outerHTML = guidesUpCard(); }
-const guidesWhy = e => { const m = String(e && e.message || '').replace(/^bad:\s*/, ''); return /^서버가 받지 못했어요/.test(m) ? '서버에 SQL 034가 아직 들어가지 않았을 수 있어요. docs/setup.md 3-23을 확인해 주세요.' : (m || '잠시 뒤 다시 눌러 주세요.'); };
-async function guidesStatus() {
-  if (!isAppAdmin() || GU.busy) return;
-  GU.busy = true; GU.msg = '서버 상태를 보는 중이에요…'; guidesPaint();
-  try {
-    const r = await DidakoCm.baseGuidesStatus(), ids = guidesSeedIds();
-    GU.rows = ids.map(id => {
-      const f = guidesFileStat(id), sv = r && typeof r === 'object' ? r[id] : null;
-      if (!sv) return { id, title: guidesTitle(id), same: false, mark: '없음', text: `아직 서버에 없어요. 파일에는 ${f.lessons}과, ${f.chars}자가 있어요.` };
-      const same = sv.lessons === f.lessons && sv.chars === f.chars;
-      return { id, title: guidesTitle(id), same, mark: same ? '같음' : '다름', text: same ? `서버와 파일이 같아요. ${f.lessons}과, ${f.chars}자` : `서버 ${sv.lessons}과 ${sv.chars}자, 파일 ${f.lessons}과 ${f.chars}자` };
-    });
-    const ok = GU.rows.filter(x => x.same).length;
-    GU.msg = ok === ids.length ? `${ids.length}권 모두 서버와 같아요.` : `${ids.length}권 중 ${ok}권만 같아요. [${ids.length}권 올리기]를 눌러 주세요.`;
-  } catch (e) {
-    if (e && e.code === 'login') { GU.busy = false; sbFail(e); return; }
-    GU.msg = `서버 상태를 보지 못했어요. ${guidesWhy(e)}`;
-  }
-  GU.busy = false; guidesPaint();
-}
-async function guidesSeed() {
-  if (!isAppAdmin() || GU.busy) return;
-  const ids = guidesSeedIds();
-  GU.busy = true; GU.rows = [];
-  let done = 0;
-  for (let i = 0; i < ids.length; i++) {
-    GU.msg = `올리는 중이에요… ${i + 1}/${ids.length} (${guidesTitle(ids[i])})`; guidesPaint();
-    try { await DidakoCm.baseGuidesSeed(ids[i], guidesOfFile(ids[i])); done++; }
-    catch (e) {
-      GU.busy = false;
-      if (e && e.code === 'login') { sbFail(e); return; }
-      GU.msg = `「${guidesTitle(ids[i])}」를 올리지 못했어요. ${guidesWhy(e)} ${done}권은 올렸어요. 처음부터 다시 눌러도 괜찮아요.`;
-      guidesPaint(); return;
-    }
-  }
-  GU.busy = false; GU.msg = `${done}권을 모두 올렸어요. 잘 올라갔는지 확인해요…`; guidesPaint();
-  await guidesStatus();
 }
 function baseDeleteAsk(id) {
   const b = isAppAdmin() && baseManaged().find(b => b.id === id); if (!b) return;
@@ -3813,7 +3744,11 @@ async function bindPut(id, info) {
   catch (e) { if (e && e.code === 'login') throw e; if (e && e.code === 'bad' && !/^서버가 받지 못했어요/.test(String(e.message || ''))) throw e; BIND.serverOff = true; return false; }
 }
 function bindOpen(kind, id) {
-  if (!baseGuidesReady(id)) { ensureBaseGuides(id, true); toast('본문을 아직 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'); return; }   // 새 창을 여는 눌림 안에서는 기다릴 수 없어서, 받아 둔 뒤 다시 누르게 한다
+  if (!baseGuidesReady(id)) {   // 새 창을 여는 눌림 안에서는 기다릴 수 없어서(새 창이 막힌다), 받아 둔 뒤 다시 누르게 한다
+    if (!SB) { toast(GDEMO); return; }
+    ensureBaseGuides(id, true).then(ok => toast(ok ? '본문을 받았어요. 한 번 더 눌러 주세요.' : guidesFailText(id)));
+    toast('본문을 불러오는 중이에요…'); return;
+  }
   const src = bindSource(id); if (!src) return;
   const info = bindRead(id);
   BIND.info[id] = info; ls.set(BIND_INFO, JSON.stringify(BIND.info));
@@ -3891,7 +3826,7 @@ function mgBuildBasic(src) {
 function baseBuildEdit(id) {
   const src = FILE_BOOKS.find(b => b.id === id && b.group !== 'walk'); if (!src) return null;
   const b = clone(src), guides = {}; b.group = 'didako'; b.baseOwn = true;
-  b.lessons.forEach(L => { const key = id + ':' + L.no; if (baseFileGuide(key)) guides[key] = clone(baseFileGuide(key)); });
+  b.lessons.forEach(L => { const key = id + ':' + L.no; if (GSRV[key]) guides[key] = clone(GSRV[key]); });
   return { b, guides };
 }
 function baseEditAdopt(r) { BASE_OWN.books.unshift(r.b); Object.assign(BASE_OWN.guides, r.guides); }
@@ -4108,17 +4043,17 @@ const weekHidden = () => LIVE ? liveWeekHidden() : D.before || D.status === 'dra
 const readyGuide = () => (weekHidden() ? null : DATA.guides[thisLesson().id] || null);
 // 기본 교재 본문을 서버에서 받는 중이거나 못 받았을 때의 화면(질문 자료가 하나도 없는 책일 때만 보인다). 받으면 다시 그린다
 function guidesWaitId() {
-  if (!SB || weekHidden() || !DATA.roomBook || !guidesNeeded(DATA.roomBook) || baseGuidesReady(DATA.roomBook)) return '';
+  if (weekHidden() || !DATA.roomBook || !guidesNeeded(DATA.roomBook) || baseGuidesReady(DATA.roomBook)) return '';
   return DATA.roomBook;
 }
 function guidesWaitView(name, id) {
-  const st = GST[id], failed = !!st && st.s === 'err' && !GRUN[id];
+  const st = GST[id], failed = !SB || (!!st && st.s === 'err' && !GRUN[id]);
   GWAIT = !failed;
   return `<div class="page-top"><h1>${esc(name)}</h1></div>
     <section class="card calm">
-      <p class="calm-t">${failed ? '본문을 불러오지 못했어요' : '본문을 불러오는 중이에요…'}</p>
+      <p class="calm-t">${!SB ? '본문은 로그인하면 볼 수 있어요' : failed ? '본문을 불러오지 못했어요' : '본문을 불러오는 중이에요…'}</p>
       <p class="soft" style="margin:0">${failed ? esc(guidesFailText(id)) : '잠시만 기다려 주세요.'}</p>
-      ${failed ? `<button class="btn" type="button" data-act="guides-retry" data-v="${esc(id)}">다시 불러오기</button>` : ''}
+      ${failed && SB ? `<button class="btn" type="button" data-act="guides-retry" data-v="${esc(id)}">다시 불러오기</button>` : ''}
       <a class="btn ghost" href="#shelf">책장으로 돌아가기</a>
     </section>`;
 }
@@ -5815,6 +5750,7 @@ const acts = {
   'mg-basic-do'(e, el) {
     const src = CM_BASE.books.find(b => b.id === el.dataset.v); if (!src || !canManage()) return;
     if (mgFull()) { closeSheet(); toast(MG_FULL); return; }
+    if (guidesNeeded(src.id) && !baseGuidesReady(src.id)) { toast(guidesFailText(src.id)); return; }   // 데모: 기본 교재 본문이 비어 있어 가져오지 않는다
     const r = mgBuildBasic(src); mgPut(r); mgTab = 'now'; closeSheet(); mgGo('mb-' + r.b.id, '가져왔어요.');
   },
   'base-hide'(e, el) {
@@ -5867,6 +5803,7 @@ const acts = {
   'base-edit'(e, el) {
     const id = el.dataset.v;
     if (!isAppAdmin() || !baseAppId(id) || BASE_OWN.books.some(b => b.id === id)) return;
+    if (!baseGuidesReady(id)) { toast(guidesFailText(id)); return; }   // 데모: 기본 교재 본문이 비어 있어 편집용 판을 만들지 않는다
     const r = baseBuildEdit(id); if (!r) return;
     baseEditAdopt(r); baseSave(); baseSync(); location.hash = '#mb-' + id;
   },
@@ -6219,6 +6156,7 @@ if (LIVE) {
     'mg-basic-do': mgRun(async (e, el) => {
       const src = BASIC.books.find(b => b.id === el.dataset.v); if (!src || !canManage()) return;
       const sel = $('#mgBasicDept'), deptId = sel ? sel.value : liveDefaultDept();
+      if (!Object.keys(BASIC.guides).some(k => k.startsWith(src.id + ':'))) throw { code: 'bad', message: '기본 교재 본문은 서버에 연결된 곳에서만 가져올 수 있어요.' };
       const lessons = src.lessons.map(L => {
         const g = BASIC.guides[src.id + ':' + L.no] || { stages: [], triple: [] };
         return { name: L.name, ref: L.ref, intro: L.intro || '', body: L.body || '', wrap: L.wrap || '', guide: g.guide || '', stages: g.stages, triple: g.triple && g.triple.length ? g.triple : mgNewTriple() };
@@ -6785,12 +6723,6 @@ if (SB) {
   Object.assign(acts, {
     'sb-login': sbAct(async (e, el) => { await DidakoSb.oauth(el.dataset.v); }),
     'guides-retry'(e, el) { ensureBaseGuides(el.dataset.v, true); route(false); },
-    'guides-status'() { guidesStatus(); },
-    'guides-seed'() {
-      if (!isAppAdmin() || GU.busy) return;
-      openSheet(sheetHead('기본 교재 본문 올리기') + `<p>기본 교재 ${guidesSeedIds().length}권의 본문(질문 자료)을 서버에 올려요. 이미 올린 책은 같은 내용으로 다시 올라가요.</p><p class="hint">몇 분 걸릴 수 있어요. 끝날 때까지 이 화면을 닫지 말아 주세요.</p><div class="set-btns"><button class="btn ghost" type="button" data-act="pop-close" data-focus>그만두기</button><button class="btn" type="button" data-act="guides-seed-do">올리기</button></div>`);
-    },
-    'guides-seed-do'() { closeSheet(); guidesSeed(); },
     'sb-logout'() {
       closeMenu();
       openSheet(sheetHead('로그아웃') + `<p>로그아웃할까요?</p><p class="hint">다시 들어올 때는 같은 계정으로 로그인해요. 이 기기의 기록은 그대로 남아요. 디다코 노트의 동기화 로그인도 함께 풀려요.</p><div class="set-btns"><button class="btn ghost" type="button" data-act="pop-close" data-focus>그만두기</button><button class="btn" type="button" data-act="sb-logout-do">로그아웃</button></div>`);
