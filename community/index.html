@@ -19,6 +19,7 @@
 <script src="font-warm.js"></script>
 <script src="family-tap.js"></script>
 <script src="family-flow.js"></script>
+<script src="family-support.js"></script>
 <script>
 // 저장된 화면 설정을 그림이 그려지기 전에 먼저 입힌다(밝은 화면이 잠깐 번쩍이지 않게). 읽을 수 없으면 기기 설정을 따른다
 try {
@@ -1999,7 +2000,7 @@ function closeMenu() { const m = $('#settings'); m.hidden = true; $('#gearBtn').
 // 이름표와 어느 탭이 켜지는지는 여기에 모아 둔다. 아직 만들지 않은 화면은 차분한 안내 한 장으로 연다(막다른 길이 없게 이번 주로 가는 링크를 둔다)
 const PLACE = {
   wq: ['이번 주의 질문', 'week'], read: ['펼치기', 'week'], share: ['나눔하기', 'share'], shelf: ['책장', 'shelf'], record: ['내 기록', 'record'], records: ['모든 기록', 'record'], found: ['찾은 말씀', 'record'], gallery: ['올해의 그림', 'record'], more: ['더보기', 'more'],
-  church: ['우리 공동체', 'more'], prep: ['진행 준비', 'share'], prepprint: ['인쇄', 'share'], manage: ['교재 관리', 'more'], 'admin/books': ['디다코 교재 만들기', 'more'], 'admin/bind': ['제본용 PDF 만들기', 'more'], about: ['디다코 소개', 'more'], account: ['계정과 동기화', 'more'], acctdel: ['계정 탈퇴', 'more'], guide: ['사용법', 'more'], feedback: ['의견 보내기', 'more']
+  church: ['우리 공동체', 'more'], prep: ['진행 준비', 'share'], prepprint: ['인쇄', 'share'], manage: ['교재 관리', 'more'], 'admin/books': ['디다코 교재 만들기', 'more'], 'admin/bind': ['제본용 PDF 만들기', 'more'], about: ['디다코 소개', 'more'], support: ['후원 안내', 'more'], account: ['계정과 동기화', 'more'], acctdel: ['계정 탈퇴', 'more'], guide: ['사용법', 'more'], feedback: ['의견 보내기', 'more']
 };
 const VIEWS = ['start', 'week'].concat(Object.keys(PLACE));
 // 책 안(#book-교재)과 기록 상세(#rec-기록)는 책장·내 기록 안의 화면이다
@@ -2983,6 +2984,7 @@ function moreView() {
         <a class="gr" href="#guide"><span class="gt"><b>사용법</b></span>${chevron}</a>
         <a class="gr" href="#feedback"><span class="gt"><b>의견 보내기</b></span>${chevron}</a>
         <a class="gr" href="https://koinobia.com/privacy/" target="_blank" rel="noopener"><span class="gt"><b>개인정보 처리방침</b></span>${chevron}</a>
+        <a class="gr" href="#support"><span class="gt"><b>후원 안내</b></span>${chevron}</a>
       </div>
       ${isAppAdmin() ? `<div class="gl">앱 관리</div><div class="gc">${linkRow('디다코 교재 만들기', '', '#admin/books')}</div>` : ''}
     </div></div>`;
@@ -3113,6 +3115,12 @@ function acctDelCleanup(h) {
   if (!owner || (h && owner === 'sb:' + h)) OWNER_KEYS.concat([GBS_BASE]).forEach(k => { try { ls.del(k); } catch (e) { /* 무시 */ } });
   ['didako-note-sb', 'didako-note-circles'].forEach(k => { try { ls.del(k); } catch (e) { /* 무시 */ } });
   try { if (h && ls.get('didako-note-sbh') === h) ls.del('didako-note-sbh'); } catch (e) { /* 무시 */ }
+}
+// 후원 안내(더보기 › 후원 안내): 본문 글과 모양은 두 노트와 한 파일(family-support.js, FamilySupport)을 같이 쓴다. 여기서는 위 "더보기" 링크와 제목만 그린다(2026-11-30)
+function supportView() {
+  return `<div class="feedback-page"><a class="back-link" href="#more">${ic('back')}<span>더보기</span></a>
+    <div class="page-top" style="margin-top:8px"><h1>후원 안내</h1></div>
+    <div style="margin-top:18px">${FamilySupport.html('디다코')}</div></div>`;
 }
 function feedbackView() {
   const s = feedbackState;
@@ -5452,7 +5460,7 @@ function drawRoute(moved) {
   $('#topbar').classList.toggle('bare', start);
   $('#topnav').hidden = start; $('#tabs').hidden = start;
   document.body.dataset.view = v;
-  $('#view').innerHTML = start ? startView(arg) : v === 'week' ? weekView() : v === 'wq' ? wqView() : v === 'read' ? readView() : v === 'share' ? shareView() : v === 'shelf' ? shelfView(arg) : v === 'record' ? recordView(arg) : v === 'records' ? recordsView() : v === 'found' ? foundView() : v === 'gallery' ? galleryView() : v === 'more' ? moreView() : v === 'admin/books' ? baseBooksView() : v === 'admin/bind' ? bindView(arg) : v === 'about' ? aboutView() : v === 'guide' ? guideView() : v === 'feedback' ? feedbackView() : v === 'account' ? accountView() : v === 'acctdel' ? acctDelView() : v === 'prep' ? prepView() : v === 'prepprint' ? prepPrintView() : v === 'church' ? churchView() : v === 'manage' ? manageView(arg) : placeView(v);
+  $('#view').innerHTML = start ? startView(arg) : v === 'week' ? weekView() : v === 'wq' ? wqView() : v === 'read' ? readView() : v === 'share' ? shareView() : v === 'shelf' ? shelfView(arg) : v === 'record' ? recordView(arg) : v === 'records' ? recordsView() : v === 'found' ? foundView() : v === 'gallery' ? galleryView() : v === 'more' ? moreView() : v === 'admin/books' ? baseBooksView() : v === 'admin/bind' ? bindView(arg) : v === 'about' ? aboutView() : v === 'support' ? supportView() : v === 'guide' ? guideView() : v === 'feedback' ? feedbackView() : v === 'account' ? accountView() : v === 'acctdel' ? acctDelView() : v === 'prep' ? prepView() : v === 'prepprint' ? prepPrintView() : v === 'church' ? churchView() : v === 'manage' ? manageView(arg) : placeView(v);
   reuseImgs($('#view'));
   const film = start && !!$('#view .welcome');   // 첫 화면(로그인 전)일 때만 영상. 첫 접속의 다음 걸음들에는 없다
   document.body.classList.toggle('wl-on', film); wlFilm(film);
