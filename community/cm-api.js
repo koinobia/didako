@@ -1,5 +1,5 @@
 // 디다코 공동체 서버(Supabase)의 답을 지금 화면(데모)이 쓰는 자료 모양으로 바꾸는 얇은 층(코이데 koinonia-api.js 방식).
-// 화면(DOM)은 건드리지 않는다. 서버 함수는 supabase/002_didako_community.sql·003_didako_community_care.sql·004_didako_community_book.sql·005_didako_base_book.sql·032_didako_base_book_print.sql에 있다.
+// 화면(DOM)은 건드리지 않는다. 서버 함수는 supabase/002_didako_community.sql·003_didako_community_care.sql·004_didako_community_book.sql·005_didako_base_book.sql·032_didako_base_book_print.sql·034_didako_base_guides.sql에 있다.
 // 서버에서 온 글(공동체 이름, 사람 이름, 모임장이 쓴 교재)은 남이 쓴 글이다. 여기서는 모양만 지키고(문자열·숫자), 화면에 넣을 때 esc()를 거친다.
 window.DidakoCm = (() => {
   const str = v => (v == null ? '' : String(v));
@@ -93,8 +93,15 @@ window.DidakoCm = (() => {
     out.shown = list(rows).filter(row => isObj(row) && row.hidden === false && row.removed !== true && /^[a-z0-9][a-z0-9-]{0,63}$/.test(str(row.id))).map(row => str(row.id));
     return out;
   }
+  // 기본 교재 본문(질문 자료, supabase/034): 서버의 { guides: { 과 번호: 질문 자료 }, updatedAt }를 { '교재id:과번호': 질문 자료 }로 바꾼다.
+  // 과 번호가 1~999 숫자가 아니거나 모양이 틀린 칸은 버린다. 글은 화면에 넣을 때 esc()를 거친다
+  function toBaseGuides(res, bookId) {
+    const out = {}, gm = isObj(res) && isObj(res.guides) ? res.guides : {};
+    Object.keys(gm).forEach(no => { if (/^[1-9][0-9]{0,2}$/.test(no) && isObj(gm[no])) out[bookId + ':' + Number(no)] = toGuide(gm[no]); });
+    return out;
+  }
   return {
-    toGroup, toOwn, toOwnBook, toBase,
+    toGroup, toOwn, toOwnBook, toBase, toBaseGuides,
     mine: () => rpc('didako_cm_mine', {}),
     info: id => rpc('didako_cm_info', { p_id: str(id) }),
     create: ({ name, me, months, book, no }) => rpc('didako_cm_create', { p_name: str(name), p_person: str(me), p_months: months ? num(months, null) : null, p_book: str(book), p_no: num(no, 1) }),
@@ -117,6 +124,10 @@ window.DidakoCm = (() => {
     baseHide: (bookId, on) => rpc('didako_base_hide', { p_book: str(bookId), p_on: on === true }),
     baseDelete: bookId => rpc('didako_base_delete', { p_book: str(bookId) }),
     baseRevert: bookId => rpc('didako_base_revert', { p_book: str(bookId) }),
+    // 기본 교재 본문(질문 자료): 받기는 열람 자격이 있는 사람, 올리기와 점검은 앱 관리자만(서버가 검사한다)
+    baseGuides: bookId => rpc('didako_base_guides', { p_book: str(bookId) }),
+    baseGuidesSeed: (bookId, guides) => rpc('didako_base_guides_seed', { p_book: str(bookId), p_guides: guides }),
+    baseGuidesStatus: () => rpc('didako_base_guides_status', {}),
     basePrintList: () => rpc('didako_base_print_list', {}),
     basePrintSave: (bookId, info) => rpc('didako_base_print_save', { p_book: str(bookId), p_info: info }),
     report: (id, reason, note) => rpc('didako_cm_report', { p_id: str(id), p_reason: str(reason), p_note: str(note) })
