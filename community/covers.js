@@ -9,6 +9,14 @@ window.DIDAKO_COVERS = {
     ['ink', '#33332F', '먹색'],
     ['paper', '#6B4A2E', '종이']
   ],
+  // 디다코 기본 교재 전용 색(2026-11-30, 사용자가 시안 B를 고름). 색 고르는 칸에는 나오지 않는다(기본 교재는 사람들이 만든 교재와 구별된다).
+  // 값은 [이름, 짙은 색, 화면에 쓰는 이름, 밝은 화면의 표지 바탕색]. 분류: 가정예배 butter, 신앙의 기초 sky, 성경과 역사 lavender, 교회사 sage.
+  basicColors: [
+    ['butter', '#9F6B0C', '버터', '#F6E7BE'],
+    ['sky', '#1F4C8E', '하늘', '#C8DAEE'],
+    ['lavender', '#6A3E91', '라벤더', '#E2D6EE'],
+    ['sage', '#2A6A3F', '연두', '#CEE2D0']
+  ],
   groups: [
     {
       id: 'basic', name: '기본', items: [

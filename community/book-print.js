@@ -4,7 +4,9 @@
 window.DidakoBookPrint = (() => {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const cssStr = s => String(s == null ? '' : s).replace(/[\\"\n\r]/g, ' ');
-  const COLORS = { green: '#2B6A62', amber: '#A9561B', blue: '#2F5D95', rose: '#A8435C', ink: '#33332F', paper: '#6B4A2E' };
+  const COLORS = { green: '#2B6A62', amber: '#A9561B', blue: '#2F5D95', rose: '#A8435C', ink: '#33332F', paper: '#6B4A2E',
+    butter: '#9F6B0C', sky: '#1F4C8E', lavender: '#6A3E91', sage: '#2A6A3F' };   // 뒤 네 색은 디다코 기본 교재 전용(2026-11-30). 표지 바탕은 BASIC_BG로 정한다
+  const BASIC_BG = { butter: '#F6E7BE', sky: '#C8DAEE', lavender: '#E2D6EE', sage: '#CEE2D0' };
   const PAGE = { w: 176, h: 250, bleed: 3 };   // B5
   // 책 정보의 처음 값. 서버에 맡긴 값(info)이 있으면 그것이 우선이다
   // 지은이 소개(표2)와 만든 과정(표3)은 모든 교재에 같은 글로 시작하고, 책 정보 화면에서 교재마다 고친다(2026-11-28, 사용자)
@@ -69,7 +71,9 @@ window.DidakoBookPrint = (() => {
   }
   // 표지 바탕색(#rrggbb): 표지 CSS의 color-mix(in srgb, 포인트색 16%, #F7F8F6)와 같은 값. 상징 그림을 이 색 위에 눌러 붙일 때 쓴다(투명 그림이 PDF에서 흰 격자선을 만들지 않게)
   const coverBg = book => {
-    const A = COLORS[(book.cover || {}).color] || COLORS.amber, F = [0xF7, 0xF8, 0xF6];
+    const key = (book.cover || {}).color;
+    if (BASIC_BG[key]) return BASIC_BG[key];
+    const A = COLORS[key] || COLORS.amber, F = [0xF7, 0xF8, 0xF6];
     const a = [1, 3, 5].map(i => parseInt(A.slice(i, i + 2), 16));
     return '#' + a.map((v, i) => Math.round(v * .16 + F[i] * .84).toString(16).padStart(2, '0')).join('');
   };
@@ -271,7 +275,7 @@ figcaption { font: 400 8.2pt/1.6 'IBM Plex Sans KR'; color: var(--mut); margin-t
 @page { size: ${spreadW}mm ${spreadH}mm; margin: 0; }
 * { box-sizing: border-box; } html, body { margin: 0; } p { margin: 0; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: 'Gowun Batang', serif; }
-.spread { position: relative; width: ${spreadW}mm; height: ${spreadH}mm; break-after: page; overflow: hidden; background: color-mix(in srgb, ${A} 16%, #F7F8F6); }
+.spread { position: relative; width: ${spreadW}mm; height: ${spreadH}mm; break-after: page; overflow: hidden; background: ${coverBg(book)}; }
 .spread:last-child { break-after: auto; }
 .panel { position: absolute; top: 0; height: ${spreadH}mm; overflow: hidden; }
 .pL { left: 0; width: ${B + W}mm; } .pS { left: ${B + W}mm; width: ${spine}mm; } .pR { left: ${(B + W + spine).toFixed(1)}mm; width: ${W + B}mm; }
@@ -279,6 +283,7 @@ html { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
 .f1 h1 { font: 700 34pt/1.38 'Gowun Batang'; margin: 0; word-break: keep-all; text-wrap: balance; color: color-mix(in srgb, ${A} 72%, #1b1b1b); }
 .f1 .st { font: 400 13pt/1.6 'Gowun Batang'; margin-top: 7mm; color: #4a4137; }
 .f1 img { position: absolute; left: 25%; width: 52%; top: 42%; }
+.f1 .no { position: absolute; left: 12%; right: 12%; top: 79%; text-align: center; font: 700 60pt/1 'Gowun Batang'; color: color-mix(in srgb, ${A} 72%, #1b1b1b); }
 .f1 .brand { position: absolute; left: 12%; right: 12%; bottom: ${B + 14}mm; display: flex; justify-content: center; align-items: center; gap: 3mm; color: #33332f; }
 .k { width: 9mm; height: 9mm; } .wm { height: 3.4mm; width: auto; }
 .f4 .blurb { position: absolute; left: ${B + 20}mm; right: 28mm; top: ${B + 56}mm; font: 400 11pt/2 'Gowun Batang'; color: #2E261C; word-break: keep-all; }
@@ -321,7 +326,7 @@ html { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
         <div class="brand">${logoHtml || ''}</div>${isbnText ? `<p class="bt">ISBN ${esc(isbnText)}</p>` : ''}${bar ? `<div class="bc">${bar}</div>` : g ? `<div class="bcg">${isbnText ? '입력한 ISBN이 올바르지 않아 바코드를 그리지 않았어요.<br>끝자리(확인 숫자)를 다시 봐 주세요.' : 'ISBN과 바코드 자리'}</div>` : ''}</div>
       <div class="panel pS"><div class="spine-t">${esc(book.title)}</div><div class="spine-k">${logoHtml || ''}</div></div>
       <div class="panel pR f1"><div class="name"><h1>${esc(tMain)}</h1>${tSub ? `<p class="st">${esc(tSub)}</p>` : ''}</div>
-        ${opts.symbolSrc ? `<img src="${esc(opts.symbolSrc)}" alt="">` : ''}<div class="brand">${logoHtml || ''}</div></div>${g ? guideHtml : ''}</section>`;
+        ${opts.symbolSrc ? `<img src="${esc(opts.symbolSrc)}" alt="">` : ''}${Number((book.cover || {}).no) > 0 ? `<div class="no">${Math.floor(Number(book.cover.no))}</div>` : ''}<div class="brand">${logoHtml || ''}</div></div>${g ? guideHtml : ''}</section>`;
     const inside = `<section class="spread in">
       <div class="panel pL in">${g ? '<p class="tag">표 2</p>' : ''}${authorName || bioHtml ? `<div class="tx t2"><p class="lab2">지은이</p>${authorName ? `<p class="ttl">${esc(authorName)}</p>` : ''}${bioHtml}</div>` : ''}</div>
       <div class="panel pS" style="background:color-mix(in srgb, ${A} 14%, #fff)"></div>
