@@ -74,6 +74,7 @@ html, body { margin: 0; }
 body { background: var(--page); color: var(--ink); font-family: var(--f-body); font-size: 1rem; line-height: 1.55; -webkit-tap-highlight-color: transparent; word-break: keep-all; overflow-wrap: anywhere; overflow-x: hidden; }
 button, input, textarea { font: inherit; color: inherit; }
 html { touch-action: manipulation; }   /* 두 번 눌러 확대 막기(아이폰 홈 화면 앱) */
+html { scrollbar-gutter: stable; }   /* 스크롤 막대 자리를 늘 비워 둔다: 긴 화면과 짧은 화면을 오가도 가운데 내용이 옆으로 흔들리지 않는다(코이데 노트와 같다) */
 button, a, input, textarea, [role="switch"], [role="radio"] { touch-action: manipulation; }
 button { cursor: pointer; }
 a { color: inherit; }
@@ -125,10 +126,10 @@ textarea.field { resize: none; line-height: 1.6; }
 @media (prefers-color-scheme: dark) { :root:not([data-mode="light"]) .kakao.sso-google { background: #131314; color: #E3E3E3; border-color: #8E918F; } :root:not([data-mode="light"]) .kakao.sso-apple { background: #FFFFFF; color: #000000; } }
 :root[data-mode="dark"] .kakao.sso-google { background: #131314; color: #E3E3E3; border-color: #8E918F; }
 :root[data-mode="dark"] .kakao.sso-apple { background: #FFFFFF; color: #000000; }
-.col { max-width: 640px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-right, 0px)) calc(120px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.col { max-width: var(--w-page); margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-right, 0px)) calc(120px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 .back-row { display: flex; align-items: center; }
 .h1 { font: 700 1.375rem/1.4 var(--f-display); margin: 0; }
-.col.more { max-width: 640px; }
+.col.more { max-width: var(--w-page); }
 /* 탭 첫 화면 제목 줄: 높이 44px, 세로 가운데. 오른쪽 칸(날짜·돋보기·종류 전환)이 있어도 없어도 제목의 자리가 같다 */
 .page-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; }
 
@@ -150,14 +151,14 @@ body.tabs-off .stickbar { bottom: env(safe-area-inset-bottom, 0px); }
 .tabs :is(button, a).pray-tab.on::after { content: none; }
 /* 모든 화면 폭의 상단 바. 넓은 화면은 글자 메뉴를 쓰고 하단 탭을 숨긴다 */
 .topbar { display: none; position: sticky; top: 0; z-index: 20; height: 52px; background: var(--surface); border-bottom: 1px solid var(--line); }
-.topbar-in { position: relative; max-width: 1184px; height: 100%; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: .6em; }   /* 막대 높이 52px · 좌우 여백 16px · 칸 사이 .6em은 코이데와 같다(가족 앱 공용 규칙 48번) */
+.topbar-in { position: relative; max-width: var(--w-shell); height: 100%; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: .6em; }   /* 막대 높이 52px · 좌우 여백 16px · 칸 사이 .6em은 코이데와 같다(가족 앱 공용 규칙 48번) */
 .brand { display: inline-flex; align-items: center; gap: .45em; padding: .3em 0; min-height: 44px; font: 400 1rem var(--f-body); white-space: nowrap; color: var(--ink); text-decoration: none; }
 .brand > span:last-child { font-family: var(--f-display); font-size: 1.05em; font-weight: 700; }
 .brand-mark { width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--accent); display: grid; place-items: center; flex: none; }
 .brand-mark .mk { width: .95em; height: .95em; --s1: var(--on-accent); --s2: color-mix(in srgb, var(--on-accent) 72%, var(--accent)); --s3: color-mix(in srgb, var(--on-accent) 48%, var(--accent)); --cord-bg: var(--accent); }
 :root[data-style] .topbar .brand .brand-mark { background: var(--accent); box-shadow: none; border: 0; backdrop-filter: none; }
 .topnav { display: flex; align-items: center; gap: .2em; margin-left: 1.2em; }
-@media (min-width: 1000px) { .col.more { max-width: 1184px; } }
+@media (min-width: 1000px) { .col.more { max-width: var(--w-shell); } }   /* 첫 화면(탭 화면) 폭 1160px: 코이데 노트와 같다. 하위 페이지는 .col의 640px(--w-page) */
 .tm { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 12px; border-radius: 10px; background: none; border: 0; font: 500 .875rem var(--f-body); color: var(--ink-2); white-space: nowrap; text-decoration: none; }
 .tm.on { background: var(--accent-soft); color: var(--accent-deep); font-weight: 700; }
 .tm.ic-btn { width: 44px; padding: 0; color: var(--ink); margin-left: auto; font-size: 1rem; }
@@ -407,8 +408,8 @@ html.kg-on body.tabs-off .topbar, html.kg-on body.tabs-off .tabs { transform: no
 .pcard .d { font-size: .8125rem; color: var(--ink-2); }
 .pcard.on { background: var(--accent-soft); border-color: transparent; }   /* 지금 펴 둔 지난 질문 */
 .pcard .pq { font: 700 1.0625rem/1.35 var(--f-body); }
-/* 넓은 화면: 옆 칸과 가운데 내용을 한 틀로 묶어 위쪽 메뉴 줄 안쪽 폭(1184px)으로 가운데에 둔다. 옆 칸과 내용 사이는 32px, 내용은 옆 칸 바로 곁에 붙는다 */
-.t8 { display: flex; align-items: flex-start; gap: 32px; max-width: 1184px; margin: 0 auto; padding: 0 16px; }
+/* 넓은 화면: 옆 칸과 가운데 내용을 한 틀로 묶어 위쪽 메뉴 줄 안쪽 폭(1160px, --w-shell)으로 가운데에 둔다. 옆 칸과 내용 사이는 32px, 내용은 옆 칸 바로 곁에 붙는다 */
+.t8 { display: flex; align-items: flex-start; gap: 32px; max-width: var(--w-shell); margin: 0 auto; padding: 0 16px; }
 .t8-list { flex: 0 0 300px; width: 300px; position: sticky; top: 68px; height: calc(100vh - 84px); margin-top: 16px; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 10px 14px; }
 .t8-list .lbl { font-weight: 700; font-size: .8125rem; margin: 6px 2px 8px; color: var(--ink-2); }
 .t8-list .pcard { margin: 0 0 8px; padding: 10px 14px; border-radius: 12px; }
@@ -432,8 +433,8 @@ html.kg-on body.tabs-off .topbar, html.kg-on body.tabs-off .tabs { transform: no
 .wr-row .a { color: var(--accent); }
 
 /* 더보기(M8, T13)와 세부 화면 */
-.more-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 16px; align-items: start; }
-@media (min-width: 1000px) { .more-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.more-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 16px; align-items: start; margin-top: 12px; }   /* 제목과 첫 묶음 사이 12px: 코이데 노트 .top의 아래 여백과 같다 */
+@media (min-width: 1000px) { .more-grid { grid-template-columns: minmax(0, 1fr) var(--w-side); gap: 0 var(--w-gap); } }   /* 왼쪽 본문 + 오른쪽 380px 칸: 코이데 노트 .n-two와 같다 */
 /* 크기 · 굵기 · 여백은 코이데 노트 더보기의 값을 그대로 쓴다(pray-for app/note.html의 .more-h · .card.mrows · .mrow · .mrow small · .mrow-end · .tag, 2026-11-14) */
 .gl { font-size: .8em; font-weight: 600; color: var(--ink-2); margin: 24px 4px 8px; line-height: 1.2; letter-spacing: .02em; }
 .gc { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 4px 1em; margin-bottom: 12px; }
@@ -913,7 +914,7 @@ label.wr-row > input, label.vc > input { position: absolute; inset: 0; width: 10
 .xpk .pq { display: block; color: var(--ink); font: 700 1.0625rem/1.35 var(--f-body); word-break: keep-all; }
 .xpk .pv { display: block; font-size: .875rem; color: var(--ink-2); }
 /* 넓은 화면(T1 ~ T6): 왼쪽 탐구 목록, 가운데 본문, (하나씩 쓰기) 오른쪽 단계 목록 */
-.xw { display: flex; align-items: stretch; gap: 32px; max-width: 1184px; margin: 0 auto; padding: 0 16px; min-height: calc(100vh - 52px); }
+.xw { display: flex; align-items: stretch; gap: 32px; max-width: var(--w-shell); margin: 0 auto; padding: 0 16px; min-height: calc(100vh - 52px); }
 .xw.has-r { gap: 16px; }   /* 오른쪽 단계 목록이 있으면 가운데가 너무 좁아지지 않게 사이를 줄인다 */
 .xw-l { flex: 0 0 300px; width: 300px; align-self: flex-start; position: sticky; top: 68px; height: calc(100vh - 84px); margin-top: 16px; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 10px 14px; }
 .xw-r { flex: 0 0 280px; width: 280px; align-self: flex-start; position: sticky; top: 68px; height: calc(100vh - 84px); margin-top: 16px; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 12px 0; }
@@ -1118,7 +1119,7 @@ body.med-on { overflow: hidden; }
 .med-two { display: grid; gap: 14px; align-items: start; margin-top: 8px; }
 .med-c { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .med-c > .card { margin: 0; padding: 16px; }
-@media (min-width: 1000px) { .med-two { grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; } .med-s { position: sticky; top: 76px; } }
+@media (min-width: 1000px) { .med-two { grid-template-columns: minmax(0, 1fr) var(--w-side); gap: var(--w-gap); } .med-s { position: sticky; top: 76px; } }
 .med-plain { margin: 0; line-height: 1.6; word-break: keep-all; }
 .med-lb { margin: 18px 0 8px; font-size: .84375rem; font-weight: 600; color: var(--ink-2); display: flex; align-items: center; gap: 2px; }
 .med-src { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }

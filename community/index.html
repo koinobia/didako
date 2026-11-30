@@ -32,7 +32,7 @@ try {
 <link rel="stylesheet" href="family-tokens.css">
 <link rel="stylesheet" href="family-ui.css">
 <style>
-.wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { width: 100%; max-width: var(--w-shell); margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .topbar .wrap { display: flex; align-items: center; gap: .6em; min-height: 51px; position: relative; }   /* 막대 높이 51px · 좌우 여백 16px · 칸 사이 .6em은 코이데와 같다(가족 앱 공용 규칙 48번) */
 .brand { display: inline-flex; align-items: center; gap: .45em; background: none; border: 0; padding: .3em 0; color: var(--ink); cursor: pointer; min-height: 44px; }
 .role-tag { font-size: .86em; padding: .15em .6em; border-radius: 999px; background: var(--surface); color: var(--ink-2); border: 1px solid var(--line); }
@@ -423,7 +423,7 @@ button.badge-btn { appearance: none; font-family: inherit; line-height: inherit;
 .two-col { display: grid; gap: 14px; align-items: start; margin-top: 12px; }
 .two-col > .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .two-col > .col > .card, .two-col > .col > .gc { margin: 0; }
-@media (min-width: 1000px) { .two-col { grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; } }
+@media (min-width: 1000px) { .two-col { grid-template-columns: minmax(0, 1fr) var(--w-side); gap: var(--w-gap); } }
 .seg2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px; padding: 3px; background: var(--surface-2); border-radius: 10px; border: 1px solid var(--line); }
 .seg2 button { font-size: .84em; border: 0; border-radius: 8px; padding: .3em 1em; min-height: 44px; background: transparent; color: var(--ink-2); cursor: pointer; }
 .admin-seg { max-width: 320px; margin: 0 0 14px; }
@@ -697,7 +697,7 @@ button.badge-btn { appearance: none; font-family: inherit; line-height: inherit;
 .back-link { display: inline-flex; align-items: center; gap: .3em; min-height: 44px; margin: -8px 0 0 -4px; padding: 0 4px; color: var(--accent); font-weight: 600; text-decoration: none; font-size: .84em; }
 .back-link:hover { color: var(--ink); }
 /* 계정과 동기화 화면(디다코 교회 앱과 같은 모양, 2026-11-20) */
-.acct-page { max-width: 640px; }
+.acct-page { max-width: calc(var(--w-page) - 2 * var(--gutter)); }   /* 하위 페이지 폭은 노트와 같다: 640px(--w-page)에서 양옆 여백을 뺀 안쪽 폭 */
 .logout.danger { color: var(--warn); }
 .erase-ask { background: var(--warn-soft); border-radius: 12px; padding: 10px 12px; margin-top: .4em; }
 .erase-ask .actions, .acct-page .actions { display: flex; flex-wrap: wrap; gap: .5em; }
@@ -1238,7 +1238,7 @@ body.hide-bars .mg-dock { bottom: calc(14px + env(safe-area-inset-bottom, 0px));
 @media (prefers-reduced-motion: reduce) { .na-film video { transition: none; } }
 
 /* 디다코 소개(C-03): 노트 소개(M8c)와 같은 모양 */
-.about-page, .feedback-page { max-width: 760px; margin: 0 auto; }
+.about-page, .feedback-page { max-width: calc(var(--w-page) - 2 * var(--gutter)); margin: 0 auto; }   /* 소개·사용법·의견 보내기·계정은 노트와 같은 640px(--w-page) 한 줄 */
 .about-page .ab-mark { margin: 0 auto; }
 .about-page .about-head { text-align: center; padding: 24px 18px; }
 .about-page .about-head h1 { margin-top: 14px; }
