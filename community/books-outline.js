@@ -13,7 +13,7 @@
     "levelNote": "삼위일체 하나님에 대한 지식이 약간 필요해요.",
     "cover": {
       "motif": "cord",
-      "color": "blue"
+      "color": "sky"
     },
     "range": "바빙크 『하나님의 큰 일』 10장",
     "source": "헤르만 바빙크 『하나님의 큰 일』",
@@ -103,7 +103,7 @@
     "levelNote": "",
     "cover": {
       "motif": "lattice",
-      "color": "amber"
+      "color": "butter"
     },
     "range": "창세기~요한계시록",
     "source": "",
@@ -241,7 +241,7 @@
     "levelNote": "",
     "cover": {
       "motif": "shoes",
-      "color": "green"
+      "color": "butter"
     },
     "range": "누가복음 4:16~24:35",
     "source": "",
@@ -379,7 +379,7 @@
     "levelNote": "고대 근동의 사회와 문화 지식이 필요해요.",
     "cover": {
       "motif": "star",
-      "color": "amber"
+      "color": "lavender"
     },
     "range": "구약 성경",
     "source": "",
@@ -558,7 +558,7 @@
     "levelNote": "고대 중동사 지식이 약간 필요해요.",
     "cover": {
       "motif": "rays",
-      "color": "paper"
+      "color": "lavender"
     },
     "range": "제2성전기 역사",
     "source": "",
@@ -737,7 +737,7 @@
     "levelNote": "절기마다 성경과 그 시대 자료를 함께 읽어요.",
     "cover": {
       "motif": "leaf",
-      "color": "rose"
+      "color": "lavender"
     },
     "range": "레위기 23장과 성경의 절기",
     "source": "",
@@ -876,7 +876,7 @@
     "levelNote": "새가족도 편하게 읽어요",
     "cover": {
       "motif": "rays",
-      "color": "green"
+      "color": "sky"
     },
     "range": "새가족반 9과",
     "source": "UDC 성경공부 교재를 바탕으로 다시 씀",
@@ -985,7 +985,7 @@
     "levelNote": "기도를 한 줄씩 따라 읽어요",
     "cover": {
       "motif": "wave",
-      "color": "blue"
+      "color": "sky"
     },
     "range": "주기도문 한 줄씩 10과",
     "source": "",
@@ -1104,7 +1104,7 @@
     "levelNote": "교회가 함께 고백해 온 믿음을 읽어요",
     "cover": {
       "motif": "cord",
-      "color": "ink"
+      "color": "sky"
     },
     "range": "사도신경에서 칼케돈까지 8과",
     "source": "",
@@ -1203,7 +1203,8 @@
     "levelNote": "하나인 교회가 걸어온 첫 천 년을 읽어요.",
     "cover": {
       "motif": "wave",
-      "color": "green"
+      "color": "sage",
+      "no": 1
     },
     "range": "오순절에서 1054년까지",
     "source": "",
@@ -1342,7 +1343,8 @@
     "levelNote": "중세 교회가 동서로 양분된 뒤 교회가 걸은 길을 읽어요",
     "cover": {
       "motif": "lattice",
-      "color": "blue"
+      "color": "sage",
+      "no": 2
     },
     "range": "1054년부터 1517년 직전까지",
     "source": "",
@@ -1481,7 +1483,8 @@
     "levelNote": "교회가 여러 갈래가 되어 걸어간 길을 읽어요",
     "cover": {
       "motif": "rays",
-      "color": "rose"
+      "color": "sage",
+      "no": 3
     },
     "range": "1517년부터 1750년 무렵까지",
     "source": "",
@@ -1620,7 +1623,8 @@
     "levelNote": "여러 교회가 자신을 소개하는 글을 읽어요",
     "cover": {
       "motif": "leaf",
-      "color": "blue"
+      "color": "sage",
+      "no": 4
     },
     "range": "오늘날의 교회",
     "source": "",
@@ -1759,7 +1763,8 @@
     "levelNote": "이 땅의 교회가 남긴 글과 일을 읽어요",
     "cover": {
       "motif": "shoes",
-      "color": "paper"
+      "color": "sage",
+      "no": 5
     },
     "range": "한국 교회 이야기",
     "source": "",
@@ -1908,7 +1913,7 @@
     "levelNote": "바른 믿음을 알아보는 눈을 길러요",
     "cover": {
       "motif": "cord",
-      "color": "ink"
+      "color": "sky"
     },
     "range": "조직신학 주제와 이단 사례 12과",
     "source": "",
