@@ -518,7 +518,7 @@ html.kg-on body.tabs-off .topbar, html.kg-on body.tabs-off .tabs { transform: no
 .ab-mark .mk { width: 44px; height: 44px; --s1: var(--on-accent); --s2: color-mix(in srgb, var(--on-accent) 72%, var(--accent)); --s3: color-mix(in srgb, var(--on-accent) 48%, var(--accent)); --cord-bg: var(--accent); }
 .story-mark { display: flex; justify-content: center; margin: 4px 0 10px; }
 .story-mark .mk { width: 64px; height: 64px; --cord-bg: var(--surface); }
-.ta { display: block; width: 100%; min-height: 150px; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); font: 400 1rem/1.6 var(--f-body); resize: none; }
+.ta { display: block; width: 100%; min-height: 150px; padding: .7em .8em; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); font: 400 1rem/1.6 var(--f-body); resize: none; }
 .ta::placeholder { color: var(--ink-2); }
 .warn { margin: 0; color: var(--warn); }
 
@@ -2186,7 +2186,7 @@ function viewFeedback() {
       <textarea class="ta" id="fbT" rows="6" maxlength="500" placeholder="불편한 점, 바라는 점, 고마운 점 무엇이든 좋아요." aria-label="의견">${esc(fb.text)}</textarea>
       <p class="sm" style="margin:0;text-align:right"><span id="fbN">${[...fb.text].length}</span>/500</p>
       <div class="set-row" style="margin-top:0"><span><b>이름 밝히기</b><span class="sm">끄면 누가 보냈는지 남기지 않아요.</span></span><button class="switch${fb.named ? ' on' : ''}" type="button" role="switch" aria-checked="${fb.named}" aria-label="이름 밝히기" data-act="fbnamed"><span></span></button></div>
-      <button class="btn lg wide" type="button" data-act="fbsend">보내기</button>
+      <button class="btn wide" type="button" data-act="fbsend">보내기</button>
     </div>`);
 }
 // 동기화(M8g 꺼짐 · M8f 켜짐): 데모라 실제 잠금은 없다
