@@ -3219,6 +3219,8 @@ function moreView() {
         <a class="gr" href="#guide"><span class="gt"><b>사용법</b></span>${chevron}</a>
         <a class="gr" href="#feedback"><span class="gt"><b>의견 보내기</b></span>${chevron}</a>
         <a class="gr" href="https://koinobia.com/privacy/" target="_blank" rel="noopener"><span class="gt"><b>개인정보 처리방침</b></span>${chevron}</a>
+        <a class="gr" href="https://koinobia.com/terms/" target="_blank" rel="noopener"><span class="gt"><b>이용약관</b></span>${chevron}</a>
+        <a class="gr" href="https://koinobia.com/credits/" target="_blank" rel="noopener"><span class="gt"><b>오픈소스와 자료 출처</b></span>${chevron}</a>
         ${FamilySupport.hidden() ? '' : `<a class="gr" href="#support"><span class="gt"><b>후원 안내</b></span>${chevron}</a>`}
       </div>
     </div></div>`;
@@ -5746,9 +5748,9 @@ function readInit() {
 
 // ══ 나눔하기(#share) ══
 // ▼▼▼ 축복 본문 자리: 고린도후서 13:13 ▼▼▼
-// 개역개정 원문이다. 저작권이 있는 번역임을 알고 사용자가 2026-10-21에 정한 예외다(AGENTS.md 글과 주석, design.md 결정 기록).
-// 이 장 밖의 성경 문장은 개역 원문을 쓰지 않는다(쉬운 풀이·장절만). 바꿀 때는 이 네 줄(BLESS_LINES)만 고친다.
-const BLESS_REF = '고린도후서 13:13'; // 화면에는 장절만 보인다. 본문은 개역개정이다(위 설명)
+// 개역한글 문구다(개역개정은 "너희 모두에게"). 개역한글판은 저작재산권 보호기간이 끝났다(design.md 결정 기록 2026-10-21·2026-12-01).
+// 이 장 밖의 성경 문장은 번역본 원문을 쓰지 않는다(쉬운 풀이·장절만). 바꿀 때는 이 네 줄(BLESS_LINES)만 고친다.
+const BLESS_REF = '고린도후서 13:13'; // 화면에는 장절만 보인다. 본문은 개역한글 문구다(위 설명)
 const BLESS_LINES = ['주 예수 그리스도의 은혜와', '하나님의 사랑과', '성령의 교통하심이', '너희 무리와 함께 있을지어다'];
 // ▲▲▲ 여기까지 ▲▲▲
 // 설정은 시작 화면에서 고르고 나눔 시작을 누르면 그대로 걷는다(이 기기 안, 저장하지 않는다)
