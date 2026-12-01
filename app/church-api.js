@@ -169,6 +169,7 @@ window.didakoChurchApi = (() => {
         okOrThrow(r, '신청하지 못했어요.');
         return meOf(r.me);
       }
+      case 'requestCancel': okOrThrow(await rpc('didako_ch_request_cancel'), '취소하지 못했어요. 다시 확인해 주세요.'); return { ok: true };   // 서버 038
       case 'pending': return rpc('didako_ch_pending');
       case 'approve': case 'reject': return rpc('didako_ch_decide', { p_link: uuid(body.kakaoId, '요청을 찾지 못했어요.'), p_ok: body.action === 'approve' });
       case 'approveAll': return rpc('didako_ch_approve_all', { p_links: (Array.isArray(body.kakaoIds) ? body.kakaoIds : []).filter(x => UUID.test(str(x))).map(str) });
