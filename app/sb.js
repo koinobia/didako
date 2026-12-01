@@ -107,6 +107,7 @@ window.DidakoSb = (() => {
     }
   }
   async function signOut() {
+    try { window.didakoPlace && window.didakoPlace.forget(); } catch (e) { /* 기억을 못 지워도 로그아웃한다 */ }   // 마지막으로 쓴 곳 기억(splash.js)도 지운다
     try { await (await instance()).auth.signOut(); } catch (e) { /* 이 기기의 세션만 지우면 된다 */ }
     try { localStorage.removeItem('didako-note-sb'); } catch (e) { /* 저장소를 못 쓰면 그대로 */ }
   }

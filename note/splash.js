@@ -22,10 +22,12 @@
       writeLocal(prefix + 'last-place', value);
       if (value === 'community' && validId(id)) writeLocal(prefix + 'last-circle', id);
     },
-    going(value) { if (['note', 'community', 'church'].includes(value)) writePlace(value); }
+    going(value) { if (['note', 'community', 'church'].includes(value)) writePlace(value); },
+    // 로그아웃·계정 바꿈: 마지막으로 쓴 곳 기억을 지운다. 안 지우면 다음에 앱을 켤 때 앞 계정이 쓰던 공동체·교회로 바로 가 버린다(2026-12-01, 아이폰 앱 확인)
+    forget() { ['didako-', 'didako-demo-'].forEach(p => { try { localStorage.removeItem(p + 'last-place'); localStorage.removeItem(p + 'last-circle'); } catch (e) { /* 못 지워도 로그아웃은 계속 */ } }); }
   };
   if (new URLSearchParams(location.search).has('tutorial')) {
-    unboot(); window.didakoSplash = { hide() {} }; window.didakoPlace = { used() {}, going() {} }; return;
+    unboot(); window.didakoSplash = { hide() {} }; window.didakoPlace = { used() {}, going() {}, forget() {} }; return;
   }
   const prev = readPlace();
   // 세 앱의 함께하는 곳 링크는 그대로 둔다. 데모 안에서 링크가 ?demo를 생략해도
