@@ -6047,6 +6047,7 @@ async function liveLogout() {
   sset(LK.setup, null);
   liveReset(); LV.booting = false; LV.authBusy = false;
   closeSheet(); closeMenu();
+  if (LIVE) { try { location.replace('../note/'); return; } catch (_) { /* 못 가면 이 화면의 시작으로 */ } }   // 공동체 화면에 그대로 있으면 다시 로그인한 뒤에도 공동체에서 시작해 늘 공동체로 들어간다(교회와 같다, 2026-12-01)
   goHash('#start');
 }
 if (LIVE) {
@@ -6808,7 +6809,7 @@ if (SB) {
       closeMenu();
       openSheet(sheetHead('로그아웃') + `<p>로그아웃할까요?</p><p class="hint">다시 들어올 때는 같은 계정으로 로그인해요. 이 기기의 기록은 그대로 남아요. 디다코 노트의 동기화 로그인도 함께 풀려요.</p><div class="set-btns"><button class="btn ghost" type="button" data-act="pop-close" data-focus>그만두기</button><button class="btn" type="button" data-act="sb-logout-do">로그아웃</button></div>`);
     },
-    'sb-logout-do': sbAct(async () => { closeSheet(); await DidakoSb.signOut(); sbForget(); liveClearUnsaved(); sbJoinSet(''); sbGo('#start'); }),
+    'sb-logout-do': sbAct(async () => { closeSheet(); await DidakoSb.signOut(); sbForget(); liveClearUnsaved(); sbJoinSet(''); try { location.replace('../note/'); return; } catch (_) { /* 못 가면 이 화면의 시작으로 */ } sbGo('#start'); }),   // 로그아웃하면 노트 시작 화면으로(공동체에 있으면 다시 로그인해도 공동체로 들어가 버린다, 2026-12-01)
     // 계정 탈퇴: 지워지는 것을 먼저 보여 주고, "탈퇴"라고 쓰면 서버가 계정과 기록을 지운다. 끝나면 이 기기를 정리하고 처음 화면으로 간다
     'acct-del-open': sbAct(async () => {
       if (!SB) return;
