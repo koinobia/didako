@@ -73,6 +73,7 @@ a.btn { text-decoration: none; }   /* 링크로 만든 단추(계정과 동기�
 .cm-manage { display: grid; gap: 14px; margin: .2em 0 0; }   /* 공동체 관리 시트: 단추가 세로로 한 줄씩 꽉 차게(코이데 kc-panel과 같다) */
 .cm-manage .link { align-self: center; }
 .cm-rename { display: flex; gap: .4em; }
+.cm-prow { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: var(--touch); }   /* 지체 시트의 한 줄: 이름과 내보내기 */
 .cm-close { display: flex; justify-content: center; margin-top: .6em; }   /* 시트 맨 아래 [닫기] 글 단추(코이데 kc-panel의 link 닫기) */
 .cm-rename .field { flex: 1; min-width: 0; }
 .gr-off { opacity: .5; cursor: default; }   /* 잠긴 줄(교재 5권·지금 읽는 책): 잠긴 단추와 같은 흐림 */
@@ -1740,7 +1741,7 @@ const cmCount = g => 1 + g.members.filter(n => n !== g.leader).length;   // 모�
 const cmLeader = () => { const g = cmCur(); return g && g.role === 'leader' && g.canWrite !== false ? g : null; };
 // 공동체를 나간 뒤에는 내 공동체 목록으로, 모임장을 넘긴 뒤에는 더보기로 간다(주소가 바뀌며 알림이 지워지지 않게 이동한 뒤에 보인다)
 const cmGo = (hash, msg) => { if (location.hash === hash) { route(true); toast(msg); } else { window.addEventListener('hashchange', () => toast(msg), { once: true }); location.hash = hash; } };
-const cmGoList = msg => cmGo('#start/list', msg), cmGoMore = msg => cmGo('#more', msg);
+const cmGoList = msg => cmGo(cmCur() ? '#more' : '#start/list', msg), cmGoMore = msg => cmGo('#more', msg);
 const cmSheetOff = () => { if (!$('#pop').hidden) closeSheet(); };   // 관리 시트에서 한 일이 끝나면 시트를 닫는다(우리 공동체 화면의 같은 단추는 시트가 없다)
 // 이름 바꾸기 칸 검사(데모·실제 서버 같이): 앞뒤·연속 공백을 정리하고 1~20자, 내가 함께하는 다른 공동체와 같은 이름은 막는다
 function cmRenameCheck() {
@@ -2872,17 +2873,15 @@ function demoStartView() {
     </div>`;
 }
 // 공동체의 첫 접속(C-01): 내 공동체 목록, 공동체 만들기, 초대 링크로 들어오기 신청. 모양은 실제 모드 첫 접속의 걸음 화면(.col-n, .choice)을 그대로 쓴다
-const CM_CONSENT = '공동체 이름과 내 이름은 공동체 사람들과 함께 봐요. 내 생각과 기록은 공동체에 보내지 않아요.';
 const cmFull = () => SB ? CM.places <= 0 : CM.list.length >= CM_MAX;   // 실제 서버는 남은 자리(끝난 곳은 세지 않음)를 알려 준다
 function cmStartView(arg) {
-  const back = '<a class="link" href="#start/list">뒤로</a>';
+  const back = `<a class="link" href="${cmCur() ? '#more' : '#start/list'}">뒤로</a>`;   // 이미 함께하는 공동체가 있으면 목록 화면이 아니라 더보기로 돌아간다
   const myName = SB && CM.list.length ? esc(CM.list[0].me || '') : '';   // 실제 서버: 내 이름 칸을 이미 있는 공동체의 내 이름으로 미리 채운다
   if (arg === 'new') return `<div class="col-n"><p class="eyebrow">디다코 공동체</p><h1>공동체 만들기</h1>
       <form data-cmform="new" novalidate>
         <label class="f" for="cmName">공동체 이름</label><input id="cmName" class="field" required maxlength="20" autocomplete="off" placeholder="예) 금요 말씀 모임">
         <label class="f" for="cmMe">내 이름</label><input id="cmMe" class="field" required maxlength="10" autocomplete="name" placeholder="예) 김하늘"${myName ? ` value="${myName}"` : ''}>
         <div class="tip-line"><label class="f" for="cmEnd">끝나는 날</label>${DidakoTip.btn(`끝나는 날을 정하지 않으면 계속 열려 있어요. 한 공동체는 ${CM_PEOPLE}명까지 함께해요.`, '끝나는 날')}</div><select id="cmEnd" class="field">${CM_ENDS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>
-        <p class="hint">${CM_CONSENT}</p>
         <label style="display:flex;align-items:flex-start;gap:8px;margin:16px 0;text-align:left;word-break:keep-all"><input type="checkbox" data-sens style="margin-top:3px;flex:none"><span>신앙 정보(민감정보) 처리에 동의해요 (필수)<a class="quiet-link" href="https://koinobia.com/privacy/" target="_blank" rel="noopener" style="display:block;margin-top:4px;min-height:0">개인정보 처리방침 전체 보기</a></span></label>
         <p class="msg" id="cmMsg" role="alert"></p>
         <button class="btn wide" type="submit" data-sens-btn disabled>만들기</button></form>
@@ -2898,7 +2897,6 @@ function cmStartView(arg) {
       <p class="hint">모임장 ${esc(J.leader)} 님이 보낸 초대 링크예요.</p>
       <form data-cmform="join" novalidate>
         <div class="tip-line"><label class="f" for="cmMe">내 이름</label>${DidakoTip.btn('모임장이 승인할 때 누구인지 알아보는 데 써요.', '내 이름')}</div><input id="cmMe" class="field" required maxlength="10" autocomplete="name" placeholder="예) 김하늘"${myName ? ` value="${myName}"` : ''}>
-        <p class="hint">${CM_CONSENT}</p>
         <label style="display:flex;align-items:flex-start;gap:8px;margin:16px 0;text-align:left;word-break:keep-all"><input type="checkbox" data-sens style="margin-top:3px;flex:none"><span>신앙 정보(민감정보) 처리에 동의해요 (필수)<a class="quiet-link" href="https://koinobia.com/privacy/" target="_blank" rel="noopener" style="display:block;margin-top:4px;min-height:0">개인정보 처리방침 전체 보기</a></span></label>
         <p class="msg" id="cmMsg" role="alert"></p>
         <button class="btn wide" type="submit" data-sens-btn disabled>들어오기 신청</button></form>
@@ -2949,7 +2947,7 @@ function moreView() {
       ${leader ? myRoom().pending.map((p, i) => `<div class="gr cm-request"><div class="gt"><b>${esc(p.name)} 님이 함께하고 싶어 해요</b>
         <div class="set-btns"><button class="btn ghost small" type="button" data-act="room-reject" data-i="${i}" aria-label="${esc(p.name)} 거절"${off}>거절</button><button class="btn small" type="button" data-act="room-approve" data-i="${i}" aria-label="${esc(p.name)} 승인"${off}>승인</button></div></div></div>`).join('') : ''}
       <button class="gr" type="button" data-act="cm-people">${rowText(`지체 ${n}명`)}${chevron}</button>
-      ${leader ? (past ? linkRow(inviteText, inviteDesc, '#church') : `<button class="gr" type="button" data-act="cm-invite-copy"${shut || n >= CM_PEOPLE ? ' disabled' : ''}>${rowText(inviteText, inviteDesc)}${chevron}</button>`) : ''}
+      ${leader ? (past ? `<button class="gr" type="button" data-act="cm-invite-new"${shut ? ' disabled' : ''}>${rowText('새 초대 링크 만들기', '링크 기간이 지났어요')}${chevron}</button>` : `<button class="gr" type="button" data-act="cm-invite-copy"${shut || n >= CM_PEOPLE ? ' disabled' : ''}>${rowText(inviteText, inviteDesc)}${chevron}</button>`) : ''}
       ${leader ? (shut ? `<div class="gr" aria-disabled="true">${rowText('교재 관리', cmEnded() ? '끝난 공동체는 읽기만 해요' : '지금은 읽기만 해요')}</div>` : linkRow('교재 관리', '', '#manage')) : ''}
       ${leader ? (shut ? `<div class="gr" aria-disabled="true">${rowText('공동체 관리', cmEnded() ? '끝난 공동체는 읽기만 해요' : '지금은 읽기만 해요')}</div>` : `<button class="gr" type="button" data-act="cm-manage">${rowText('공동체 관리', '')}${chevron}</button>`) : ''}
       ${end ? `<p class="hint">이 공동체는 ${end} 열려 있어요.</p>` : ''}
@@ -5436,6 +5434,7 @@ function drawRoute(moved) {
   if (!v) v = D.entered ? 'week' : 'start';
   else if (v !== 'start' && !D.entered) v = 'start';
   if ((v === 'admin/books' || v === 'admin/bind') && !isAppAdmin()) v = 'more';
+  if (!LIVE && v === 'church') v = 'more';   // 공동체의 사람·초대·승인은 더보기의 '이 공동체' 카드에서 한다(따로 '우리 공동체' 화면은 없다). 예전 주소는 더보기로
   if (v === 'account' && !SB) v = 'more';   // 계정과 동기화는 실제 서버(로그인)에서만
   if (v === 'acctdel' && !(SB && ACCT_AD)) v = SB ? 'account' : 'more';   // 계정 탈퇴 확인은 계정과 동기화의 단추로만 들어온다(주소로 바로 열리지 않는다)
   if (!LIVE && v === 'manage' && /^(mb|me|mp|mx|mxb)-db/.test(arg || '') && !isAppAdmin()) v = 'more';   // 디다코 교재(id가 db로 시작)를 고치는 화면은 앱 관리자만
@@ -5553,10 +5552,10 @@ const acts = {
   'cm-join-demo'() { if (cmFull()) { toast(`한 사람은 ${CM_MAX}곳까지 함께할 수 있어요.`); return; } location.hash = '#start/join'; },
   'cm-cancel'() { CM.list = CM.list.filter(g => !g.wait); cmSave(); route(false); toast('들어오기 신청을 취소했어요.'); },
   'cm-people'() {
-    const { leader } = DATA.rooms.mine, { me } = cmCur();
+    const { leader } = DATA.rooms.mine, { me } = cmCur(), canKick = !!cmLeader();   // 내보내기는 모임장만(읽기만 하는 때는 뺀다)
     const name = n => `${esc(n)}${n === me ? '(나)' : ''}`;
     openSheet(careHead(`지체 ${cmCount(cmCur())}명`) + `<div>${name(leader)} <span class="kid lead">모임장</span></div>
-      ${myRoom().members.filter(n => n !== leader).map(n => `<div>${name(n)}</div>`).join('')}
+      ${(canKick ? myRoom().members.map((n, i) => [n, i]) : myRoom().members.map(n => [n, -1])).filter(([n]) => n !== leader).map(([n, i]) => `<div class="cm-prow">${name(n)}${canKick && n !== me ? `<button class="btn ghost small" type="button" data-act="room-dc" data-i="${i}" aria-label="${esc(n)} 내보내기">내보내기</button>` : ''}</div>`).join('')}
       <p class="hint">이름만 보여요. 서로 얼마나 썼는지는 보이지 않아요.</p>
       <div class="cm-close"><button class="link" type="button" data-act="pop-close" data-focus>닫기</button></div>`);
   },
@@ -6403,7 +6402,7 @@ document.addEventListener('submit', e => {
     ends: months ? `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}` : '' };
   CM.list.push(g); CM.cur = g.id; cmSave(); ls.del(K.shareLesson); ls.del(K.bookmark);
   window.addEventListener('hashchange', () => toast('공동체를 만들었어요. 초대 링크로 사람들을 불러요.'), { once: true });
-  location.hash = '#church';
+  location.hash = '#more';
 });
 // ── 실제 서버(SB): 내 공동체를 Supabase에서 받고 바꾸기 (docs/setup.md 3-5) ──
 // 화면은 데모 그대로 쓰고, 내 공동체 목록(CM)을 서버 답으로 채우고 바꾸는 통로만 여기에 둔다. 답의 모양은 cm-api.js가 데모 자료 모양으로 바꾼다.
@@ -6524,7 +6523,7 @@ async function sbBoot() {
   if (sbJoinToken()) { sbGo('#start/join'); return; }
   if (!cmCur()) { sbGo('#start/list'); return; }
   // 처음 가려던 화면이 있으면 그곳(내 공동체·만들기 포함), 없거나 첫 화면이었으면 이번 주
-  sbGo(/^#start\/(list|new)$/.test(SB_WANT) || (SB_WANT && SB_WANT !== '#' && !/^#start/.test(SB_WANT)) ? SB_WANT : '#week');
+  sbGo(/^#start\/new$/.test(SB_WANT) || (SB_WANT && SB_WANT !== '#' && !/^#start/.test(SB_WANT)) ? SB_WANT : '#week');
 }
 // 단추 동작: 서버가 받은 뒤에만 화면 자료를 바꾼다. 실패하면 바꾸지 않고 서버 글을 알린다
 const sbAct = fn => async (e, el) => { if (sbBusy) return; sbBusy = true; try { await fn(e, el); } catch (err) { sbFail(err); } finally { sbBusy = false; } };
@@ -6555,7 +6554,7 @@ async function sbForm(f) {
     CM.cur = String(r.id || ''); cmSave(); ls.del(K.shareLesson); ls.del(K.bookmark);
     await sbRefresh(true);
     window.addEventListener('hashchange', () => toast('공동체를 만들었어요. 초대 링크로 사람들을 불러요.'), { once: true });
-    sbGo('#church');
+    sbGo('#more');
   } catch (e) {
     if (e && e.code === 'login') sbFail(e); else msg(e && e.message ? e.message : '서버가 답하지 않아요. 잠시 뒤 다시 해 주세요.');
   } finally { sbBusy = false; if (btn && btn.isConnected) btn.disabled = false; }
