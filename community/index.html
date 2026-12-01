@@ -1503,7 +1503,8 @@ const BASIC = LIVE ? { books: ['trinity', 'family', 'jesus-walk'].map(id => DATA
 // 이용 통계 끄기(더보기 › 앱 설정): 이 기기에만 기억한다. 노트·공동체·교회가 같은 주소라 키 하나를 함께 쓴다. '1'이면 끈 것. 사용 기록을 붙일 때(설계서 3장) 이 값이 '1'이면 모으지도 보내지도 않는다
 const USAGE_OFF = 'didako-usage-off';
 const usageOff = () => { try { return localStorage.getItem(USAGE_OFF) === '1'; } catch (e) { return false; } };
-const HOME_APP = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+// 홈 화면에 둔 웹앱이거나 아이폰 앱(capacitor://)이면 "홈 화면에 앱처럼 두기" 안내는 보이지 않는다(2026-12-01)
+const HOME_APP = !!(navigator.standalone || location.protocol === 'capacitor:' || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
 // ── 도구 ──
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
