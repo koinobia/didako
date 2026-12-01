@@ -2845,7 +2845,7 @@ const lvSteps = n => `<div class="steps" aria-hidden="true">${[1, 2, 3, 4].map(i
 const lvBackBtn = (to, label) => `<button class="link" type="button" data-act="lv-back" data-v="${to}">${label || '뒤로'}</button>`;
 function lvFirstBack() {
   if (LV.repick) return '<button class="link" type="button" data-act="lv-unpick">승인 기다리는 화면으로 돌아가기</button>';
-  return '<button class="link" type="button" data-act="lv-logout">로그아웃</button>';
+  return '<a class="link" href="../note/">디다코 노트로 돌아가기</a><button class="link" type="button" data-act="lv-logout">로그아웃</button>';
 }
 // ── 교회 신청(코이데 035·043, 디다코 021): 교회 코드가 없는 교역자가 첫 화면에서 신청서를 쓴다. 교회 등록은 코이데 앱 관리자가 한다(결정 기록 2026-11-20) ──
 // 디다코 교회 안내(코이데 안내 화면 cintro와 같은 모양·같은 흐름, 앱 이름과 앱 고유 내용만 다르다): 교회에 들어오지 않은 사람에게
@@ -3014,13 +3014,16 @@ function liveStartView(arg) {
     if (!asked) return `<div class="col-n">${lvSteps(4)}<p class="eyebrow">${esc(me.familyName || '')}</p><h1>아직 열리지 않았어요</h1>
       <p>${esc(me.notLinked)}</p>
       <button class="btn wide" type="button" data-act="lv-recheck">승인됐는지 다시 확인</button>
+      <a class="btn wide ghost" href="../note/">디다코 노트로 돌아가기</a>
       <button class="link" type="button" data-act="lv-logout">로그아웃</button></div>`;
     return `<div class="col-n">${lvSteps(4)}<p class="eyebrow">${esc(me.familyName || '')}</p><h1>연결을 요청했어요</h1>
       <p>${who} 님의 연결 요청을 ${me.staff ? '부서 관리자' : '리더'}에게 보냈어요. 승인되면 바로 열려요.</p>
       <div class="wait">${me.staff ? '부서 관리자' : '리더'}가 확인하고 있어요</div>
       <button class="btn wide" type="button" data-act="lv-recheck">승인됐는지 다시 확인</button>
       <p class="hint">보통 하루 안에 끝나요. 승인된 뒤에는 링크만 누르면 바로 열려요.</p>
+      <a class="btn wide ghost" href="../note/">디다코 노트로 돌아가기</a>
       <button class="link" type="button" data-act="lv-repick">다른 ${esc(lvGrpOfCache())}${lvRo(lvGrpOfCache())} 다시 고르기</button>
+      <button class="link" type="button" data-act="lv-cancel">연결 요청 취소하기</button>
       <button class="link" type="button" data-act="lv-logout">로그아웃</button></div>`;
   }
   if (arg === 'done') {
@@ -7104,7 +7107,8 @@ const acts = {
 };
 // ── 실제 모드의 눌림 처리(2-2): 위 acts 가운데 데모로만 도는 것을 서버와 잇는 것으로 바꾸고, 첫 접속의 걸음을 더한다 ──
 const lvForms = {};
-async function liveLogout() {
+// 로그아웃하면 디다코 노트 시작 화면으로 보낸다. 교회 화면에 그대로 있으면 다시 로그인한 뒤에도 교회에서 시작해 늘 교회로 들어가 버린다(2026-12-01, 아이폰 앱 확인). stay: 탈퇴 안내를 이 화면에서 보일 때
+async function liveLogout(stay) {
   try { if (lvIn()) await api('logout'); } catch (_) { /* 통신에 실패해도 로그아웃한다 */ }
   // 노트와 같은 열쇠를 지운다: 이 기기에서 노트도 로그아웃된다
   [LK.tok, LK.uid, LK.hub, LK.depts, LK.join, LK.lastAdmin].forEach(k => ls.del(k));
@@ -7113,6 +7117,7 @@ async function liveLogout() {
   sset(LK.setup, null); sset(LK.setupTok, null);
   liveReset(); LV.booting = false; LV.authBusy = false;
   closeSheet(); closeMenu();
+  if (!stay && LIVE) { try { location.replace('../note/'); return; } catch (_) { /* 못 가면 이 화면의 시작으로 */ } }
   goHash('#start');
 }
 // 승인을 기다리는 화면(#start/wait): 앱으로 돌아올 때와 1분마다 조용히 다시 확인한다. 승인됐으면 저절로 열리고, 그 사이 거절됐으면 화면이 바뀐다(2026-12-01, 아이폰 앱에서 "무한 대기"로 보였다)
@@ -7197,6 +7202,20 @@ if (LIVE) {
       lvGo(LV.depts.length > 1 ? 'dept' : 'room');
     },
     'lv-unpick'() { LV.repick = false; lvGo('wait'); },
+    // 연결 요청 취소(서버 038): 승인을 기다리는 신청을 거두고 처음 고르는 화면으로 돌아간다. 교회에 들어가 있는 것은 그대로다
+    'lv-cancel'() {
+      openSheet(sheetHead('연결 요청을 취소할까요?') + `<p>보낸 요청을 거둬요. 취소한 뒤에 다시 골라서 요청할 수 있어요.</p>
+        <button class="btn wide" type="button" data-act="lv-cancel-do">요청 취소하기</button>
+        <button class="btn ghost wide" type="button" data-act="pop-close">그대로 두기</button>`);
+    },
+    'lv-cancel-do': lvRun(async () => {
+      closeSheet();
+      await api('requestCancel');
+      LV.repick = false; ls.del(LK.join);
+      await loadStart();
+      route(true);
+      toast('연결 요청을 취소했어요.');
+    }),
     'lv-reload': lvRun(async () => {
       LV.err = ''; route(false);
       try { await (CHURCH_ON && !LV.me ? sbEnter() : loadStart()); } catch (err) { if (err.cancelled) return; LV.err = err.code && err.message ? err.message : '서버가 답하지 않아요. 잠시 뒤 다시 해 주세요.'; liveError(err); }
@@ -7272,7 +7291,7 @@ if (LIVE) {
       try { await window.DidakoAcctDel.run(SB.rpc, '탈퇴'); }
       catch (e) { A.busy = false; A.err = (e && e.message) || '서버가 답하지 않아요. 잠시 뒤 다시 해 주세요.'; return route(false); }
       acctDelCleanup(h); ACCT.ad = null; ACCT.ids = undefined;
-      await liveLogout();
+      await liveLogout(true);
       toast('탈퇴했어요. 그동안 함께해 주셔서 고마워요.');
     }),
     // 우리 사랑방: 서버가 처리한 뒤의 요청·명단으로 화면을 바꾼다
