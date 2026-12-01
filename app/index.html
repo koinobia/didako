@@ -7108,6 +7108,7 @@ async function liveLogout() {
   try { if (lvIn()) await api('logout'); } catch (_) { /* 통신에 실패해도 로그아웃한다 */ }
   // 노트와 같은 열쇠를 지운다: 이 기기에서 노트도 로그아웃된다
   [LK.tok, LK.uid, LK.hub, LK.depts, LK.join, LK.lastAdmin].forEach(k => ls.del(k));
+  try { window.didakoPlace && window.didakoPlace.forget(); } catch (_) { /* 기억을 못 지워도 로그아웃한다 */ }   // 마지막으로 쓴 곳 기억도 지운다(다음에 켤 때 앞 계정의 교회로 바로 가지 않게)
   liveClearUnsaved();   // 로그아웃하면 이 기기에 임시로 둔 교재 글도 지운다
   sset(LK.setup, null); sset(LK.setupTok, null);
   liveReset(); LV.booting = false; LV.authBusy = false;
