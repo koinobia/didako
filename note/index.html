@@ -5298,6 +5298,8 @@ function vaultBackend() {
 }
 // 예전 보관함에 연결된 예전 길 기기만 새 보관함으로 옮길 수 있다
 function canMoveVault() { return SB_CFG && !sbMode() && !!V.on && !V.backend && liveReady; }
+// 인터넷이 없을 때는 놀라지 않게 부드럽게 알린다(노트는 그대로 쓸 수 있고, 연결되면 이어서 동기화한다). 인터넷은 있는데 서버가 답하지 않을 때만 예전 글
+const netMsg = () => navigator.onLine === false ? '인터넷이 연결돼 있지 않아요. 노트는 그대로 쓸 수 있고, 연결되면 이어서 동기화해요.' : '서버가 답하지 않아요. 잠시 뒤 다시 해 주세요.';
 // supabase-js는 새 길을 쓸 때만 늦게 불러온다(PKCE 로그인, 만료 전 자동 갱신은 supabase-js가 한다)
 const SB_URL = () => String(CFG.SUPABASE_URL || '').replace(/\/+$/, '');
 let sbC = null, sbLoad = null, sbRelogin = false, sbAfter = '', moveTo = false, sbList = ['kakao'];
@@ -5313,8 +5315,8 @@ function sbClient() {
 // 지금 로그인된 세션(없으면 null). 네트워크가 막혀 못 읽은 것은 net 오류로 알린다
 async function sbSession() {
   const c = await sbClient();
-  let r; try { r = await c.auth.getSession(); } catch (_) { throw { code: 'net', message: '서버가 답하지 않아요. 잠시 뒤 다시 해 주세요.' }; }
-  if (r.error && /Retryable|fetch/i.test((r.error.name || '') + (r.error.message || ''))) throw { code: 'net', message: '서버가 답하지 않아요. 잠시 뒤 다시 해 주세요.' };
+  let r; try { r = await c.auth.getSession(); } catch (_) { throw { code: 'net', message: netMsg() }; }
+  if (r.error && /Retryable|fetch/i.test((r.error.name || '') + (r.error.message || ''))) throw { code: 'net', message: netMsg() };
   return r.data && r.data.session || null;
 }
 // 로그인이 풀렸을 때. 새 길 기기는 예전 길에서 카카오 로그인이 풀렸을 때처럼 시작 화면으로 간다(기기의 기록은 그대로 남고, 같은 계정으로 다시 로그인하면 이어서 본다).
@@ -5339,7 +5341,7 @@ async function sbFetch(path, opt) {
   const ctl = new AbortController(), stop = setTimeout(() => ctl.abort(), 60000);
   let res, body = null;
   try { res = await fetch(SB_URL() + path, Object.assign({}, opt, { signal: ctl.signal, headers: Object.assign({ apikey: CFG.SUPABASE_KEY, Authorization: 'Bearer ' + who.token, 'Content-Type': 'application/json' }, opt && opt.headers) })); }
-  catch (_) { throw { code: 'net', message: '서버가 답하지 않아요. 잠시 뒤 다시 해 주세요.' }; }
+  catch (_) { throw { code: 'net', message: netMsg() }; }
   finally { clearTimeout(stop); }
   try { const t = await res.text(); body = t ? JSON.parse(t) : null; } catch (_) { body = null; }
   if (e !== epoch) throw { cancelled: true };
@@ -5423,6 +5425,7 @@ const SB_LOGO = {
 // 로그인 화면으로 보내기: 돌아와서 이어 갈 일(after)과 새 길 표시를 적어 둔다. 돌아오는 주소는 지금 열린 노트 주소
 async function sbOauth(provider, after) {
   if (!['kakao', 'google', 'apple'].includes(provider)) throw { code: 'bad', message: '로그인 방법을 고를 수 없어요.' };
+  if (navigator.onLine === false) throw { code: 'net', message: '인터넷이 연결돼 있지 않아요. 연결한 뒤 다시 해 주세요.' };   // 연결이 없으면 눌러도 아무 일이 없는 것처럼 보이지 않게 알린다
   ls.set('didako-note-sb-go', '1'); ls.del('didako-note-link');   // 더하기 표시가 남아 있으면 일반 로그인이 더하기로 읽히지 않게
   if (after) ls.set(SB_RESUME, after); else ls.del(SB_RESUME);
   ls.set('didako-note-last-provider', provider);   // 시작 화면에 "지난번에 쓴 방법"으로 보인다(표시만 하는 값)
@@ -5457,7 +5460,7 @@ async function postLive(hub, action, data = {}) {
     res = await (await fetch(hub ? CFG.HUB_URL : ls.get('didako-church-url'), {
       method: 'POST', body: JSON.stringify({ ...data, action, token, ...(hub ? { app: 'didako' } : {}) }), signal: ctl.signal
     })).json();
-  } catch (_) { throw { code: 'net', message: '서버가 답하지 않아요. 잠시 뒤 다시 해 주세요.' }; }
+  } catch (_) { throw { code: 'net', message: netMsg() }; }
   finally { clearTimeout(stop); }
   if (e !== epoch) throw { cancelled: true };
   if (res.ok === false) {
@@ -5475,7 +5478,7 @@ const hubApi = (action, data) => postLive(true, action, data);
 const noteApi = (action, data) => postLive(false, action, data);
 function liveError(err) {
   if (err.cancelled) return;
-  const msg = err.message || '서버가 답하지 않아요. 잠시 뒤 다시 해 주세요.';
+  const msg = err.message || netMsg();
   if ($('#shMsg')) sheetMsg(msg);
   else if ($('#churchMsg')) $('#churchMsg').textContent = msg;
   else toast(msg);
