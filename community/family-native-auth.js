@@ -17,6 +17,8 @@
   var NATIVE = ['google'];                               // 시스템 로그인 창으로 여는 로그인 방법. 카카오는 앱 안 화면에서 그대로 된다
   var BACK = ['code', 'state', 'error', 'error_code', 'error_description'];
   var pending = null;
+  // 앱 안에서만(2026-12-01): 글자칸을 누르면 화면이 저절로 커진 채 돌아오지 않는 일(공동체·교회에서 확인)을 막는다. 웹의 두 손가락 확대는 그대로 둔다
+  if (h) { try { var vp = document.querySelector('meta[name="viewport"]'); if (vp && !/maximum-scale/.test(vp.content)) vp.setAttribute('content', vp.content + ', maximum-scale=1'); } catch (e) { /* 못 바꿔도 그대로 쓴다 */ } }
 
   // 이 로그인 방법을 시스템 창으로 열어야 하는지(앱 안이고, 정해 둔 방법일 때만)
   function uses(provider) { return !!h && NATIVE.indexOf(provider) >= 0; }

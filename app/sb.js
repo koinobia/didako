@@ -98,7 +98,7 @@ window.DidakoSb = (() => {
     const dest = location.origin + location.pathname + (qs ? '?' + qs : '');
     // 아이폰 앱 안의 구글 로그인은 시스템 로그인 창으로 연다(앱 안 웹 화면은 구글이 막는다). 돌아오면 아래 dest로 이어진다(family-native-auth.js)
     const NA = window.FamilyNativeAuth, nat = !!(NA && NA.uses(provider));
-    const r = await (await instance()).auth.signInWithOAuth({ provider, options: nat ? { redirectTo: NA.redirectTo(), skipBrowserRedirect: true } : { redirectTo: dest } });
+    const r = await (await instance()).auth.signInWithOAuth({ provider, options: nat ? { redirectTo: NA.redirectTo(), skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } } : { redirectTo: dest } });
     if (r.error) throw fail('bad', '로그인 화면을 열지 못했어요.');
     if (nat) {
       const res = await NA.open(r.data && r.data.url, dest);
