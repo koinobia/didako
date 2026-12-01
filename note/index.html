@@ -5366,6 +5366,7 @@ async function usageRpc(name, args) {
   if (!res.ok) throw { code: body && /^bad:/.test(String(body.message || '')) ? 'bad' : 'net' };
   return body;
 }
+FamilySupport.setRpc((name, args) => sbFetch('/rest/v1/rpc/' + encodeURIComponent(name), { method: 'POST', body: JSON.stringify(args || {}) }).then(r => r.body));   // 함께하기(아이폰 앱)의 응원 보내기·합계·몇 번째는 로그인한 계정으로 서버 함수를 부른다(supabase/036)
 const UZ = window.DidakoUsage || { init() {}, track() {}, open() {}, timed() {}, dayDiff() { return null; }, flush() {}, clear() {} };
 UZ.init({ prefix: 'note', cache: 'didako-note-v', ok: () => LIVE && SB_CFG && sbMode() && liveReady && !!me, who: () => ls.get(SBH) || '', rpc: usageRpc });
 // 화면을 그릴 때마다: 앱 열기(하루 한 번), 지난 질문·묵상 모아 보기·나의 대답을 열었는지(하루 한 번)
