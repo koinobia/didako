@@ -2989,7 +2989,7 @@ function moreView() {
         <a class="gr" href="https://koinobia.com/privacy/" target="_blank" rel="noopener"><span class="gt"><b>개인정보 처리방침</b></span>${chevron}</a>
         <a class="gr" href="https://koinobia.com/terms/" target="_blank" rel="noopener"><span class="gt"><b>이용약관</b></span>${chevron}</a>
         <a class="gr" href="https://koinobia.com/credits/" target="_blank" rel="noopener"><span class="gt"><b>오픈소스와 자료 출처</b></span>${chevron}</a>
-        ${FamilySupport.hidden() ? '' : `<a class="gr" href="#support"><span class="gt"><b>후원 안내</b></span>${chevron}</a>`}
+        ${FamilySupport.hidden() ? '' : `<a class="gr" href="#support"><span class="gt"><b>${FamilySupport.rowName()}</b></span>${chevron}</a>`}
       </div>
       ${isAppAdmin() ? `<div class="gl">앱 관리</div><div class="gc">${linkRow('디다코 교재 만들기', '', '#admin/books')}</div>` : ''}
     </div></div>`;
@@ -3124,7 +3124,7 @@ function acctDelCleanup(h) {
 // 후원 안내(더보기 › 후원 안내): 본문 글과 모양은 두 노트와 한 파일(family-support.js, FamilySupport)을 같이 쓴다. 여기서는 위 "더보기" 링크와 제목만 그린다(2026-11-30)
 function supportView() {
   return `<div class="feedback-page"><a class="back-link" href="#more">${ic('back')}<span>더보기</span></a>
-    <div class="page-top" style="margin-top:8px"><h1>후원 안내</h1></div>
+    <div class="page-top" style="margin-top:8px"><h1>${FamilySupport.rowName()}</h1></div>
     <div style="margin-top:18px">${FamilySupport.html('디다코')}</div></div>`;
 }
 function feedbackView() {
