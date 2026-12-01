@@ -434,7 +434,7 @@ html.kg-on body.tabs-off .topbar, html.kg-on body.tabs-off .tabs { transform: no
 
 /* 더보기(M8, T13)와 세부 화면 */
 .more-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 16px; align-items: start; margin-top: 12px; }   /* 제목과 첫 묶음 사이 12px: 코이데 노트 .top의 아래 여백과 같다 */
-@media (min-width: 1000px) { .more-grid { grid-template-columns: minmax(0, 1fr) var(--w-side); gap: 0 var(--w-gap); } }   /* 왼쪽 본문 + 오른쪽 380px 칸: 코이데 노트 .n-two와 같다 */
+/* 넓은 화면의 두 칸(같은 폭 두 칸, 사이 16px)은 공용 family-subhead.js의 .fsh-more가 정한다. 교회·공동체 더보기와 같은 값이다(2026-12-01) */
 /* 크기 · 굵기 · 여백은 코이데 노트 더보기의 값을 그대로 쓴다(pray-for app/note.html의 .more-h · .card.mrows · .mrow · .mrow small · .mrow-end · .tag, 2026-11-14) */
 .gl { font-size: .8em; font-weight: 600; color: var(--ink-2); margin: 24px 4px 8px; line-height: 1.2; letter-spacing: .02em; }
 .gc { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 4px 1em; margin-bottom: 12px; }
@@ -2108,7 +2108,7 @@ function viewMore() {
     </div>`;
   return `<div class="col more">${pageHead('', '더보기')}
     ${LIVE && !sbMode() && ls.get('didako-church-name') ? `<div class="sm" style="margin:-4px 0 12px">${esc((ls.get('didako-church-name') || '') + (ls.get('didako-church-kind') === 'test' ? ' · 테스트' : ''))}</div>` : ''}
-    <div class="more-grid"><div>${places}${account}</div><div>${set1}${app1}</div></div></div>`;
+    <div class="more-grid fsh-more"><div>${places}${account}</div><div>${set1}${app1}</div></div></div>`;
 }
 const back = FamilySubhead.back('더보기', '#/more');
 // 후원 안내(더보기 › 후원 안내): 본문 글과 모양은 코이데 노트와 한 파일(family-support.js, FamilySupport)을 같이 쓴다. 여기서는 위 "‹ 더보기"와 제목만 그린다(2026-11-30)
