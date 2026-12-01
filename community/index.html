@@ -2872,7 +2872,8 @@ function demoStartView() {
 // 공동체의 첫 접속(C-01): 내 공동체 목록, 공동체 만들기, 초대 링크로 들어오기 신청. 모양은 실제 모드 첫 접속의 걸음 화면(.col-n, .choice)을 그대로 쓴다
 const cmFull = () => SB ? CM.places <= 0 : CM.list.length >= CM_MAX;   // 실제 서버는 남은 자리(끝난 곳은 세지 않음)를 알려 준다
 function cmStartView(arg) {
-  const back = `<a class="link" href="${cmCur() ? '#more' : '#start/list'}">뒤로</a>`;   // 이미 함께하는 공동체가 있으면 목록 화면이 아니라 더보기로 돌아간다
+  const none = !cmCur();   // 함께하는 공동체가 하나도 없으면 돌아갈 곳은 목록이 아니라 디다코 노트다
+  const back = none ? `<a class="link" href="../note/">디다코 노트로</a>` : `<a class="link" href="#more">뒤로</a>`;   // 이미 함께하는 공동체가 있으면 목록 화면이 아니라 더보기로 돌아간다
   const myName = SB && CM.list.length ? esc(CM.list[0].me || '') : '';   // 실제 서버: 내 이름 칸을 이미 있는 공동체의 내 이름으로 미리 채운다
   if (arg === 'new') return `<div class="col-n"><p class="eyebrow">디다코 공동체</p><h1>공동체 만들기</h1>
       <form data-cmform="new" novalidate>
@@ -2882,7 +2883,9 @@ function cmStartView(arg) {
         <label style="display:flex;align-items:flex-start;gap:8px;margin:16px 0;text-align:left;word-break:keep-all"><input type="checkbox" data-sens style="margin-top:3px;flex:none"><span>신앙 정보(민감정보) 처리에 동의해요 (필수)<a class="quiet-link" href="https://koinobia.com/privacy/" target="_blank" rel="noopener" style="display:block;margin-top:4px;min-height:0">개인정보 처리방침 전체 보기</a></span></label>
         <p class="msg" id="cmMsg" role="alert"></p>
         <button class="btn wide" type="submit" data-sens-btn disabled>만들기</button></form>
-      ${back}</div>`;
+      ${none ? '<p class="hint">모임장에게 받은 초대 링크가 있다면, 그 링크를 눌러 들어와요.</p>' : ''}
+      ${back}${none && SB ? `
+      <button class="link" type="button" data-act="sb-logout">로그아웃</button>` : ''}</div>`;
   if (arg === 'join' && SB) {   // 실제 서버: 초대 링크의 공동체 이름과 모임장은 서버에서 받는다
     if (!SBJ.peek && !SBJ.err) return `<div class="col-n"><p class="eyebrow">초대받은 공동체</p><p class="hint">불러오는 중…</p></div>`;
     const full = SBJ.peek && Number(SBJ.peek.n) >= Number(SBJ.peek.max);
@@ -2909,7 +2912,7 @@ function cmStartView(arg) {
       <p class="hint">다른 공동체에는 모임장이 보낸 초대 링크로 들어와요. 찾아서 들어가는 검색은 없어요.</p>
       ${cmFull() || SB ? '' : '<div class="choices"><button class="choice new" type="button" data-act="cm-join-demo">초대 링크로 들어오기 (데모 예시)</button></div>'}
       ${CM.list.some(g => g.wait) ? '<button class="link" type="button" data-act="cm-cancel">들어오기 신청 취소</button>' : ''}
-      ${cur ? '<a class="link" href="#week">이번 주로 가기</a>' : ''}${SB ? `
+      ${cur ? '<a class="link" href="#week">이번 주로 가기</a>' : '<a class="link" href="../note/">디다코 노트로</a>'}${SB ? `
       <button class="link" type="button" data-act="sb-logout">로그아웃</button>` : ''}</div>`;
 }
 
@@ -2982,11 +2985,9 @@ function moreView() {
         <a class="gr" href="#about"><span class="gt"><b>디다코 소개</b></span>${chevron}</a>
         <a class="gr" href="#guide"><span class="gt"><b>사용법</b></span>${chevron}</a>
         <a class="gr" href="#feedback"><span class="gt"><b>의견 보내기</b></span>${chevron}</a>
-        <a class="gr" href="https://koinobia.com/privacy/" target="_blank" rel="noopener"><span class="gt"><b>개인정보 처리방침</b></span>${chevron}</a>
-        <a class="gr" href="https://koinobia.com/terms/" target="_blank" rel="noopener"><span class="gt"><b>이용약관</b></span>${chevron}</a>
-        <a class="gr" href="https://koinobia.com/credits/" target="_blank" rel="noopener"><span class="gt"><b>오픈소스와 자료 출처</b></span>${chevron}</a>
         ${FamilySupport.hidden() ? '' : `<a class="gr" href="#support"><span class="gt"><b>${FamilySupport.rowName()}</b></span>${chevron}</a>`}
       </div>
+      <div class="legal-line"><a href="https://koinobia.com/privacy/" target="_blank" rel="noopener">개인정보 처리방침</a><a href="https://koinobia.com/terms/" target="_blank" rel="noopener">이용약관</a><a href="https://koinobia.com/credits/" target="_blank" rel="noopener">오픈소스와 자료 출처</a></div>
       ${isAppAdmin() ? `<div class="gl">앱 관리</div><div class="gc">${linkRow('디다코 교재 만들기', '', '#admin/books')}</div>` : ''}
     </div></div>`;
 }
@@ -5442,6 +5443,8 @@ function drawRoute(moved) {
   if (SB && D.entered && v === 'start' && !arg) arg = 'list';
   if (!LIVE && D.entered && v !== 'start' && !cmCur()) { v = 'start'; arg = 'list'; }   // 모두 나갔거나 공동체가 없으면(실제 서버 0곳, 데모에서 모두 나감) 내 공동체 목록으로
   if (SB && v === 'start' && arg === 'join' && !sbJoinToken()) arg = 'list';
+  // 함께하는 공동체가 없으면 '내 공동체' 목록(만들기 단추 하나뿐이라 막다른 길이었다)을 건너뛰고 바로 만들기로. 신청을 기다리는 중이거나 만들 수 없는 때만 목록을 보인다
+  if (!LIVE && D.entered && v === 'start' && arg === 'list' && !cmCur() && !CM.list.some(g => g.wait) && !cmFull() && !(SB && CM.open === false)) arg = 'new';
   if (SB && v === 'start' && arg === 'new' && CM.open === false) arg = 'list';
   if (LIVE && v !== 'start' && canSetup() && LV.me && !LV.me.ops && ls.get(LK.tok)) { v = 'start'; arg = 'setup'; }
   if (LIVE && v !== 'start' && D.entered && !LV.booksOk) { if (!LV.want) LV.want = location.hash; v = 'start'; arg = ''; }
