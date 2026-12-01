@@ -3094,6 +3094,7 @@ function medGo(i) {   // 단계 열기. 새 단계로 나아가면 가장 먼 �
     MS.busy = false;
     WE.view = to; WE.max = Math.max(WE.max, WE.view);
     if (WE.view === c.keys.length - 1 && c.k === 'walk') markWalkDone(c.w, c.ep);
+    if (WE.view === c.keys.length - 1 && c.k === 'mine') MS.mineDone = true;   // 머묾까지 왔다: 화면을 떠날 때 고른 말씀을 비운다(medStop)
     render();
     const e = $('#pss'); if (e) e.scrollTop = 0;
     const h = $('#xHead'); if (h) h.focus({ preventScroll: true });
@@ -3148,7 +3149,7 @@ function medStart() {
   else if (MED.src === 'mine') route = MED.mine.ref.trim() ? 'med/mine' : '';
   else { const wn = walkNow(); route = wn && wn.ep ? `med/walk/${wn.w.id}/${wn.ep.n}` : ''; }
   if (!route) return;
-  MS = Object.assign(MS, { on: true, dur: MED.dur, left: MED.dur, up: false, stay: false });
+  MS = Object.assign(MS, { on: true, dur: MED.dur, left: MED.dur, up: false, stay: false, mineDone: false });
   WE.key = '';
   Music.unlock(); if (MED.music) Music.play(MED.track);
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { MS.wake = l; }).catch(() => {}); } catch (e) { /* 되는 기기에서만(코이데 기도하기와 같게) */ }
@@ -3156,6 +3157,7 @@ function medStart() {
 }
 function medStop() {   // 묵상하는 화면을 떠났을 때: 시간 고리, 화면 켜 두기, 음악을 모두 멈춘다
   clearInterval(MS.tm); MS.tm = 0; MS.on = false; MS.up = false; MS.stay = false;
+  if (MS.mineDone) { MS.mineDone = false; MED.mine = { ref: '', ask: '' }; saveMed(); }   // 내가 고른 말씀은 머묾까지 묵상한 뒤 비운다(2026-12-01). 다시 들어가도 그대로 남아 있지 않게
   try { if (MS.wake) MS.wake.release(); } catch (e) { /* 이미 풀림 */ }
   MS.wake = null;
   if (Music.playing()) Music.off();
