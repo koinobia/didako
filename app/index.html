@@ -3192,6 +3192,7 @@ function moreView() {
   // 맡은 일이 '교재 담당'인 회원·리더에게도 교재 관리가 열린다(서버가 알려 준 writer)
   if (LIVE && LV.writer && (D.role === 'member' || D.role === 'leader')) jobs += jobRow('교재 관리', '#manage', '교재 담당', 'admin');
   return `<div class="page-top"><h1>더보기</h1></div>
+    ${FamilySupport.card('디다코')}
     <div class="more-grid"><div>
       ${LIVE ? liveRoomCard() + eraseLine() : `<div class="gl">나</div><div class="gc room-card">
         <p class="rc-label">우리 사랑방${DidakoTip.btn('사랑방이 바뀌면 리더나 관리자에게 알려 주세요.', '우리 사랑방')}</p><h3 class="rc-name">${esc(room.name)}</h3>
