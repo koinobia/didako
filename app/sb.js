@@ -8,6 +8,8 @@ window.DidakoSb = (() => {
   const BACK = ['code', 'state', 'error', 'error_code', 'error_description'];   // 로그인에서 돌아올 때 주소에 붙는 칸
   let client = null, pending = null, backErr = '';
   const fail = (code, message) => ({ code, message });
+  // 인터넷이 없을 때는 놀라지 않게 부드럽게 알린다. 인터넷은 있는데 서버가 답하지 않을 때만 예전 글
+  const netMsg = () => navigator.onLine === false ? '인터넷이 연결돼 있지 않아요. 연결되면 다시 해 주세요.' : '서버가 답하지 않아요. 잠시 뒤 다시 해 주세요.';
   // 로그인에서 돌아온 주소에 오류가 있었는지(취소 등). 주소를 지우기 전에 읽어 둔다
   (() => {
     const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.replace(/^#/, ''));
@@ -46,10 +48,10 @@ window.DidakoSb = (() => {
   async function session() {
     let r;
     try { r = await (await instance()).auth.getSession(); }
-    catch (e) { cleanUrl(); if (e && e.code) throw e; throw fail('net', '서버가 답하지 않아요. 잠시 뒤 다시 해 주세요.'); }
+    catch (e) { cleanUrl(); if (e && e.code) throw e; throw fail('net', netMsg()); }
     cleanUrl();
     if (r.error && /Retryable|fetch/i.test((r.error.name || '') + (r.error.message || '')))
-      throw fail('net', '서버가 답하지 않아요. 잠시 뒤 다시 해 주세요.');
+      throw fail('net', netMsg());
     return r.data && r.data.session || null;
   }
   // 서버 함수 부르기. 오류 모양은 {code: 'login'|'bad'|'busy'|'net', message}
@@ -64,7 +66,7 @@ window.DidakoSb = (() => {
         headers: { apikey: C.SUPABASE_KEY, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json' },
         body: JSON.stringify(args || {})
       });
-    } catch (e) { throw fail('net', '서버가 답하지 않아요. 잠시 뒤 다시 해 주세요.'); }
+    } catch (e) { throw fail('net', netMsg()); }
     finally { clearTimeout(stop); }
     try { const t = await res.text(); body = t ? JSON.parse(t) : null; } catch (e) { body = null; }
     if (res.status === 401 || res.status === 403 || (body && (String(body.code) === '28000' || body.message === 'login')))
@@ -89,6 +91,7 @@ window.DidakoSb = (() => {
   // 로그인 화면으로 보내기. 돌아오는 주소는 지금 주소에서 로그인 칸만 뺀 것(?join=…은 남는다)
   async function oauth(provider) {
     if (!['kakao', 'google', 'apple'].includes(provider)) throw fail('bad', '로그인 방법을 고를 수 없어요.');
+    if (navigator.onLine === false) throw fail('net', netMsg());   // 연결이 없으면 눌러도 아무 일이 없는 것처럼 보이지 않게 알린다
     const q = new URLSearchParams(location.search);
     BACK.forEach(k => q.delete(k));
     const qs = q.toString();
@@ -123,7 +126,7 @@ window.DidakoSb = (() => {
         headers: { apikey: C.SUPABASE_KEY, Authorization: 'Bearer ' + C.SUPABASE_KEY, 'Content-Type': 'application/json' },
         body: JSON.stringify(args || {})
       });
-    } catch (e) { throw fail('net', '서버가 답하지 않아요. 잠시 뒤 다시 해 주세요.'); }
+    } catch (e) { throw fail('net', netMsg()); }
     finally { clearTimeout(stop); }
     try { const t = await res.text(); body = t ? JSON.parse(t) : null; } catch (e) { body = null; }
     const m = body && typeof body.message === 'string' && /^(bad|busy): ([\s\S]*)$/.exec(body.message);
