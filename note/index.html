@@ -2105,6 +2105,7 @@ function viewMore() {
     </div>`;
   return `<div class="col more">${pageHead('', '더보기')}
     ${LIVE && !sbMode() && ls.get('didako-church-name') ? `<div class="sm" style="margin:-4px 0 12px">${esc((ls.get('didako-church-name') || '') + (ls.get('didako-church-kind') === 'test' ? ' · 테스트' : ''))}</div>` : ''}
+    ${FamilySupport.card('디다코')}
     <div class="more-grid fsh-more"><div>${places}${account}</div><div>${set1}${app1}<div class="legal-line"><a href="https://koinobia.com/privacy/" target="_blank" rel="noopener">개인정보 처리방침</a><a href="https://koinobia.com/terms/" target="_blank" rel="noopener">이용약관</a><a href="https://koinobia.com/credits/" target="_blank" rel="noopener">오픈소스와 자료 출처</a></div></div></div></div>`;
 }
 const back = FamilySubhead.back('더보기', '#/more');
