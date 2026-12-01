@@ -5332,7 +5332,7 @@ function sbLost() {
 // 사용자 id를 그대로 기기에 두지 않고 SHA-256 앞 16자만 남긴다(V.sb). 남의 보관함에 올리지 않으려는 비교용
 async function sbHash(id) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(String(id))))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16); }
 async function sbMe() { const s = await sbSession(); if (!s) throw sbLost(); return { id: s.user.id, h: await sbHash(s.user.id), token: s.access_token }; }
-async function sbSignOut() { try { await (await sbClient()).auth.signOut(); } catch (_) { /* 이 기기의 세션만 지우면 된다 */ } }
+async function sbSignOut() { try { window.didakoPlace && window.didakoPlace.forget(); } catch (_) { /* 기억을 못 지워도 로그아웃한다 */ } try { await (await sbClient()).auth.signOut(); } catch (_) { /* 이 기기의 세션만 지우면 된다 */ } }
 // 새 길 요청: apikey 헤더에는 publishable 키, Authorization에는 로그인 access_token. 오류는 postLive와 같은 모양(login · net · bad)
 async function sbFetch(path, opt) {
   const who = await sbMe(), e = epoch;
@@ -5864,6 +5864,7 @@ if (LIVE) {
     liveReady = false; epoch++; clearTimeout(syncTimer);
     if (!nb) { try { await noteApi('logout'); } catch (_) { /* 통신에 실패해도 로그아웃한다 */ } }
     ['didako-token', 'didako-uid', 'didako-hub-token'].forEach(k => ls.del(k));
+    try { window.didakoPlace && window.didakoPlace.forget(); } catch (_) { /* 기억을 못 지워도 로그아웃한다 */ }   // 마지막으로 쓴 곳(공동체·교회) 기억도 지운다
     // 새 길 로그인도 함께 끊는다(예전 길 기기가 새 보관함에 쓰던 로그인 포함). 기기의 기록은 남는다
     if (SB_CFG) { ls.del(SBH); ls.del(SB_RESUME); if (ls.get(SB_STORE)) await sbSignOut(); }
     if (CIRCLE_REAL) { circleForget(); paintPlaces(); }   // 내 공동체 목록 사본도 지운다
