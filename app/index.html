@@ -2855,6 +2855,8 @@ function lvFirstBack() {
 // 역할별로 하는 일·지키는 것·쓰려면·이용료를 보이고, 교역자는 여기서 신청서를 쓴다. 다음에 보인다: 로그인 전 안내 링크(?cinfo), 로그인 뒤 교회 코드 화면의
 // "디다코 교회 안내 보기", 서버의 교회 문이 닫혀 있을 때(LV.closed). 신청 상태(LV.ap)는 applyState가 준다: open(신청을 받는지)·mine(내 신청)·auth(로그인했는지)
 // 남에게 보내는 링크는 늘 공개 웹 주소로 만든다. 아이폰 앱은 웹 파일을 앱 안에 넣어 쓰므로 주소가 capacitor://localhost/…가 되는데, 그 주소는 받는 사람이 열 수 없다
+// 홈 화면에 둔 웹앱이거나 아이폰 앱(capacitor://)이면 "홈 화면에 앱처럼 두기" 안내는 보이지 않는다(2026-12-01)
+const HOME_APP = !!(navigator.standalone || location.protocol === 'capacitor:' || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
 const webBase = () => (location.protocol === 'capacitor:' ? 'https://didako.koinobia.com' : location.origin) + location.pathname;
 const cinfoText = () => '우리 교회 말씀 나눔을 함께하는 앱이에요. 신청한 교회만 쓸 수 있어요: ' + webBase() + '?cinfo';
 // 안내 화면 안에서 고른 것이 바뀔 때는 맨 위로 올리지 않고 그 자리에서 다시 그린다(코이데와 같다)
@@ -3210,7 +3212,7 @@ function moreView() {
       <div class="gl">앱 설정</div><div class="gc">
         <button class="gr${dispOpen ? ' open' : ''}" type="button" data-act="disp" aria-expanded="${dispOpen}" aria-controls="dispEx"><span class="gt"><b class="mhead">화면 설정</b></span>${ic('chevr', 'ch')}</button>
         ${dispOpen ? `<div id="dispEx" style="padding:4px 0 14px">${displayControls()}</div>` : ''}
-        <button class="gr" type="button" data-act="a2hs"><span class="gt"><b>홈 화면에 앱처럼 두기</b></span>${ic('chevr', 'ch')}</button>
+        ${HOME_APP ? '' : `<button class="gr" type="button" data-act="a2hs"><span class="gt"><b>홈 화면에 앱처럼 두기</b></span>${ic('chevr', 'ch')}</button>`}
         <div class="gr" style="cursor:default"><span class="gt"><b>이용 통계 보내기</b>${DidakoTip.btn('앱을 좋게 만들기 위해 이름 없는 사용 기록을 보내요. 누른 것, 연 때와 머문 시간 같은 숫자만이고 이름과 내가 쓴 글은 보내지 않아요. 끄면 이 기기에서는 더 보내지 않아요.', '이용 통계 보내기')}</span><button type="button" class="switch${usageOff() ? '' : ' on'}" role="switch" aria-checked="${!usageOff()}" aria-label="이용 통계 보내기" data-act="usageoff"><span></span></button></div>
         <a class="gr" href="#account"><span class="gt"><b>계정과 동기화</b><span class="gd">${syncRowLine()}</span></span>${chevron}</a>
       </div>
