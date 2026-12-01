@@ -1358,7 +1358,8 @@ const KOIDE_PRAY_URL = 'https://koide.koinobia.com/app/note.html';   // 기도�
 // 이용 통계 끄기(더보기 › 앱 설정): 이 기기에만 기억한다. 노트·공동체·교회가 같은 주소라 키 하나를 함께 쓴다. '1'이면 끈 것. 사용 기록을 붙일 때(설계서 3장) 이 값이 '1'이면 모으지도 보내지도 않는다
 const USAGE_OFF = 'didako-usage-off';
 const usageOff = () => { try { return localStorage.getItem(USAGE_OFF) === '1'; } catch (e) { return false; } };
-const HOME_APP = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+// 홈 화면에 둔 웹앱이거나 아이폰 앱(capacitor://)이면 "홈 화면에 앱처럼 두기" 안내는 보이지 않는다(2026-12-01)
+const HOME_APP = !!(navigator.standalone || location.protocol === 'capacitor:' || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
 const Q = window.NOTE_Q;   // 오늘의 질문 409개(note/tools/make-data.py가 만든다)
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -4080,7 +4081,7 @@ function refreshBadges() {
   if (!me) return;
   if (N.qs.some(q => q.state === 'found')) earnBadge('q-found');
   if (D.sync === 'on') earnBadge('a-sync');
-  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) earnBadge('a-home');
+  if (HOME_APP) earnBadge('a-home');
 }
 function badgeButton() {
   const days = badgeDays(), vine = vineBadgeDays(), fresh = BADGES.some(b => days[b.k] && !B.seen.includes(b.k)) || Object.keys(vine).some(k => vine[k] && !B.seen.includes(k));
