@@ -1410,6 +1410,16 @@ function applySettings() {
   S.style === 'basic' ? root.removeAttribute('data-style') : root.setAttribute('data-style', S.style);
   S.big ? root.setAttribute('data-big', S.big === 2 ? '2' : '') : root.removeAttribute('data-big');
 }
+// 아이폰 앱 위젯에 알리는 값: 오늘의 질문에 대답했으면 오늘 날짜(yyyy-MM-dd), 아니면 빈 값. 대답 글은 보내지 않는다(widget-bridge.js, 웹에서는 쓰이지 않음)
+window.DidakoWidgetState = () => { if (!me) return ''; const t = realDN(); return thisAnswer(questionKey(questionOn(t))) ? dnStr(t) : ''; };
+// 위젯을 눌러 들어온 곳(앱의 DidakoViewController가 부른다): write는 오늘의 질문에 생각 쓰기 창, med는 묵상하기, 그 밖에는 오늘의 질문. 로그인 전 시작 화면에서는 그대로 둔다
+function widgetGo(go) {
+  if (!me || routeKey().startsWith('start')) return;
+  if (go === 'med') { setHash('med'); return; }
+  if (routeKey() !== 'today') setHash('today');
+  if (go === 'write') setTimeout(() => { if (routeKey() === 'today') openTodayAnswer(questionKey(questionOn(realDN()))); }, 150);
+}
+window.DidakoWidgetGo = widgetGo;
 const saveDisplay = () => { ls.set(K.display, JSON.stringify(S)); if (window.DidakoWidget) window.DidakoWidget.sync(); };   // 아이폰 앱 안에서는 위젯 색도 바꾼다(widget-bridge.js, 웹에서는 없음)
 
 // ── 데모 상태(시안 보기 설정의 날짜, 동기화 켜짐) ──
@@ -2473,6 +2483,7 @@ const saveNotes = () => {
   if (LIVE) rememberGone();
   ls.set(K.notes, JSON.stringify(N));
   if (LIVE) scheduleSync();
+  if (window.DidakoWidget) window.DidakoWidget.sync();   // 오늘 대답했는지 위젯에 알린다(앱 안에서만)
 };
 loadNotes();
 const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -5575,6 +5586,13 @@ async function bootSb() {
   ensureStart(); go(!liveEntryRoute || liveEntryRoute.startsWith('start') ? 'today' : liveEntryRoute);
   syncLive(); acctResult();
   if (resume === 'door') doorArrive();
+  widgetLaunch();
+}
+// 위젯으로 앱을 켰거나 다른 화면에서 건너왔을 때: 앱이 sessionStorage('didako-widget-go')에 적어 둔 곳으로 간다(15초 안의 것만, 한 번만)
+function widgetLaunch() {
+  let g = null;
+  try { g = JSON.parse(sessionStorage.getItem('didako-widget-go') || 'null'); sessionStorage.removeItem('didako-widget-go'); } catch (e) { g = null; }
+  if (g && ['today', 'write', 'med'].includes(g.go) && Date.now() - g.t < 15000) setTimeout(() => widgetGo(g.go), 900);
 }
 // 시작 화면에서 로그인하고 처음 돌아왔을 때: 이 계정으로 맡긴 기록이 서버에 있는데 이 기기가 아직 잇지 않았으면 비밀번호 넣는 창을 한 번 자동으로 연다(코이데 노트의 doorArrive와 같다).
 //  닫으면 다시 묻지 않는다(계정마다 이 기기에 기억). 맡긴 기록이 없거나 서버가 답하지 않으면 조용히 넘어간다. 켜기는 더보기 › 계정과 동기화에서 한다
