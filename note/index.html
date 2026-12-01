@@ -2101,14 +2101,11 @@ function viewMore() {
       <a class="gr" href="#/more/about"><span class="gt"><b>디다코 소개</b></span><span class="ch" aria-hidden="true">›</span></a>
       <a class="gr" href="#/more/guide"><span class="gt"><b>사용법</b></span><span class="ch" aria-hidden="true">›</span></a>
       <a class="gr" href="#/more/feedback"><span class="gt"><b>의견 보내기</b></span><span class="ch" aria-hidden="true">›</span></a>
-      <a class="gr" href="https://koinobia.com/privacy/" target="_blank" rel="noopener"><span class="gt"><b>개인정보 처리방침</b></span><span class="ch" aria-hidden="true">›</span></a>
-      <a class="gr" href="https://koinobia.com/terms/" target="_blank" rel="noopener"><span class="gt"><b>이용약관</b></span><span class="ch" aria-hidden="true">›</span></a>
-      <a class="gr" href="https://koinobia.com/credits/" target="_blank" rel="noopener"><span class="gt"><b>오픈소스와 자료 출처</b></span><span class="ch" aria-hidden="true">›</span></a>
       ${FamilySupport.hidden() ? '' : `<a class="gr" href="#/more/support"><span class="gt"><b>${FamilySupport.rowName()}</b></span><span class="ch" aria-hidden="true">›</span></a>`}
     </div>`;
   return `<div class="col more">${pageHead('', '더보기')}
     ${LIVE && !sbMode() && ls.get('didako-church-name') ? `<div class="sm" style="margin:-4px 0 12px">${esc((ls.get('didako-church-name') || '') + (ls.get('didako-church-kind') === 'test' ? ' · 테스트' : ''))}</div>` : ''}
-    <div class="more-grid fsh-more"><div>${places}${account}</div><div>${set1}${app1}</div></div></div>`;
+    <div class="more-grid fsh-more"><div>${places}${account}</div><div>${set1}${app1}<div class="legal-line"><a href="https://koinobia.com/privacy/" target="_blank" rel="noopener">개인정보 처리방침</a><a href="https://koinobia.com/terms/" target="_blank" rel="noopener">이용약관</a><a href="https://koinobia.com/credits/" target="_blank" rel="noopener">오픈소스와 자료 출처</a></div></div></div></div>`;
 }
 const back = FamilySubhead.back('더보기', '#/more');
 // 후원 안내(더보기 › 후원 안내): 본문 글과 모양은 코이데 노트와 한 파일(family-support.js, FamilySupport)을 같이 쓴다. 여기서는 위 "‹ 더보기"와 제목만 그린다(2026-11-30)
