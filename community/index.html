@@ -344,7 +344,7 @@ main.wrap { padding-top: 14px; padding-bottom: calc(110px + env(safe-area-inset-
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* 첫 화면에서는 코이데처럼 상단 바 없이 시작한다. 시안 설정(톱니)만 오른쪽 위에 조용히 남긴다 */
 .topbar.bare { background: transparent; border-bottom-color: transparent; box-shadow: none; position: absolute; left: 0; right: 0; }
-:root[data-style="neu"] .topbar.bare, :root[data-style="glass"] .topbar.bare { background: transparent; box-shadow: none; backdrop-filter: none; border-color: transparent; }
+:root[data-style="neu"] .topbar.bare, :root[data-style="glass"] .topbar.bare, :root[data-style="skeu"] .topbar.bare { background: transparent; box-shadow: none; backdrop-filter: none; border-color: transparent; }   /* 스큐어모피즘에서도 첫 화면 막대는 투명(톱니만). 안 그러면 회색 띠가 제목을 덮는다 */
 .topbar.bare .brand { visibility: hidden; }
 .ab-mark .mk { --s1: var(--on-accent); --s2: color-mix(in srgb, var(--on-accent) 72%, var(--accent)); --s3: color-mix(in srgb, var(--on-accent) 48%, var(--accent)); --cord-bg: var(--accent); }
 .ab-words span { display: flex; flex-direction: column; align-items: center; gap: .1em; padding: .5em .7em; border: 1px solid var(--line); border-radius: 12px; background: var(--page); min-width: 6.4em; }
@@ -413,7 +413,7 @@ button.badge-btn { appearance: none; font-family: inherit; line-height: inherit;
 .choice { text-align: left; min-height: 52px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
 .consent li { display: grid; grid-template-columns: 4.6em 1fr; gap: .6em; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7em .85em; font-size: .92em; }
 .wait { display: flex; align-items: center; gap: .6em; background: var(--accent-soft); border-radius: 12px; padding: .9em 1em; font-weight: 600; margin: 12px 0; }
-.col-n { max-width: 30rem; margin: 0 auto; padding: 44px 0 2em; }   /* 위 44px: 첫 접속에는 상단 바가 없어(톱니만 떠 있어) 걸음 표시와 겹치지 않게 */
+.col-n { max-width: 30rem; margin: 0 auto; padding: calc(44px + env(safe-area-inset-top, 0px)) 0 2em; }   /* 위 44px: 첫 접속에는 상단 바가 없어(톱니만 떠 있어) 걸음 표시와 겹치지 않게. 아이폰 앱은 시계 밑까지 화면이 이어지므로 위 안전 여백(톱니 막대가 그만큼 내려 앉는다)을 더한다 */
 .col-n .link { display: block; }
 .col-n .btn.wide { margin-top: 12px; }
 .col-n .field { margin-top: 12px; }
@@ -2002,7 +2002,7 @@ function closeMenu() { const m = $('#settings'); m.hidden = true; $('#gearBtn').
 // 이름표와 어느 탭이 켜지는지는 여기에 모아 둔다. 아직 만들지 않은 화면은 차분한 안내 한 장으로 연다(막다른 길이 없게 이번 주로 가는 링크를 둔다)
 const PLACE = {
   wq: ['이번 주의 질문', 'week'], read: ['펼치기', 'week'], share: ['나눔하기', 'share'], shelf: ['책장', 'shelf'], record: ['내 기록', 'record'], records: ['모든 기록', 'record'], found: ['찾은 말씀', 'record'], gallery: ['올해의 그림', 'record'], more: ['더보기', 'more'],
-  church: ['우리 공동체', 'more'], prep: ['진행 준비', 'share'], prepprint: ['인쇄', 'share'], manage: ['교재 관리', 'more'], 'admin/books': ['디다코 교재 만들기', 'more'], 'admin/bind': ['제본용 PDF 만들기', 'more'], about: ['디다코 소개', 'more'], support: ['후원 안내', 'more'], account: ['계정과 동기화', 'more'], acctdel: ['계정 탈퇴', 'more'], guide: ['사용법', 'more'], feedback: ['의견 보내기', 'more']
+  church: ['우리 공동체', 'more'], prep: ['진행 준비', 'share'], prepprint: ['인쇄', 'share'], manage: ['교재 관리', 'more'], 'admin/books': ['디다코 교재 만들기', 'more'], 'admin/bind': ['제본용 PDF 만들기', 'more'], 'admin/cheers': ['함께하기 응원 글', 'more'], about: ['디다코 소개', 'more'], support: ['후원 안내', 'more'], account: ['계정과 동기화', 'more'], acctdel: ['계정 탈퇴', 'more'], guide: ['사용법', 'more'], feedback: ['의견 보내기', 'more']
 };
 const VIEWS = ['start', 'week'].concat(Object.keys(PLACE));
 // 책 안(#book-교재)과 기록 상세(#rec-기록)는 책장·내 기록 안의 화면이다
@@ -2905,6 +2905,11 @@ function cmStartView(arg) {
       <p class="soft" style="margin:0">모임장이 승인하면 열려요.${SB ? '' : ' 데모에서는 신청이 실제로 전해지지 않아요.'}</p>
       <a class="btn" href="#start/list">내 공동체로</a></section></div>`;
   const cur = cmCur();
+  // 문이 닫혀 있고(서버가 알려 준 값) 함께하는 곳도 없으면 목록·"지금 0곳" 대신 한 장으로 알린다(2026-12-01, 아이폰 앱 확인)
+  if (SB && CM.open === false && !CM.list.length) return `<div class="col-n"><p class="eyebrow">디다코 공동체</p><h1>아직 열리지 않았어요</h1>
+      <p class="hint">디다코 공동체는 준비 중이에요. 열리면 이 화면에서 바로 만들거나 모임장의 초대 링크로 들어올 수 있어요.</p>
+      <a class="link" href="../note/">디다코 노트로</a>
+      <button class="link" type="button" data-act="sb-logout">로그아웃</button></div>`;
   return `<div class="col-n"><p class="eyebrow">디다코 공동체</p><h1>내 공동체</h1>
       <div class="choices">${CM.list.map(g => `<button class="choice" type="button" data-act="cm-open" data-v="${esc(g.id)}">${esc(g.name)} <span class="role-tag${g.role === 'leader' ? ' leader' : ''}">${cmTagText(g)}</span></button>`).join('')}
         ${cmFull() ? '' : SB && CM.open === false ? '<p class="hint">디다코 공동체는 아직 열리지 않았어요.</p>' : '<a class="choice new" href="#start/new" style="display:flex;align-items:center;text-decoration:none">공동체 만들기</a>'}</div>
@@ -2989,7 +2994,7 @@ function moreView() {
         ${FamilySupport.hidden() ? '' : `<a class="gr" href="#support"><span class="gt"><b>${FamilySupport.rowName()}</b></span>${chevron}</a>`}
       </div>
       <div class="legal-line"><a href="https://koinobia.com/privacy/" target="_blank" rel="noopener">개인정보 처리방침</a><a href="https://koinobia.com/terms/" target="_blank" rel="noopener">이용약관</a><a href="https://koinobia.com/credits/" target="_blank" rel="noopener">오픈소스와 자료 출처</a></div>
-      ${isAppAdmin() ? `<div class="gl">앱 관리</div><div class="gc">${linkRow('디다코 교재 만들기', '', '#admin/books')}</div>` : ''}
+      ${isAppAdmin() ? `<div class="gl">앱 관리</div><div class="gc">${linkRow('디다코 교재 만들기', '', '#admin/books')}${SB ? linkRow('함께하기 응원 글', '', '#admin/cheers') : ''}</div>` : ''}
     </div></div>`;
 }
 
@@ -3745,6 +3750,34 @@ async function bindLoad() {
   if (currentView() === 'admin/bind') route(false);
 }
 function bindInit() { bindLoad(); }
+// ── 함께하기 응원 글(앱 관리자, 2026-12-01): didako_support_cheer_list(SQL 037)로 읽는다. 보낸 사람은 서버에 남지 않아 알 수 없다(철학 ③ 사람을 가리지 않는다) ──
+const CHEER = { items: [], total: null, loading: false, err: '', more: false };
+async function cheerLoad(more) {
+  if (CHEER.loading || !SB || !isAppAdmin()) return;
+  CHEER.loading = true; CHEER.err = '';
+  if (currentView() === 'admin/cheers') route(false);
+  try {
+    const before = more && CHEER.items.length ? CHEER.items[CHEER.items.length - 1].id : null;
+    const r = await window.DidakoSb.rpc('didako_support_cheer_list', { p_before: before, p_limit: 50 });
+    const it = Array.isArray(r && r.items) ? r.items : [];
+    CHEER.items = more ? CHEER.items.concat(it) : it;
+    CHEER.total = Number(r && r.total) || 0;
+    CHEER.more = it.length >= 50 && CHEER.items.length < CHEER.total;
+  } catch (e) { CHEER.err = e && e.code === 'bad' && e.message ? e.message : '불러오지 못했어요. SQL 037을 실행했는지 확인해 주세요.'; }
+  CHEER.loading = false;
+  if (currentView() === 'admin/cheers') route(false);
+}
+function cheerInit() { if (CHEER.total === null && !CHEER.err && !CHEER.loading) cheerLoad(false); }
+function cheersView() {
+  const back = `<a class="back-link" href="#more">${ic('back')}<span>더보기</span></a>`;
+  const head = `${back}<div class="page-top"><h1>함께하기 응원 글</h1></div>`;
+  if (CHEER.err) return `${head}<p class="hint">${esc(CHEER.err)}</p><button class="btn" type="button" data-act="cheer-reload">다시 불러오기</button>`;
+  if (CHEER.total === null) return `${head}<p class="hint">불러오는 중이에요…</p>`;
+  if (!CHEER.items.length) return `${head}<p class="hint">아직 받은 응원 글이 없어요.</p>`;
+  return `${head}<p class="hint">모두 ${CHEER.total}건이에요. 누가 보냈는지는 서버에 남지 않아서 알 수 없고, 답장도 할 수 없어요.</p>
+    ${CHEER.items.map(c => `<section class="card" style="margin-top:12px"><p class="fine" style="margin:0 0 .4em">${esc(liveTimeText(c.at))}</p><p style="margin:0;white-space:pre-wrap;word-break:keep-all">${esc(c.text)}</p></section>`).join('')}
+    ${CHEER.more ? `<button class="btn ghost wide" type="button" data-act="cheer-more"${CHEER.loading ? ' disabled' : ''}>더 보기</button>` : ''}`;
+}
 // 본문에 실을 과: 제목이 있는 과만. 질문 자료는 고친 판이 있으면 그것을 쓴다
 function bindSource(id) {
   const b = baseManaged().find(x => x.id === id); if (!b) return null;
@@ -5432,7 +5465,7 @@ function drawRoute(moved) {
   // 모르는 주소이거나 데모로 들어오기 전이면 첫 화면(들어온 뒤의 빈 주소는 이번 주)
   if (!v) v = D.entered ? 'week' : 'start';
   else if (v !== 'start' && !D.entered) v = 'start';
-  if ((v === 'admin/books' || v === 'admin/bind') && !isAppAdmin()) v = 'more';
+  if ((v === 'admin/books' || v === 'admin/bind' || v === 'admin/cheers') && !isAppAdmin()) v = 'more';
   if (!LIVE && v === 'church') v = 'more';   // 공동체의 사람·초대·승인은 더보기의 '이 공동체' 카드에서 한다(따로 '우리 공동체' 화면은 없다). 예전 주소는 더보기로
   if (v === 'account' && !SB) v = 'more';   // 계정과 동기화는 실제 서버(로그인)에서만
   if (v === 'acctdel' && !(SB && ACCT_AD)) v = SB ? 'account' : 'more';   // 계정 탈퇴 확인은 계정과 동기화의 단추로만 들어온다(주소로 바로 열리지 않는다)
@@ -5466,7 +5499,7 @@ function drawRoute(moved) {
   $('#topbar').classList.toggle('bare', start);
   $('#topnav').hidden = start; $('#tabs').hidden = start;
   document.body.dataset.view = v;
-  $('#view').innerHTML = start ? startView(arg) : v === 'week' ? weekView() : v === 'wq' ? wqView() : v === 'read' ? readView() : v === 'share' ? shareView() : v === 'shelf' ? shelfView(arg) : v === 'record' ? recordView(arg) : v === 'records' ? recordsView() : v === 'found' ? foundView() : v === 'gallery' ? galleryView() : v === 'more' ? moreView() : v === 'admin/books' ? baseBooksView() : v === 'admin/bind' ? bindView(arg) : v === 'about' ? aboutView() : v === 'support' ? supportView() : v === 'guide' ? guideView() : v === 'feedback' ? feedbackView() : v === 'account' ? accountView() : v === 'acctdel' ? acctDelView() : v === 'prep' ? prepView() : v === 'prepprint' ? prepPrintView() : v === 'church' ? churchView() : v === 'manage' ? manageView(arg) : placeView(v);
+  $('#view').innerHTML = start ? startView(arg) : v === 'week' ? weekView() : v === 'wq' ? wqView() : v === 'read' ? readView() : v === 'share' ? shareView() : v === 'shelf' ? shelfView(arg) : v === 'record' ? recordView(arg) : v === 'records' ? recordsView() : v === 'found' ? foundView() : v === 'gallery' ? galleryView() : v === 'more' ? moreView() : v === 'admin/books' ? baseBooksView() : v === 'admin/bind' ? bindView(arg) : v === 'admin/cheers' ? cheersView() : v === 'about' ? aboutView() : v === 'support' ? supportView() : v === 'guide' ? guideView() : v === 'feedback' ? feedbackView() : v === 'account' ? accountView() : v === 'acctdel' ? acctDelView() : v === 'prep' ? prepView() : v === 'prepprint' ? prepPrintView() : v === 'church' ? churchView() : v === 'manage' ? manageView(arg) : placeView(v);
   reuseImgs($('#view'));
   const film = start && !!$('#view .welcome');   // 첫 화면(로그인 전)일 때만 영상. 첫 접속의 다음 걸음들에는 없다
   document.body.classList.toggle('wl-on', film); wlFilm(film);
@@ -5482,7 +5515,7 @@ function drawRoute(moved) {
   if (LIVE && entering) liveEnter(v);
   usageRoute(v, arg);
   if (SB && D.entered) { sbEnter(v, arg); guidesKick(v, arg); }
-  if (v === 'wq') wqInit(); else if (v === 'read') readInit(); else if (v === 'share') shareInit(); else if (v === 'shelf') shelfInit(arg); else if (v === 'manage' || v === 'prepprint') ppFill(); else if (v === 'admin/bind') bindInit();
+  if (v === 'wq') wqInit(); else if (v === 'read') readInit(); else if (v === 'share') shareInit(); else if (v === 'shelf') shelfInit(arg); else if (v === 'manage' || v === 'prepprint') ppFill(); else if (v === 'admin/bind') bindInit(); else if (v === 'admin/cheers') cheerInit();
   if (v === 'share' && shareAuto) { shareAuto = false; if (G) startShare(); }
   if (!TUT && !start && D.entered && (!SB || sbReady) && cmCur()) window.didakoPlace && window.didakoPlace.used('community', cmCur().id);
   CmGuide.maybe();   // 이번 주에서 처음 온 회원이라면 연습 페이지로   // 마지막으로 연 공동체(D-59)
@@ -5830,6 +5863,8 @@ const acts = {
   },
   'base-hide-do'(e, el) { baseBookVisibility(el.dataset.v, true); },
   'base-show'(e, el) { baseBookVisibility(el.dataset.v, false); },
+  'cheer-more'() { cheerLoad(true); },
+  'cheer-reload'() { CHEER.err = ''; cheerLoad(false); },
   'base-seed-pick'() { const i = $('#baseSeedFile'); if (SB && isAppAdmin() && i && !BASE_SEED.busy) i.click(); },
   'base-seed-status'() {
     if (!SB || !isAppAdmin() || BASE_SEED.busy) return;
