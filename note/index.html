@@ -2255,7 +2255,7 @@ function acctCard() {
   let add = '';
   if (canLink()) {
     if (ACCT_PROV === undefined) { ACCT_PROV = null; sbProviders().then(l => { ACCT_PROV = l; if (routeKey() === 'more/sync') render(); }); }
-    const more = ACCT_PROV ? ACCT_PROV.filter(k => !L.includes(k)) : null;
+    const more = ACCT_PROV ? ACCT_PROV.filter(k => !L.includes(k) && k !== 'apple') : null;   // 이미 있는 계정에 Apple을 더하는 일은 앱 안 Apple 로그인으로 할 수 없다
     add = `<div class="sl" style="margin-top:14px">로그인 방법 더하기${DidakoTip.btn('로그인 방법을 더해 두면 어느 방법으로 들어와도 같은 기록을 볼 수 있어요.', '로그인 방법 더하기')}</div>`
       + (more === null ? '<p class="sm" style="margin:0">불러오는 중…</p>'
         : more.length ? `<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">${more.map(k => `<button class="kakao sso-${k}" type="button" data-act="acct-link" data-v="${k}"${ACCT_BUSY ? ' disabled' : ''}>${k === 'kakao' ? BUBBLE : SB_LOGO[k]}${SB_START[k]}</button>`).join('')}</div>`
@@ -5427,7 +5427,7 @@ async function sbProviders() {
     const ctl = new AbortController(), stop = setTimeout(() => ctl.abort(), 6000);
     const r = await (await fetch(SB_URL() + '/auth/v1/settings', { headers: { apikey: CFG.SUPABASE_KEY }, signal: ctl.signal })).json(); clearTimeout(stop);
     const x = r && r.external || {}, L = ['kakao', 'google', 'apple'].filter(k => x[k]);
-    if (L.length) return L;
+    if (L.length) return window.FamilyNativeAuth ? window.FamilyNativeAuth.visible(L) : L.filter(k => k !== 'apple');   // Apple은 아이폰 앱 안에서만(family-native-auth.js)
   } catch (_) { /* 카카오만 */ }
   return ['kakao'];
 }
@@ -5450,6 +5450,13 @@ async function sbOauth(provider, after) {
   const dest = location.origin + location.pathname + (qs ? '?' + qs : '');
   // 아이폰 앱 안의 구글 로그인은 시스템 로그인 창으로 연다(앱 안 웹 화면은 구글이 막는다). 돌아오면 dest로 이어진다(family-native-auth.js)
   const NA = window.FamilyNativeAuth, nat = !!(NA && NA.uses(provider));
+  // 아이폰 앱 안의 Apple 로그인은 시스템 Apple 로그인 창으로 하고, 이 자리에서 끝나면 화면을 다시 연다(family-native-auth.js)
+  if (provider === 'apple') {
+    const res = NA && NA.appleUses() ? await NA.apple(c, dest) : 'fail';
+    if (res === 'cancel') { ls.del('didako-note-sb-go'); throw { cancelled: true }; }
+    if (res !== 'ok') { ls.del('didako-note-sb-go'); throw { code: 'bad', message: 'Apple 로그인을 열지 못했어요.' }; }
+    return;
+  }
   const r = await c.auth.signInWithOAuth({ provider, options: nat ? { redirectTo: NA.redirectTo(), skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } } : { redirectTo: dest } });
   if (r && r.error) throw r.error;
   if (nat) {

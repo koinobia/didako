@@ -85,7 +85,8 @@ window.DidakoSb = (() => {
       finally { clearTimeout(stop); }
       const r = await res.json(), e = r && r.external || {};
       const list = ['kakao', 'google', 'apple'].filter(k => e[k]);
-      return list.length ? list : ['kakao'];
+      if (!list.length) return ['kakao'];
+      return window.FamilyNativeAuth ? window.FamilyNativeAuth.visible(list) : list.filter(k => k !== 'apple');   // Apple은 아이폰 앱 안에서만(family-native-auth.js)
     } catch (e) { return ['kakao']; }
   }
   // 로그인 화면으로 보내기. 돌아오는 주소는 지금 주소에서 로그인 칸만 뺀 것(?join=…은 남는다)
@@ -98,6 +99,13 @@ window.DidakoSb = (() => {
     const dest = location.origin + location.pathname + (qs ? '?' + qs : '');
     // 아이폰 앱 안의 구글 로그인은 시스템 로그인 창으로 연다(앱 안 웹 화면은 구글이 막는다). 돌아오면 아래 dest로 이어진다(family-native-auth.js)
     const NA = window.FamilyNativeAuth, nat = !!(NA && NA.uses(provider));
+    // 아이폰 앱 안의 Apple 로그인은 시스템 Apple 로그인 창으로 하고, 이 자리에서 끝나면 화면을 다시 연다(family-native-auth.js)
+    if (provider === 'apple') {
+      const res = NA && NA.appleUses() ? await NA.apple(await instance(), dest) : 'fail';
+      if (res === 'cancel') throw { cancelled: true };
+      if (res !== 'ok') throw fail('bad', 'Apple 로그인을 열지 못했어요.');
+      return;
+    }
     const r = await (await instance()).auth.signInWithOAuth({ provider, options: nat ? { redirectTo: NA.redirectTo(), skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } } : { redirectTo: dest } });
     if (r.error) throw fail('bad', '로그인 화면을 열지 못했어요.');
     if (nat) {
