@@ -945,6 +945,10 @@ body.sharing { overflow: hidden; }
 .mg-cover:not(.big) .book-name, .mg-cover:not(.big) .book-no { display: none; }
 /* 디다코 기본 교재 표지(2026-11-30): 분류별 바탕색(--cover-tint)을 밝은 화면에서 그대로 쓰고, 교회사 교재는 그림 아래에 권 번호를 크게 둔다 */
 .book-cover.has-tint { background: var(--cover-tint); }
+/* 디다코 기본 교재 새 앞표지(2026-12-02): 코덱스가 그린 앞표지 그림에 제목과 로고를 얹은 한 면을 통째로 쓴다. 책 크기(176×248) 비율이고, 책등 띠와 옅은 줄은 그림에 있으므로 그리지 않는다. 그림이 이미 밝은 색이라 어두운 화면에서도 같게 둔다 */
+.book-cover.has-face { aspect-ratio: 176 / 248; background: var(--cover-tint); }
+.book-cover.has-face::before, .book-cover.has-face::after { display: none; }
+.book-face { display: block; width: 100%; height: 100%; object-fit: cover; }
 .book-no { position: absolute; left: 7%; right: 0; bottom: 5%; z-index: 1; text-align: center; font-family: var(--f-display); font-weight: 700; font-size: 17cqw; line-height: 1; color: color-mix(in srgb, var(--cover-color) 72%, var(--ink)); }
 /* 어두운 화면에서는 표지 이름을 조금 밝게 해서 먹색·종이색 표지에서도 읽히게 한다(2026-11-10) */
 @media (prefers-color-scheme: dark) { :root:not([data-mode="light"]) .book-name { color: color-mix(in srgb, var(--cover-color) 40%, var(--ink)); } }
@@ -4919,6 +4923,8 @@ function bookCover(b, size) {
   // 연재 표지 그림(노트 서가와 같은 그림): 그림 바탕색을 표지 바탕으로 깔고 그림을 가운데에 놓는다. 가장자리는 바탕으로 녹아든다
   if (b.coverImg) return `<span class="book-cover has-img${size === 'current' ? ' book-cover-current' : size === 'hero' ? ' book-cover-hero' : ''}${name ? ' has-name' : ''}" style="--cover-color:${hex};--cover-bg:${esc(b.coverBg || hex)}" aria-hidden="true">${name ? `<span class="book-name">${esc(name)}</span>` : ''}<img class="book-art" src="${esc(b.coverImg)}" alt="" width="1200" height="675" loading="lazy" decoding="async"></span>`;
   const row = coverColorRow((cover || {}).color), tint = row && row[3], no = Number((cover || {}).no) > 0 ? Math.floor(Number((cover || {}).no)) : 0;   // 기본 교재 표지: 분류별 바탕색(tint)과 권 번호(no)
+  // 새 앞표지 그림(face): 그림 한 장이 표지 전체다. 제목이 그림 안에 있어 따로 쓰지 않고, 책 이름은 옆 글을 읽는다(2026-12-02)
+  if ((cover || {}).face && b.id) return `<span class="book-cover has-face${size === 'current' ? ' book-cover-current' : size === 'hero' ? ' book-cover-hero' : ''}" style="--cover-color:${hex}${tint ? `;--cover-tint:${esc(tint)}` : ''}" aria-hidden="true"><img class="book-face" src="${esc('img/book-covers/' + b.id + '.webp')}" alt="" width="600" height="845" loading="lazy" decoding="async"></span>`;
   return `<span class="book-cover${size === 'current' ? ' book-cover-current' : size === 'hero' ? ' book-cover-hero' : ''}${name ? ' has-name' : ''}${tint ? ' has-tint' : ''}" style="--cover-color:${hex}${tint ? `;--cover-tint:${esc(tint)}` : ''}" aria-hidden="true">${name ? `<span class="book-name">${esc(name)}</span>` : ''}${coverSvg(cover, 'book-symbol')}${no ? `<span class="book-no">${no}</span>` : ''}</span>`;
 }
 // 고른 책이 없거나 교재 목록에 없으면 사랑방 기본 교재를 사용한다
