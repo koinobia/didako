@@ -4886,6 +4886,7 @@ const bCover = b => b.id === 'john' ? { motif: D.jcoverMotif, color: D.jcoverCol
 const FACE_BOOKS = FILE_BOOKS.filter(b => b.cover && b.cover.face).map(b => ({ id: b.id, title: b.title, motif: b.cover.motif, color: b.cover.color }));
 function faceId(b) {
   const c = bCover(b) || {}, t = String(b.title || '').trim();
+  if (c.face && FACE_BOOKS.some(x => x.id === b.id)) return b.id;   // 앱 파일 교재(서버 줄이 같은 id로 가리는 경우 포함)는 제목이 바뀌었어도 id로 찾는다(2026-12-02, 4대 신경·다양한 스펙트럼 표지 그림이 빠졌다)
   const f = t && FACE_BOOKS.find(x => x.title === t && x.motif === c.motif && x.color === c.color);
   return f ? f.id : '';
 }
