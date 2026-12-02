@@ -1858,7 +1858,13 @@ function guidesKick(v, arg) {
   ids.filter(guidesNeeded).forEach(id => { ensureBaseGuides(id); });
 }
 // 앱 파일 판보다 고친 판을 우선한다. 삭제 표시는 어느 판도 보여 주지 않는다
-const baseBooksData = () => FILE_BOOKS.filter(b => !baseRemoved(b.id) && !BASE_OWN.books.some(own => own.id === b.id))
+// 서버에 올라간 디다코 교재 줄(앱 관리자가 공개하거나 고친 교재)은 앱 파일의 같은 교재를 가리고, 서버 줄의 표지는 motif·color뿐이라 새 앞표지(face)와 권 번호(no)가 빠진다.
+//  그래서 표지 그림(motif)을 바꾸지 않은 교재는 앱 파일의 표지를 그대로 쓴다(2026-12-02). 표지 그림을 따로 고른 교재는 고른 그대로 둔다
+const baseCoverSync = () => BASE_OWN.books.forEach(own => {
+  const f = FILE_BOOKS.find(x => x.id === own.id), fc = f && f.cover, oc = own.cover;
+  if (fc && fc.face && oc && !oc.face && oc.motif === fc.motif) own.cover = { ...fc };
+});
+const baseBooksData = () => (baseCoverSync(), FILE_BOOKS).filter(b => !baseRemoved(b.id) && !BASE_OWN.books.some(own => own.id === b.id))
   .concat(BASE_OWN.books.filter(b => !baseRemoved(b.id)));
 const CM_BASE = { books: baseBooksData(), guides: Object.assign({}, FILE_GUIDES, GSRV, BASE_OWN.guides) };
 const baseManaged = () => CM_BASE.books.filter(b => b.group !== 'walk');
