@@ -20,6 +20,20 @@
   // 앱 안에서만(2026-12-01): 글자칸을 누르면 화면이 저절로 커진 채 돌아오지 않는 일(공동체·교회에서 확인)을 막는다. 웹의 두 손가락 확대는 그대로 둔다
   if (h) { try { var vp = document.querySelector('meta[name="viewport"]'); if (vp && !/maximum-scale/.test(vp.content)) vp.setAttribute('content', vp.content + ', maximum-scale=1'); } catch (e) { /* 못 바꿔도 그대로 쓴다 */ } }
 
+  // 앱 안에서만(2026-12-02): 앱을 만든 뒤 새로 생겨 앱 안에 없는 그림(새 교재 표지·풀이 그림 등)은 인터넷 주소로 한 번 더 불러 본다. 글 자료는 앱이 따로 받아 둔다(DidakoDataStore)
+  if (h && location.protocol === 'capacitor:') {
+    document.addEventListener('error', function (e) {
+      var t = e.target;
+      if (!t || t.tagName !== 'IMG' || t.dataset.rf) return;
+      try {
+        var u = new URL(t.currentSrc || t.src);
+        if (u.origin !== location.origin) return;
+        t.dataset.rf = '1';
+        t.src = 'https://didako.koinobia.com' + u.pathname;
+      } catch (x) { /* 못 바꾸면 그대로 둔다 */ }
+    }, true);
+  }
+
   // 이 로그인 방법을 시스템 창으로 열어야 하는지(앱 안이고, 정해 둔 방법일 때만)
   function uses(provider) { return !!h && NATIVE.indexOf(provider) >= 0; }
   // 로그인 서버(Supabase)에 알려 줄 "돌아올 주소". 이미 허락된 웹 주소(https://didako.koinobia.com/**)의 중간 다리 페이지 auth-return.html로 돌아오면,
