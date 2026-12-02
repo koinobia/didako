@@ -997,6 +997,8 @@ body.sharing { overflow: hidden; }
 .sh-group { position: relative; }
 .sh-group:not(:last-child) { padding-bottom: 22px; }   /* 묶음 사이를 책 줄 사이보다 넓게 해서 묶음끼리 나뉘어 보이게 한다(머리줄 위 22px와 합쳐 44px) */
 /* 모두 보기 화면: 책장과 같은 바둑판에 그 묶음의 책 전체를 놓는다 */
+.sh-cat { margin: 22px 0 10px; font-size: calc(var(--base) * 1); font-weight: 700; color: var(--ink-2); }   /* 모두 보기에서 디다코 교재의 분류 이름(가정예배, 신앙의 기초 …) */
+.sh-cat:first-of-type { margin-top: 6px; }
 .shelf-all h1 { margin: 6px 0 4px; }
 .shelf-all > .hint { margin: 0 0 16px; }
 @media (width < 640px) {
@@ -1859,10 +1861,12 @@ function guidesKick(v, arg) {
 }
 // 앱 파일 판보다 고친 판을 우선한다. 삭제 표시는 어느 판도 보여 주지 않는다
 // 서버에 올라간 디다코 교재 줄(앱 관리자가 공개하거나 고친 교재)은 앱 파일의 같은 교재를 가리고, 서버 줄의 표지는 motif·color뿐이라 새 앞표지(face)와 권 번호(no)가 빠진다.
-//  그래서 표지 그림(motif)을 바꾸지 않은 교재는 앱 파일의 표지를 그대로 쓴다(2026-12-02). 표지 그림을 따로 고른 교재는 고른 그대로 둔다
+//  새 앞표지가 있는 기본 교재는 서버 줄의 표지와 상관없이 앱 파일의 표지를 쓴다(2026-12-02, 사용자: 4대 신경·주기도문·두 성전 사이는 서버에 방패·허리띠·칼 표지가 따로 지정돼 있었다).
+//  책장 분류(category)도 앱 파일 것을 쓴다. 이 책들의 표지는 앞표지 그림을 새로 그릴 때 바꾼다
 const baseCoverSync = () => BASE_OWN.books.forEach(own => {
-  const f = FILE_BOOKS.find(x => x.id === own.id), fc = f && f.cover, oc = own.cover;
-  if (fc && fc.face && oc && !oc.face && oc.motif === fc.motif) own.cover = { ...fc };
+  const f = FILE_BOOKS.find(x => x.id === own.id), fc = f && f.cover;
+  if (fc && fc.face && !(own.cover && own.cover.face)) own.cover = { ...fc };
+  if (f && f.category) own.category = f.category;
 });
 const baseBooksData = () => (baseCoverSync(), FILE_BOOKS).filter(b => !baseRemoved(b.id) && !BASE_OWN.books.some(own => own.id === b.id))
   .concat(BASE_OWN.books.filter(b => !baseRemoved(b.id)));
@@ -4990,13 +4994,24 @@ const SHELF_GROUPS = [
   ['walk', '질문으로 묵상하기', '디다코 노트의 연재예요.', true],
   ['didako', '디다코 교재', '디다코가 함께 읽으려고 낸 교재예요.', true]
 ];
+// 디다코 교재의 책장 분류(공방 사이트와 같은 이름·순서). 분류가 없는 책(앱 관리자가 새로 쓴 교재)은 맨 뒤 "그 밖의 교재"
+const BOOK_CATS = ['가정예배', '신앙의 기초', '성경과 역사', '교회사'];
+const catIndex = b => { const i = BOOK_CATS.indexOf(b.category); return i < 0 ? BOOK_CATS.length : i; };
 function groupBooks() {
   const books = { own: [], walk: [], didako: [] };
   pastBooks().forEach(b => {
     const group = shelfGroup(b);
     if (group !== 'didako' || !baseHidden(b.id)) books[group].push(b);
   });
+  books.didako = books.didako.map((b, i) => [b, i]).sort((x, y) => catIndex(x[0]) - catIndex(y[0]) || x[1] - y[1]).map(x => x[0]);   // 분류 순서로(같은 분류 안은 원래 순서)
   return books;
+}
+// 디다코 교재를 분류별로 나눠 그린다: 분류 이름 아래에 그 분류의 책. 분류가 하나도 없으면 나누지 않는다
+function shelfCatsHtml(list, id) {
+  if (!list.some(b => b.category)) return `<div class="sh-books" id="${id}">${list.map(shelfBookHtml).join('')}</div>`;
+  const cat = b => (BOOK_CATS.includes(b.category) ? b.category : '');
+  return BOOK_CATS.concat(['']).filter(c => list.some(b => cat(b) === c))
+    .map(c => `<h2 class="sh-cat">${esc(c || '그 밖의 교재')}</h2><div class="sh-books">${list.filter(b => cat(b) === c).map(shelfBookHtml).join('')}</div>`).join('');
 }
 // 모두 보기 화면의 주소(#shelf/all/묶음키)가 맞는지: 책장이 비어 있지 않고 그 묶음에 책이 있어야 한다
 const shelfAllOk = key => !D.noBooks && SHELF_GROUPS.some(g => g[0] === key) && groupBooks()[key].length > 0;
@@ -5026,7 +5041,7 @@ function shelfAllPage(key) {
     <a class="back-link" href="#shelf">${ic('back')}<span>책장</span></a>
     <h1>${name}</h1>
     <p class="hint">${hint}</p>
-    <div class="sh-books" id="sh-books-${key}">${groupBooks()[key].map(shelfBookHtml).join('')}</div>
+    ${key === 'didako' ? shelfCatsHtml(groupBooks()[key], 'sh-books-' + key) : `<div class="sh-books" id="sh-books-${key}">${groupBooks()[key].map(shelfBookHtml).join('')}</div>`}
   </div>`;
 }
 // 검색(제목·본문): 책 제목과 과 제목·장절·풀이를 훑는다. 내 기록은 훑지 않는다

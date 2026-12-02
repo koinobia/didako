@@ -91,7 +91,8 @@
         "date": "",
         "state": "upcoming"
       }
-    ]
+    ],
+    "category": "신앙의 기초"
   });
   D.books.push({
     "id": "family",
@@ -230,7 +231,8 @@
         "date": "",
         "state": "upcoming"
       }
-    ]
+    ],
+    "category": "가정예배"
   });
   D.books.push({
     "id": "jesus-walk",
@@ -369,7 +371,8 @@
         "date": "",
         "state": "upcoming"
       }
-    ]
+    ],
+    "category": "가정예배"
   });
   D.books.push({
     "id": "hebrew-eyes",
@@ -549,7 +552,8 @@
         "date": "",
         "state": "upcoming"
       }
-    ]
+    ],
+    "category": "성경과 역사"
   });
   D.books.push({
     "id": "second-temple",
@@ -729,7 +733,8 @@
         "date": "",
         "state": "upcoming"
       }
-    ]
+    ],
+    "category": "성경과 역사"
   });
   D.books.push({
     "id": "feasts",
@@ -869,7 +874,8 @@
         "date": "",
         "state": "upcoming"
       }
-    ]
+    ],
+    "category": "성경과 역사"
   });
   D.books.push({
     "id": "gospel",
@@ -979,7 +985,8 @@
         "date": "",
         "state": "upcoming"
       }
-    ]
+    ],
+    "category": "신앙의 기초"
   });
   D.books.push({
     "id": "lords-prayer",
@@ -1099,7 +1106,8 @@
         "date": "",
         "state": "upcoming"
       }
-    ]
+    ],
+    "category": "신앙의 기초"
   });
   D.books.push({
     "id": "creeds",
@@ -1199,7 +1207,8 @@
         "date": "",
         "state": "upcoming"
       }
-    ]
+    ],
+    "category": "신앙의 기초"
   });
   D.books.push({
     "id": "church-path-1",
@@ -1340,7 +1349,8 @@
         "date": "",
         "state": "upcoming"
       }
-    ]
+    ],
+    "category": "교회사"
   });
   D.books.push({
     "id": "church-path-2",
@@ -1481,7 +1491,8 @@
         "date": "",
         "state": "upcoming"
       }
-    ]
+    ],
+    "category": "교회사"
   });
   D.books.push({
     "id": "church-path-3",
@@ -1622,7 +1633,8 @@
         "date": "",
         "state": "upcoming"
       }
-    ]
+    ],
+    "category": "교회사"
   });
   D.books.push({
     "id": "church-path-4",
@@ -1763,7 +1775,8 @@
         "date": "",
         "state": "upcoming"
       }
-    ]
+    ],
+    "category": "교회사"
   });
   D.books.push({
     "id": "church-path-5",
@@ -1914,7 +1927,8 @@
         "date": "",
         "state": "upcoming"
       }
-    ]
+    ],
+    "category": "교회사"
   });
   D.books.push({
     "id": "heresy",
@@ -2054,7 +2068,8 @@
         "date": "",
         "state": "upcoming"
       }
-    ]
+    ],
+    "category": "신앙의 기초"
   });
   D.books.push({
     "id": "hebrew-basics",
@@ -2067,7 +2082,8 @@
     "levelNote": "원어를 처음 만나는 분도 따라올 수 있어요.",
     "cover": {
       "motif": "lattice",
-      "color": "lavender"
+      "color": "lavender",
+      "face": true
     },
     "range": "창세기 1장",
     "source": "",
@@ -2193,7 +2209,8 @@
         "date": "",
         "state": "upcoming"
       }
-    ]
+    ],
+    "category": "성경과 역사"
   });
   D.books.push({
     "id": "greek-basics",
@@ -2206,7 +2223,8 @@
     "levelNote": "원어를 처음 만나는 분도 따라올 수 있어요.",
     "cover": {
       "motif": "wave",
-      "color": "lavender"
+      "color": "lavender",
+      "face": true
     },
     "range": "요한복음 1장",
     "source": "",
@@ -2312,6 +2330,7 @@
         "date": "",
         "state": "upcoming"
       }
-    ]
+    ],
+    "category": "성경과 역사"
   });
 })();
