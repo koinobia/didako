@@ -3629,7 +3629,7 @@ function mgBookPrintView(b) {
     <div class="pp-main"><div class="print-area" id="ppArea"></div></div></div>`;
 }
 function ppTocHtml(b) {
-  return `<div class="paper-wrap"><article class="paper" aria-label="${esc(b.title)} 차례"><div class="pp-head"><span class="mg-cover pp-cover">${bookCover({ ...b, id: '' }, 'list')}</span><div><h3>${esc(b.title)}</h3><p class="pp-ref">${esc(b.target || deptLabel())}</p></div></div>
+  return `<div class="paper-wrap"><article class="paper" aria-label="${esc(b.title)} 차례"><div class="pp-head"><span class="mg-cover pp-cover">${bookCover({ ...b, id: '' }, 'print')}</span><div><h3>${esc(b.title)}</h3><p class="pp-ref">${esc(b.target || deptLabel())}</p></div></div>
     <h4>차례</h4><ul class="pp-toc">${b.lessons.map(L => `<li><span>제${L.no}과${L.name ? ' ' + esc(L.name) : ''}</span><span>${esc(L.ref || L.date || '')}</span></li>`).join('') || '<li><span>아직 과가 없어요</span><span></span></li>'}</ul>${ppPg(1)}</article></div>`;
 }
 // 진행 준비의 인쇄(#prepprint): 이번 주 과. 회원용(처음) 또는 리더용(해설 + 내 진행 메모, 이 기기의 내 것만)
@@ -3939,7 +3939,7 @@ function mgForm(b) {
     <div><label for="mgGroup">표지 묶음</label><select class="field" id="mgGroup">${options(COVERS.groups.map(g => [g.id, g.name]), group.id)}</select></div>
     <div><label for="mgMotif">상징</label><select class="field" id="mgMotif">${options(group.items.map(i => [i.id, i.name]), cover.motif)}</select></div>
     <div><label for="mgColor">색</label><select class="field" id="mgColor">${options(COVERS.colors.concat((COVERS.basicColors || []).filter(c => c[0] === cover.color)).map(c => [c[0], c[2]]), cover.color)}</select></div>
-    <span class="mg-cover big" id="mgPreview">${bookCover({ cover, coverName: b ? b.coverName : '' }, 'list')}</span>
+    <span class="mg-cover big" id="mgPreview">${bookCover({ cover, coverName: b ? b.coverName : '', title: b ? b.title : '' }, 'list')}</span>
     <div><label for="mgTarget">대상 모임</label><select class="field" id="mgTarget">${LIVE ? options(LV.writeDepts.map(d => [d.id, d.name]), b ? b.deptId : liveDefaultDept()) : options(DATA.admin.depts.map(d => [d.name, d.name]), b && b.target || DATA.church.dept)}</select></div>
     ${rangeFormHtml(b)}${levelFormHtml(b)}<div><label for="mgStart">시작 날짜</label><input class="field" type="date" id="mgStart" value="${esc(b ? b.start || '' : LIVE ? liveWeek().sun : '2026-10-25')}"></div>
     </div><div class="set-btns"><button class="btn ghost" type="button" data-act="pop-close">취소</button><button class="btn" type="button" data-act="mg-save">${b ? '저장하기' : '만들기'}</button></div>`);
@@ -3947,7 +3947,7 @@ function mgForm(b) {
 function mgPreview() {
   const group = COVERS.groups.find(g => g.id === $('#mgGroup').value);
   if (!group.items.some(i => i.id === $('#mgMotif').value)) $('#mgMotif').innerHTML = group.items.map(i => `<option value="${i.id}">${esc(i.name)}</option>`).join('');
-  $('#mgPreview').innerHTML = bookCover({ cover: { motif: $('#mgMotif').value, color: $('#mgColor').value }, coverName: $('#mgCoverName').value }, 'list');
+  $('#mgPreview').innerHTML = bookCover({ cover: { motif: $('#mgMotif').value, color: $('#mgColor').value }, coverName: $('#mgCoverName').value, title: ($('#mgTitle') || {}).value || '' }, 'list');   // 제목·상징·색이 기본 교재 그대로면 새 앞표지로 보인다
 }
 
 // ── 과 편집(P-02): 쓰기 칸은 유지하고 미리보기만 늦춰서 갱신한다 ──
@@ -5978,6 +5978,14 @@ const bookById = id => shelfBooks().find(b => b.id === id);
 const bTitle = b => (b.id === 'john' && D.longTitle ? LONG_JOHN : b.title);
 // 같은 상징·색 조합으로 지금 읽는 책과 교재 목록의 표지를 그린다. 없거나 알 수 없는 값은 세 겹 끈·종이색으로 대신한다
 const bCover = b => b.id === 'john' ? { motif: D.jcoverMotif, color: D.jcoverColor } : b.cover;
+// 새 앞표지 그림(face)이 있는 디다코 기본 교재(2026-12-02). 교회·공동체가 가져온 책이나 앱 관리자가 고친 판은 서버가 표지 값을 상징·색만 남기고 id도 달라지므로,
+//  제목과 상징·색이 앱 파일 판과 그대로면 같은 책으로 보고 그 그림을 쓴다. 제목이 그림 안에 있어서 제목을 바꾼 책은 예전 상징 표지로 둔다
+const FACE_BOOKS = BASIC_FILE.books.filter(b => b.cover && b.cover.face).map(b => ({ id: b.id, title: b.title, motif: b.cover.motif, color: b.cover.color }));
+function faceId(b) {
+  const c = bCover(b) || {}, t = String(b.title || '').trim();
+  const f = t && FACE_BOOKS.find(x => x.title === t && x.motif === c.motif && x.color === c.color);
+  return f ? f.id : '';
+}
 // 그림을 한 번 미리 풀어 두고 붙잡아 둔다. 화면을 다시 그릴 때 그림이 한 박자 늦게 들어와 반짝이지 않게 한다(2026-11-10).
 //  표지는 그릴 때, 다른 그림(이번 주의 질문, 올해의 그림)은 화면을 그린 뒤 route에서 붙잡는다
 const COVER_KEEP = new Map();
@@ -6032,7 +6040,8 @@ function bookCover(b, size) {
   const name = String(b.coverName || '').trim();
   const row = coverColorRow((cover || {}).color), tint = row && row[3], no = Number((cover || {}).no) > 0 ? Math.floor(Number((cover || {}).no)) : 0;   // 기본 교재 표지: 분류별 바탕색(tint)과 권 번호(no)
   // 새 앞표지 그림(face): 그림 한 장이 표지 전체다. 제목이 그림 안에 있어 따로 쓰지 않고, 책 이름은 옆 글을 읽는다(2026-12-02)
-  if ((cover || {}).face && b.id) return `<span class="book-cover has-face${size === 'current' ? ' book-cover-current' : size === 'hero' ? ' book-cover-hero' : ''}" style="--cover-color:${hex}${tint ? `;--cover-tint:${esc(tint)}` : ''}" aria-hidden="true"><img class="book-face" src="${esc('../community/img/book-covers/' + b.id + '.webp')}" alt="" width="600" height="845" loading="lazy" decoding="async"></span>`;
+  const fid = faceId(b);   // size가 'print'면 인쇄용이라 지연 로딩하지 않는다(화면 밖 그림이 인쇄에서 빠지지 않게)
+  if (fid) return `<span class="book-cover has-face${size === 'current' ? ' book-cover-current' : size === 'hero' ? ' book-cover-hero' : ''}" style="--cover-color:${hex}${tint ? `;--cover-tint:${esc(tint)}` : ''}" aria-hidden="true"><img class="book-face" src="${esc('../community/img/book-covers/' + fid + '.webp')}" alt="" width="600" height="845" ${size === 'print' ? 'loading="eager" decoding="sync"' : 'loading="lazy" decoding="async"'}></span>`;
   return `<span class="book-cover${size === 'current' ? ' book-cover-current' : size === 'hero' ? ' book-cover-hero' : ''}${name ? ' has-name' : ''}${tint ? ' has-tint' : ''}" style="--cover-color:${hex}${tint ? `;--cover-tint:${esc(tint)}` : ''}" aria-hidden="true">${name ? `<span class="book-name">${esc(name)}</span>` : ''}${coverSvg(cover, 'book-symbol')}${no ? `<span class="book-no">${no}</span>` : ''}</span>`;
 }
 // 고른 책이 없거나 교재 목록에 없으면 사랑방 기본 교재를 사용한다
@@ -7557,7 +7566,7 @@ document.addEventListener('input', e => {
   if (t.dataset && t.dataset.adin) { adInput(t); return; }
   if (t.id === 'adRgFind' && AD.rg) { AD.rg.find = t.value.trim(); $$('.ad-rg-table tbody tr').forEach(tr => { tr.hidden = !!AD.rg.find && !tr.dataset.name.includes(AD.rg.find); }); return; }
   if (t.dataset && t.dataset.mg) { mgEditInput(t); return; }
-  if (t.id === 'mgTitle') { const h = $('#mgTitleHint'); if (h && t.value.trim()) h.hidden = true; }
+  if (t.id === 'mgTitle') { const h = $('#mgTitleHint'); if (h && t.value.trim()) h.hidden = true; if ($('#mgPreview')) mgPreview(); }
   else if (t.id === 'feedbackText') { feedbackState.text = t.value; const count = $('#feedbackCount'); if (count) count.textContent = String(t.value.length); const send = $('#feedbackSend'); if (send) send.disabled = !t.value.trim(); }
   else if (t.id === 'wqMed') { const meds = readJson(K.walkMeditate); meds[walkWeek().n] = t.value; ls.set(K.walkMeditate, JSON.stringify(meds)); }
   else if (t.id === 'wqTa') { const thought = readJson(K.walkThought); thought[walkWeek().n] = t.value; ls.set(K.walkThought, JSON.stringify(thought)); }
