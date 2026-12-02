@@ -892,7 +892,7 @@
       "face": true
     },
     "range": "새가족반 9과",
-    "source": "UDC 성경공부 교재를 바탕으로 다시 씀",
+    "source": "",
     "startHidden": true,
     "lessons": [
       {
