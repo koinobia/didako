@@ -3011,7 +3011,7 @@ function moreView() {
         ${FamilySupport.hidden() ? '' : `<a class="gr" href="#support"><span class="gt"><b>${FamilySupport.rowName()}</b></span>${chevron}</a>`}
       </div>
       <div class="legal-line"><a href="https://koinobia.com/privacy/" target="_blank" rel="noopener">개인정보 처리방침</a><a href="https://koinobia.com/terms/" target="_blank" rel="noopener">이용약관</a><a href="https://koinobia.com/credits/" target="_blank" rel="noopener">오픈소스와 자료 출처</a></div>
-      ${''/* 앱 관리 > 디다코 교재 만들기는 숨겼다(2026-12-02, 사용자 결정). 교재 관리는 관리자 사이트 [교재] 메뉴에서 한다. 화면 코드(#admin/books)는 안정될 때까지 두고 나중에 정리한다 */}
+      ${isAppAdmin() ? `<div class="gl">앱 관리</div><div class="gc">${linkRow('디다코 교재 만들기', '', '#admin/books')}</div>` : ''}
     </div></div>`;
 }
 
