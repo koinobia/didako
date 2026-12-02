@@ -13,7 +13,8 @@
     "levelNote": "삼위일체 하나님에 대한 지식이 약간 필요해요.",
     "cover": {
       "motif": "cord",
-      "color": "sky"
+      "color": "sky",
+      "face": true
     },
     "range": "바빙크 『하나님의 큰 일』 10장",
     "source": "헤르만 바빙크 『하나님의 큰 일』",
@@ -103,7 +104,8 @@
     "levelNote": "",
     "cover": {
       "motif": "lattice",
-      "color": "butter"
+      "color": "butter",
+      "face": true
     },
     "range": "창세기~요한계시록",
     "source": "",
@@ -241,7 +243,8 @@
     "levelNote": "",
     "cover": {
       "motif": "shoes",
-      "color": "butter"
+      "color": "butter",
+      "face": true
     },
     "range": "누가복음 4:16~24:35",
     "source": "",
@@ -379,7 +382,8 @@
     "levelNote": "고대 근동의 사회와 문화 지식이 필요해요.",
     "cover": {
       "motif": "star",
-      "color": "lavender"
+      "color": "lavender",
+      "face": true
     },
     "range": "구약 성경",
     "source": "",
@@ -558,7 +562,8 @@
     "levelNote": "고대 중동사 지식이 약간 필요해요.",
     "cover": {
       "motif": "rays",
-      "color": "lavender"
+      "color": "lavender",
+      "face": true
     },
     "range": "제2성전기 역사",
     "source": "",
@@ -737,7 +742,8 @@
     "levelNote": "절기마다 성경과 그 시대 자료를 함께 읽어요.",
     "cover": {
       "motif": "leaf",
-      "color": "lavender"
+      "color": "lavender",
+      "face": true
     },
     "range": "레위기 23장과 성경의 절기",
     "source": "",
@@ -876,7 +882,8 @@
     "levelNote": "새가족도 편하게 읽어요",
     "cover": {
       "motif": "rays",
-      "color": "sky"
+      "color": "sky",
+      "face": true
     },
     "range": "새가족반 9과",
     "source": "UDC 성경공부 교재를 바탕으로 다시 씀",
@@ -985,7 +992,8 @@
     "levelNote": "기도를 한 줄씩 따라 읽어요",
     "cover": {
       "motif": "wave",
-      "color": "sky"
+      "color": "sky",
+      "face": true
     },
     "range": "주기도문 한 줄씩 10과",
     "source": "",
@@ -1104,7 +1112,8 @@
     "levelNote": "교회가 함께 고백해 온 믿음을 읽어요",
     "cover": {
       "motif": "cord",
-      "color": "sky"
+      "color": "sky",
+      "face": true
     },
     "range": "사도신경에서 칼케돈까지 8과",
     "source": "",
@@ -1204,7 +1213,8 @@
     "cover": {
       "motif": "wave",
       "color": "sage",
-      "no": 1
+      "no": 1,
+      "face": true
     },
     "range": "오순절에서 1054년까지",
     "source": "",
@@ -1344,7 +1354,8 @@
     "cover": {
       "motif": "lattice",
       "color": "sage",
-      "no": 2
+      "no": 2,
+      "face": true
     },
     "range": "1054년부터 1517년 직전까지",
     "source": "",
@@ -1484,7 +1495,8 @@
     "cover": {
       "motif": "rays",
       "color": "sage",
-      "no": 3
+      "no": 3,
+      "face": true
     },
     "range": "1517년부터 1750년 무렵까지",
     "source": "",
@@ -1624,7 +1636,8 @@
     "cover": {
       "motif": "leaf",
       "color": "sage",
-      "no": 4
+      "no": 4,
+      "face": true
     },
     "range": "오늘날의 교회",
     "source": "",
@@ -1764,7 +1777,8 @@
     "cover": {
       "motif": "shoes",
       "color": "sage",
-      "no": 5
+      "no": 5,
+      "face": true
     },
     "range": "한국 교회 이야기",
     "source": "",
@@ -1913,7 +1927,8 @@
     "levelNote": "바른 믿음을 알아보는 눈을 길러요",
     "cover": {
       "motif": "cord",
-      "color": "sky"
+      "color": "sky",
+      "face": true
     },
     "range": "조직신학 주제와 이단 사례 12과",
     "source": "",
