@@ -1778,7 +1778,10 @@ let GWAIT = false; // "본문을 불러오는 중" 화면을 그려 두었다(�
 const GDEMO = '미리 보기에서는 본문이 비어 있어요. 로그인하면 볼 수 있어요.';
 const baseGuideKeys = id => Object.keys(GSRV).filter(k => k.startsWith(id + ':'));
 // 서버에서 받아야 하는 책인가: 기본 교재이고, 앱 관리자가 고친 판(질문 자료가 목록 안에 있다)이 아닌 것. 데모는 받을 곳이 없어 늘 비어 있다
-const guidesNeeded = id => !LIVE && baseAppId(id) && !BASE_OWN.books.some(b => b.id === id);
+// (2026-12-02) 기본 교재의 책 줄(didako_base_book)에 책 정보·과 목록만 있고 본문이 없어도 서버에서 받는다. 본문이 책 줄 안(예전 고친 판)에 있으면 그것을 쓴다.
+//  관리자 사이트(admin.koinobia.com)가 책 정보를 서버 줄에 두고 본문은 본문 표(didako_base_guides)에만 두기 때문이다
+const ownHasGuides = id => Object.keys(BASE_OWN.guides).some(k => k.startsWith(id + ':'));
+const guidesNeeded = id => !LIVE && baseAppId(id) && !ownHasGuides(id);
 const baseGuidesReady = id => !guidesNeeded(id) || baseGuideKeys(id).length > 0;
 const guidesCopyKey = id => { const h = ls.get(SBH); return h ? BASE_GUIDES_COPY + h + '.' + id : ''; };
 const guidesCopyKeys = () => { const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(BASE_GUIDES_COPY)) out.push(k); } } catch (e) { /* 저장소를 못 쓰면 사본도 없다 */ } return out; };
@@ -3008,7 +3011,7 @@ function moreView() {
         ${FamilySupport.hidden() ? '' : `<a class="gr" href="#support"><span class="gt"><b>${FamilySupport.rowName()}</b></span>${chevron}</a>`}
       </div>
       <div class="legal-line"><a href="https://koinobia.com/privacy/" target="_blank" rel="noopener">개인정보 처리방침</a><a href="https://koinobia.com/terms/" target="_blank" rel="noopener">이용약관</a><a href="https://koinobia.com/credits/" target="_blank" rel="noopener">오픈소스와 자료 출처</a></div>
-      ${isAppAdmin() ? `<div class="gl">앱 관리</div><div class="gc">${linkRow('디다코 교재 만들기', '', '#admin/books')}</div>` : ''}
+      ${''/* 앱 관리 > 디다코 교재 만들기는 숨겼다(2026-12-02, 사용자 결정). 교재 관리는 관리자 사이트 [교재] 메뉴에서 한다. 화면 코드(#admin/books)는 안정될 때까지 두고 나중에 정리한다 */}
     </div></div>`;
 }
 
