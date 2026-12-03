@@ -3247,7 +3247,7 @@ function medSrcBox() {
       ${N.qs.length ? `<button class="tx med-link" type="button" data-act="med-pick-q">품고 있는 질문에서 고르기 ›</button>` : ''}`;
   }
   const wn = walkNow();
-  const swap = `<div class="med-swrow"><button class="tx med-link" type="button" data-act="med-swap">연재 바꾸기 ›</button>${DidakoTip.btn('하루에 한 편씩 열려요. 오늘 편을 마치면 내일 다음 편이 열려요.', '연재 열리는 방법')}</div>`;
+  const swap = `<div class="med-swrow"><button class="tx med-link" type="button" data-act="med-swap">연재 바꾸기 ›</button></div>`;
   if (!wn) return `<div class="med-src"><b>읽을 연재가 아직 없어요</b></div>`;
   if (wn.ep) return `<div class="med-src"><b>${esc(walkName(wn.w))} ${wn.ep.n}편 ${esc(wn.ep.title)}</b><small>${esc(wn.ep.ref)}</small></div>${swap}`;
   if (wn.next) { const d = medLastDone(wn.w); return `<div class="med-src"><b>오늘 편을 마쳤어요</b><small>${walkWhen(wn.nextDN)} ${wn.next.n}편이 열려요.</small></div>${d ? `<a class="tx med-link" href="#/med/walk/${wn.w.id}/${d.n}">마친 편 다시 펴 보기 ›</a>` : ''}${swap}`; }
@@ -3259,7 +3259,7 @@ function viewMed() {
   const wnow = MED.src === 'walk' ? walkNow() : null, startLabel = wnow && !wnow.ep ? (wnow.all ? '연재를 모두 마쳤어요' : '내일 이어서 묵상해요') : '묵상 시작';
   const main = `<section class="card med-main"><p class="med-plain">조용한 화면에서 한 걸음씩 말씀 앞에 머물러요. 마지막에는 기도로 옮겨 가요.</p>
     <p class="med-lb">무엇으로 묵상할까요?</p>${medSeg([['today', '오늘의 질문'], ['walk', '권별 연재'], ['mine', '내가 고른 말씀']], MED.src, 'med-src', '묵상할 말씀')}${medSrcBox()}
-    <p class="med-lb">묵상하는 시간${DidakoTip.btn('시간이 다 되어도 저절로 넘어가지 않아요. 더 머물러도 좋고, 마무리해도 좋아요.', '묵상하는 시간')}</p>${medSeg(MED_DUR, MED.dur, 'med-dur', '묵상하는 시간')}
+    <p class="med-lb">묵상하는 시간</p>${medSeg(MED_DUR, MED.dur, 'med-dur', '묵상하는 시간')}
     <div class="med-sw"><span>저절로 어둡게${DidakoTip.btn('30초 동안 손대지 않으면 화면이 어두워져요. 어두운 곳에서도 눈부시지 않게 말씀, 질문, 적은 글만 남아요. 화면을 만지면 다시 밝아져요.', '저절로 어둡게')}</span>${medSw(MED.dim, 'med-sw-dim', '저절로 어둡게')}</div>
     <div class="med-sw"><span>잔잔한 음악 (찬송가 1~8장)</span>${medSw(MED.music, 'med-sw-music', '잔잔한 음악')}</div>
     <button class="btn wide med-go" id="medGo" type="button" data-act="med-start"${medOff() ? ' disabled' : ''}>${startLabel}</button></section>`;
