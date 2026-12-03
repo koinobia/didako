@@ -2644,11 +2644,26 @@ const lvGo = step => goHash(step ? '#start/' + step : '#start');
 function goHash(h) { if (location.hash === h) route(true); else location.hash = h; }
 // 화면을 옮길 때 서버에서 새로 받을 것: 리더의 우리 사랑방(승인을 기다리는 요청과 명단)
 function liveEnter(v) { if ((v === 'church' || v === 'more') && liveLeads()) livePendLoad(); if (v === 'more' && eraseCan()) eraseLoad(); if (CHURCH_ON && ['admin', 'church-admin', 'rooms'].includes(v)) adlEnter(v); if (CHURCH_ON && v === 'staff') adlEnter('rooms'); }
-function livePendLoad() {
-  PEND.err = '';
-  return api('pending').then(d => { PEND.data = d; }).catch(err => { if (!err.cancelled) PEND.err = err.code && err.message ? err.message : '서버가 답하지 않아요. 잠시 뒤 다시 해 주세요.'; })
-    .finally(() => { if (['church', 'more'].includes(currentView())) roomRedraw(); });
+// quiet: 조용히 다시 받는 것(아래 lvWatchPending). 오류는 보이지 않고, 달라진 것이 없으면 화면을 다시 그리지 않는다
+function livePendLoad(quiet) {
+  if (!quiet) PEND.err = '';
+  const before = quiet ? JSON.stringify(PEND.data) : '';
+  let same = false;
+  return api('pending').then(d => { if (quiet && JSON.stringify(d) === before) same = true; else PEND.data = d; })
+    .catch(err => { if (quiet) same = true; else if (!err.cancelled) PEND.err = err.code && err.message ? err.message : '서버가 답하지 않아요. 잠시 뒤 다시 해 주세요.'; })
+    .finally(() => { if (!same && ['church', 'more'].includes(currentView())) roomRedraw(); });
 }
+// 리더가 우리 사랑방 화면에 머무는 동안, 앱으로 돌아올 때와 30초마다 승인을 기다리는 요청을 조용히 다시 받는다(2026-12-03, 신청이 바로 안 올라온다는 말을 듣고). 글을 쓰는 중이거나 창이 열려 있으면 건너뛴다
+let lvPendBusy = false;
+async function lvWatchPending() {
+  if (!LIVE || lvPendBusy || document.visibilityState !== 'visible' || LV.busy || LV.booting || !D.entered || !lvIn() || !liveLeads()) return;
+  if (!['church', 'more'].includes(currentView())) return;
+  const a = document.activeElement;
+  if ((a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !$('#pop').hidden) return;
+  lvPendBusy = true;
+  try { await livePendLoad(true); } finally { lvPendBusy = false; }
+}
+if (LIVE) { document.addEventListener('visibilitychange', lvWatchPending); setInterval(lvWatchPending, 30000); }
 
 // ── 서버 교재를 화면 자료로 (2-3) ──
 // 화면은 교재를 DATA.books(책장), DATA.guides(과의 진행 안내·단계·질문·깊이 묵상하기), DATA.thisWeek, DATA.roomBook에서 읽고, 교재 관리는 mg()(MG)에서 고친다.
@@ -3358,7 +3373,6 @@ function guideView() {
       <button class="btn wide" type="button" data-act="guidere" style="margin-top:16px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17l14-8.5z"/></svg>따라 하기 시작</button></section>
     <section class="card"><h2>궁금한 것 찾아보기</h2>${faq}</section>
     ${true ? `<section class="card"><h2>만든 곳 · 의견 보내기</h2><p class="pg">${LIVE && ls.get(LK.name) ? '우리 교회(' + esc(ls.get(LK.name)) + ')가' : '쓰는 분들이'} 함께 만들어 가고 있어요. 불편한 점이나 바라는 점, 고마운 점을 보내 주세요.</p><a class="lk" href="#feedback">의견 보내기 ›</a></section>` : ''}
-    <section class="card"><h2>사용 안내서</h2><p class="pg">그림과 함께 차근차근 설명한 안내서예요.</p><a class="lk" href="manual.pdf" target="_blank" rel="noopener">사용 안내서(PDF) ›</a></section>
   </div>`;
 }
 // ── 처음이세요? 띠(2026-11-20): 교역자·리더·관리자 화면을 처음 열면 제목 아래에 한 번 나오고 "알겠어요"로 닫는다. 코이데와 같은 방식 ──
@@ -4295,7 +4309,7 @@ function adRosterCard() {
         : `<div class="ad-foot"><button class="ad-link" type="button" data-act="ad-redit" data-v="person|${r.id}">+ ${one} 더하기</button><button class="ad-link" type="button" data-act="ad-redit" data-v="bulk|${r.id}">+ 여러 명 더하기</button><button class="ad-link quiet" type="button" data-act="ad-redit" data-v="rename|${r.id}">이름 바꾸기</button>${r.fams.length ? '' : `<button class="ad-link quiet" type="button" data-act="ad-rdrop" data-v="${r.id}">지우기</button>`}</div>`}</div>`}</li>`;
   };
   const addRoom = E0 && E0.kind === 'room', hasOther = DATA.admin.depts.some(x => x !== d);
-  return `<section class="card"><h2>${esc(title)}${DidakoTip.btn(`새로 온 ${one}은 첫 접속에서 "새로 왔어요"로 신청해도 되고, 여기서 미리 더해 두면 그 이름을 골라 연결을 요청해요. 해마다 새로 짤 때는 연도 개편을 써요.`, title)}</h2>
+  return `<section class="card"><h2>${esc(title)}</h2>
     <ul class="ad-rs-rooms">${d.rooms.map(room).join('') || `<li class="hint">아직 ${esc(g)}이 없어요.</li>`}</ul>
     ${addRoom ? `<form class="ad-rs-form" data-adform="room"><label class="ad-label" for="adNewRoom">새 ${esc(g)} 이름</label><div class="ad-kform"><input id="adNewRoom" class="field" name="n" maxlength="20" placeholder="예) 1${esc(g)}" autocomplete="off" data-adin="n" value="${esc(E0.n || '')}"><button class="btn small" type="submit">만들기</button><button class="btn small ghost" type="button" data-act="ad-redit" data-v="">취소</button></div></form>`
       : `<div class="ad-foot ad-foot-btns"><button class="btn small ghost" type="button" data-act="ad-redit" data-v="room|">+ ${esc(g)} 만들기</button>${solo ? '' : `<button class="btn small ghost" type="button" data-act="ad-mvstart" data-v="marry">결혼해서 가정 합치기</button>`}${hasOther ? `<button class="btn small ghost" type="button" data-act="ad-mvstart" data-v="move">다른 부서에서 옮겨 오기</button>` : ''}</div>`}
@@ -4524,28 +4538,27 @@ function adminView() {
   const reqs = adReqs(), privN = adPrivN(), fbN = adFbNew(), appBad = adAppBad();
   const appRow = () => adFold('app', '앱 상태', ADL ? adlAppSum() : probs.length ? esc(probs.join(' · ')) : `모두 괜찮아요 · 화면 ${esc(a.app.version)}`, ADL ? adlAppBody : adAppBody, ADL ? adlAppDot() : `<i class="ad-dot${probs.length ? ' bad' : ''}" aria-hidden="true"></i>`);
   const privTip = ADL ? AD_PRIVACY_TIP_LIVE : '회원의 기록은 잠겨 있어서 아무도 읽을 수 없어요. 떠난 지 1년이 된 가정과 기록을 지워 달라고 한 사람이 여기 올라와요. 지우면 그 사람의 잠긴 기록 덩어리를 지워요.';
-  const fbTip = '이름을 밝힌 의견에만 보낸 사람이 나와요.';
   const P0 = ADL ? (LA.ops && LA.ops.privacy) : DATA.admin.privacy;
   const todoRows = [
     appBad ? appRow() : '',
     privN ? adFold('privacy', `개인정보 요청 <span class="ops-n">${privN}</span>`, [P0.requests.length ? `지워 달라는 요청 ${P0.requests.length}` : '', P0.due.length ? `지워야 할 기록 ${P0.due.length}` : ''].filter(Boolean).join(' · '), ADL ? adlPrivacyBody : adPrivacyBody, '', privTip) : '',
-    fbN ? adFold('feedback', `의견함 <span class="ops-n">${fbN}</span>`, `새 의견 ${fbN}${adFbAll().length > fbN ? ` · 받은 의견 ${adFbAll().length}` : ''}`, ADL ? adlFeedbackBody : adFeedbackBody, '', fbTip) : ''
+    fbN ? adFold('feedback', `의견함 <span class="ops-n">${fbN}</span>`, `새 의견 ${fbN}${adFbAll().length > fbN ? ` · 받은 의견 ${adFbAll().length}` : ''}`, ADL ? adlFeedbackBody : adFeedbackBody) : ''
   ].join('');
   const todo = [reqs.length ? adReqCard() : '', todoRows ? `<section class="card mrows folds">${todoRows}</section>` : ''].join('')
     || `<section class="card"><p class="hint" style="margin:0">지금 할 일이 없어요.</p></section>`;
   const rows = {
     people: [
-      adFold('staff', '교역자', a.staff.length ? a.staff.map(s => esc(s.name + ' ' + s.title)).join(' · ') : '아직 없어요', ADL ? adlStaffBody : adStaffBody, '', '교역자가 연결을 신청하면 여기서 승인해요. 다른 사람의 신청은 위 할 일에서 승인해요.'),
-      adFold('invite', '초대 링크 · QR', `${esc(dept)} 전체 · ${esc(d.group)} ${a.invites.rooms.length}곳`, ADL ? adlInviteBody : adInviteBody, '', `${a.invites.dept} 링크는 새가족 환영, 주보, 교회 화면에 써요. ${d.group} 링크로 들어오면 ${d.group}을 고르는 단계를 건너뛰어요. 링크로 들어와도 연결 승인은 리더가 해요.`)
+      adFold('staff', '교역자', a.staff.length ? a.staff.map(s => esc(s.name + ' ' + s.title)).join(' · ') : '아직 없어요', ADL ? adlStaffBody : adStaffBody),
+      adFold('invite', '초대 링크 · QR', `${esc(dept)} 전체 · ${esc(d.group)} ${a.invites.rooms.length}곳`, ADL ? adlInviteBody : adInviteBody)
     ],
     ops: [
       appBad ? '' : appRow(),
       privN ? '' : adFold('privacy', '개인정보 요청', ADL ? adlPrivacySum() : adLater() ? `떠난 가정 ${adLater()}곳 · 1년이 되면 올라와요` : '지울 기록이 없어요', ADL ? adlPrivacyBody : adPrivacyBody, '', privTip),
-      adFold('changes', '변경 기록', '', ADL ? adlChangesBody : adChangesBody, '', AD_CHG_TIP),
-      fbN ? '' : adFold('feedback', '의견함', ADL ? adlFeedbackSum() : a.feedback.length ? `받은 의견 ${a.feedback.length}` : '아직 없어요', ADL ? adlFeedbackBody : adFeedbackBody, '', fbTip)
+      adFold('changes', '변경 기록', '', ADL ? adlChangesBody : adChangesBody),
+      fbN ? '' : adFold('feedback', '의견함', ADL ? adlFeedbackSum() : a.feedback.length ? `받은 의견 ${a.feedback.length}` : '아직 없어요', ADL ? adlFeedbackBody : adFeedbackBody)
     ].filter(Boolean),
     set: [
-      adFold('group', '소그룹 이름', esc(d.group), adGroupBody, '', '우리 부서에서 소그룹을 부르는 말이에요. 앱 곳곳의 이름이 이 말로 바뀌어요.'),
+      adFold('group', '소그룹 이름', esc(d.group), adGroupBody),
       adFold('reorg', '연도 개편', AD.plan ? `${esc(a.nextYear)}년 편성 예약 · ${esc(adMonName(AD.plan.start))}부터` : `${esc(a.nextYear)}년 개편 준비`, adReorgBody, '', `교회에서 받은 편성표를 붙여 넣어 ${a.nextYear}년 편성을 만들고, 바뀌는 날을 예약해요. 그날까지는 지금 편성(${a.term}년)이 그대로예요.`)
     ]
   };
@@ -4722,13 +4735,13 @@ function churchAdminView() {
   const rows = {
     ops: [
       adFold('capp', '앱 상태', ADL ? adlCAppSum() : esc(`모두 괜찮아요 · 화면 ${a.app.version}`), ADL ? adlCAppBody : adCAppBody, ADL ? adlCAppDot() : '<i class="ad-dot" aria-hidden="true"></i>'),
-      adFold('cchg', '변경 기록', '모든 부서', ADL ? adlCChangesBody : adChangesBody, '', AD_CHG_TIP)
+      adFold('cchg', '변경 기록', '모든 부서', ADL ? adlCChangesBody : adChangesBody)
     ],
     people: [
-      adFold('cadmins', '교회 관리자', nAdm < 2 ? '한 명뿐이에요, 한 명 더 정해 주세요' : esc(a.churchAdmins.map(x => x.name).join(' · ')), ADL ? adlChurchAdminBody : adChurchAdminBody, `<i class="ad-dot${nAdm < 2 ? ' bad' : ''}" aria-hidden="true"></i>`, '모든 부서를 꾸리고 부서를 만들어요. 앱을 쓰는 사람의 기록은 보이지 않아요. 한 사람이 빠져도 멈추지 않도록 두 명 이상을 권해요. 마지막 남은 관리자는 자리를 넘겨준 뒤에 교회를 나갈 수 있어요.')
+      adFold('cadmins', '교회 관리자', nAdm < 2 ? '한 명뿐이에요, 한 명 더 정해 주세요' : esc(a.churchAdmins.map(x => x.name).join(' · ')), ADL ? adlChurchAdminBody : adChurchAdminBody, `<i class="ad-dot${nAdm < 2 ? ' bad' : ''}" aria-hidden="true"></i>`)
     ],
     set: [
-      adFold('cdept', ADL ? '부서 만들기 · 닫기' : '부서 만들기', `부서 ${a.depts.filter(d => !d.closed).length}곳${a.depts.some(d => d.closed) ? ` · 닫은 부서 ${a.depts.filter(d => d.closed).length}곳` : ''}`, adDeptSetBody, '', ADL ? '새 부서를 만들거나 쓰지 않는 부서를 닫아요. 닫은 부서는 첫 접속에서 빠지고 그 부서 사람은 들어오지 못해요. 명단은 남아서 다시 열 수 있어요.' : '새 부서를 만들어요. 만든 뒤에 부서 관리자를 정하고 소그룹을 만들어요.')
+      adFold('cdept', ADL ? '부서 만들기 · 닫기' : '부서 만들기', `부서 ${a.depts.filter(d => !d.closed).length}곳${a.depts.some(d => d.closed) ? ` · 닫은 부서 ${a.depts.filter(d => d.closed).length}곳` : ''}`, adDeptSetBody)
     ]
   };
   return `${head}
@@ -4911,7 +4924,6 @@ const adCAppBody = () => {
   return `<div class="ops-rows">${row('버전', `<span>화면 <b>${esc(app.version)}</b></span><small>데모라 서버는 없어요</small>`)}
     ${row('최근 오류', app.errors ? `7일 동안 ${app.errors}번` : '7일 동안 없어요')}</div>`;
 };
-const AD_CHG_TIP = '누가 언제 무엇을 바꿨는지만 남아요. 회원의 기록 내용은 남기지 않아요.';
 const adlFeedbackSum = () => { const L = LA.ops && LA.ops.feedback; if (!L) return ''; const u = L.filter(x => !x.read).length; return L.length ? `${u ? `새 의견 ${u} · ` : ''}받은 의견 ${L.length}` : '아직 없어요'; };
 const adlFeedbackBody = () => {
   const L = LA.ops && LA.ops.feedback; if (!L) return adlNoData();
@@ -5776,7 +5788,7 @@ function shareView() {
     </section>
     <section class="card" aria-label="나눔 설정">
       <div class="opt">
-        <p class="opt-name">나눌 단계${DidakoTip.btn('모두 나누거나, 한 단계만 뺄 수 있어요.', '나눌 단계')}</p>
+        <p class="opt-name">나눌 단계</p>
         <div class="stage-checks" id="stageChecks"></div>
       </div>
       <div class="opt"><div class="row"><div><p class="opt-name">말씀을 열며${DidakoTip.btn('삼위일체 하나님께 간구하며 시작해요.', '말씀을 열며')}</p></div><button class="switch on" type="button" role="switch" aria-checked="true" aria-label="말씀을 열며" id="swOpen" data-act="sw-open"><span></span></button></div></div>
