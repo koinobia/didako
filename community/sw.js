@@ -4,8 +4,8 @@
  * 아래 CACHE 번호는 남겨 둔 사본의 이름표다. 번호를 올리면 예전 사본을 지운다(AGENTS.md 서비스워커 캐시).
  * 같은 주소의 파일만 다룬다. 글꼴, Supabase 서버 같은 다른 주소의 요청은 건드리지 않는다.
  */
-const CACHE = 'didako-cm-v207';
-const SHELL = ['./', 'index.html', 'config.js', 'family-tokens.css', 'family-ui.css', 'design-styles.css', 'info-tip.js', 'koinobia-logo.js', 'font-warm.js', 'family-tap.js', 'family-flow.js', 'family-support.js', 'family-native-auth.js', 'account-delete.js', 'covers.js', 'demo-data.js', 'books-outline.js', 'walks-books.js', 'sb.js', 'cm-api.js', '../note/places.js', '../note/splash.js', '../note/guide.js', '../note/guide.css', '../note/usage.js', 'practice.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
+const CACHE = 'didako-cm-v208';
+const SHELL = ['./', 'index.html', 'config.js', 'family-tokens.css', 'family-ui.css', 'design-styles.css', 'info-tip.js', 'koinobia-logo.js', 'font-warm.js', 'family-tap.js', 'family-flow.js', 'family-support.js', 'family-native-auth.js', 'family-push-account.js', 'account-delete.js', 'covers.js', 'demo-data.js', 'books-outline.js', 'walks-books.js', 'sb.js', 'cm-api.js', '../note/places.js', '../note/splash.js', '../note/guide.js', '../note/guide.css', '../note/usage.js', 'practice.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 
 self.addEventListener('install', e => {
   // GitHub Pages가 파일을 잠시 그대로 쓰라고 해도 새로 받도록 사본을 쓰지 않고 요청한다
@@ -40,4 +40,19 @@ self.addEventListener('fetch', e => {
     return res;
   // 실패하면 남겨 둔 사본. 사본이 없을 때 화면 주소만 첫 화면으로 대신하고, 나머지는 실패 그대로 돌려준다
   }).catch(() => caches.match(req, { ignoreSearch: true, ...(sharedPlaces ? { cacheName: CACHE } : {}) }).then(r => r || (req.mode === 'navigate' ? caches.match('./') : Response.error()))));
+});
+
+// 신청 알림(웹 푸시): 서버(supabase/functions/didako-push)가 보낸다. 글은 고정 문장이라 신청한 분의 이름이 없다. 누르면 해당 화면을 연다(family-push-account.js, 2026-12-03)
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (err) { d = {}; }
+  e.waitUntil(self.registration.showNotification(d.t || '디다코', { body: d.b || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: d.k || 'didako-request', data: { u: d.u || './' } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const to = new URL((e.notification.data && e.notification.data.u) || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    const c = list.find(w => w.url.startsWith(self.registration.scope));
+    if (c) return c.focus().then(w => (w && w.navigate ? w.navigate(to) : self.clients.openWindow(to))).catch(() => self.clients.openWindow(to));
+    return self.clients.openWindow(to);
+  }));
 });

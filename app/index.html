@@ -21,6 +21,7 @@
 <script src="family-flow.js"></script>
 <script src="family-support.js"></script>
 <script src="family-native-auth.js"></script>
+<script src="family-push-account.js"></script>
 <script>
 // 저장된 화면 설정을 그림이 그려지기 전에 먼저 입힌다(밝은 화면이 잠깐 번쩍이지 않게). 읽을 수 없으면 기기 설정을 따른다
 try {
@@ -2343,6 +2344,8 @@ const LV = { me: null, depts: null, join: null, ap: null, epoch: 0, booting: fal
 // 사용 기록(설계서 3장 "사용 기록에 담을 것", 결정 기록 2026-11-19): 행동 이름과 날 수만 ../note/usage.js가 모아 두었다가 묶어서 usage_track(supabase/016)으로 보낸다.
 //  보내는 때는 셋이 모두 맞을 때뿐이다: 새 길로 로그인해 있고(ok) · 데모·따라 하기(?tutorial)·?demo가 아니고(LIVE) · 앱 설정 "이용 통계 보내기"가 켜져 있다. 글·이름·교회·사랑방·교재 이름은 어디에도 넣지 않는다.
 const UZ = window.DidakoUsage || { init() {}, track() {}, open() {}, timed() {}, dayDiff() { return null; }, flush() {}, clear() {} };
+// 신청 알림(서버 푸시): 연결 신청이 오면 승인할 수 있는 관리자·리더에게 폰으로 알린다. 아이폰 앱이거나 웹 푸시가 되는 브라우저에서만 설정 줄이 보인다(family-push-account.js, 2026-12-03)
+if (LIVE && CHURCH_ON) FamilyPushAccount.init({ area: 'church', url: CFG.SUPABASE_URL, key: CFG.SUPABASE_KEY, vapid: CFG.PUSH_KEY || '', rpc: (name, args) => window.DidakoSb.rpc(name, args), session: () => window.DidakoSb.session() });
 UZ.init({ prefix: 'church', cache: 'didako-v', ok: () => LIVE && CHURCH_ON && LV.sbIn === true, who: () => String(ls.get('didako-note-owner') || '').replace(/^sb:/, ''), rpc: (name, args) => window.DidakoSb.rpc(name, args) });
 // 첫 접속에서 고르는 중인 것. byName은 이름을 써서 찾는 길, newFamily는 새로 왔어요
 const lvFresh = () => ({ deptId: '', roomId: '', staff: false, familyId: '', person: '', byName: false, newFamily: null });
@@ -3232,6 +3235,7 @@ function moreView() {
         ${dispOpen ? `<div id="dispEx" style="padding:4px 0 14px">${displayControls()}</div>` : ''}
         ${HOME_APP ? '' : `<button class="gr" type="button" data-act="a2hs"><span class="gt"><b>홈 화면에 앱처럼 두기</b></span>${ic('chevr', 'ch')}</button>`}
         <div class="gr" style="cursor:default"><span class="gt"><b>이용 통계 보내기</b>${DidakoTip.btn('앱을 좋게 만들기 위해 이름 없는 사용 기록을 보내요. 누른 것, 연 때와 머문 시간 같은 숫자만이고 이름과 내가 쓴 글은 보내지 않아요. 끄면 이 기기에서는 더 보내지 않아요.', '이용 통계 보내기')}</span><button type="button" class="switch${usageOff() ? '' : ' on'}" role="switch" aria-checked="${!usageOff()}" aria-label="이용 통계 보내기" data-act="usageoff"><span></span></button></div>
+        ${LIVE && CHURCH_ON && FamilyPushAccount.available() && (D.role === 'admin' || liveLeads()) ? FamilyPushAccount.row(DidakoTip.btn('새 신청이 오면 폰에 알림이 와요. 알림에는 신청한 분의 이름이 보이지 않아요. 알림을 보내려고 이 폰의 알림 주소를 내 계정과 이어서 서버에 맡겨요. 끄거나 로그아웃하면 지워져요.', '새 신청 알림')) : ''}
         <a class="gr" href="#account"><span class="gt"><b>계정과 동기화</b><span class="gd">${syncRowLine()}</span></span>${chevron}</a>
       </div>
       <div class="gl">디다코</div><div class="gc">
@@ -6725,6 +6729,7 @@ const acts = {
   },
   disp() { dispOpen = !dispOpen; rerender(); },
   a2hs() { a2hsSheet(); },
+  pushacct() { FamilyPushAccount.toggle().then(r => { if (r && r.msg) toast(r.msg); rerender(); }); rerender(); },
   usageoff() { try { if (usageOff()) localStorage.removeItem(USAGE_OFF); else { localStorage.setItem(USAGE_OFF, '1'); UZ.clear(); } } catch (e) { /* 저장하지 못하면 그대로 */ } rerender(); },
   a2hsos(e, el) {
     a2hsOs = el.dataset.v; a2hsSheet();
