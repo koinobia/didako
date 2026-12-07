@@ -37,7 +37,8 @@ window.DidakoBookPrint = (() => {
 .aip .close { text-align: center; font: 700 9.8pt/1.7 'Gowun Batang'; margin-top: 4mm; word-break: keep-all; color: var(--a-acc); }`;
   // 책 정보의 처음 값. 서버에 맡긴 값(info)이 있으면 그것이 우선이다
   // 지은이 소개(표2)와 만든 과정(표3)은 모든 교재에 같은 글로 시작하고, 책 정보 화면에서 교재마다 고친다(2026-11-28, 사용자)
-  const AUTHOR_DEFAULT = '이준유 + Claude.ai';
+  // 지은이 표기는 판권과 앞표지·책등이 같은 글을 쓴다. 출판 플랫폼 검수에서 '앞표지나 책등에 저자명 누락'으로 반려돼(2026-12-07, 사용자) 앞표지에도 넣는다
+  const AUTHOR_DEFAULT = '이준유 with Claude.ai', OLD_AUTHOR = '이준유 + Claude.ai';
   const BIO_DEFAULT = '이준유\n교육데이터과학전공 석사학위를 마친 뒤 학습과학전공 박사과정 중에 있습니다. 에듀테크 기업에서 학습 경험을 설계하고 교육 데이터를 분석하는 일을 하고 있습니다. 이 책에서는 학습과학의 관점에서 흐름을 짜고, 소그룹이 함께 묻고 답할 수 있도록 교재를 설계했습니다. 서울 동작구에 소재한 대한예수교장로회(합동) 소속 교회에 속해 있으며, 서로를 위해 기도할 수 있도록 돕는 앱인 \'코이데\'와, 성경을 함께 묻고 나눌 수 있도록 돕는 앱인 \'디다코\'를 만들고 있습니다.\nClaude.ai\nAnthropic이 만든 인공지능으로, 이준유와 함께 이 책의 원고를 썼습니다.';
   // 만든 과정은 한 줄이 한 단계다. '제목 | 설명'으로 쓰고, 줄 앞에 +를 붙이면 앞 단계와 나란히 서며, ※로 시작하면 아래 덧붙임 글이다
   const PROCESS_DEFAULT = '기획 | 이준유가 교재의 주제와 신학적 방향, 과 구성, 질문의 틀을 설계합니다.\n원고 | 공신력 있는 학술서와 연구 논문, 신학 도서를 바탕으로 자료를 모으고, Claude.ai 에이전트가 과별 원고를 나누어 맡아 본문 해설과 질문을 초안으로 작성합니다.\n+그림 | 원고의 장면과 개념에 맞춘 삽화와 지도를 별도 작업으로 제작해 각 과에 배치합니다.\n검토 | 작성과 분리된 에이전트가 원고의 사실 관계, 성경 장절 참조, 구성의 일관성을 2~3회 되풀이해 교차 검토합니다.\n수정 및 게재 | 이준유가 전체 원고를 읽고 교정한 뒤 디다코 교재로 확정합니다.';
@@ -53,6 +54,7 @@ window.DidakoBookPrint = (() => {
   const infoOf = (bookId, saved) => {
     const i = Object.assign({}, INFO_DEFAULT, saved || {});
     if (!String(i.blurb || '').trim() && BLURB[bookId]) i.blurb = BLURB[bookId];
+    if (i.author === OLD_AUTHOR) i.author = AUTHOR_DEFAULT;
     if (i.bio === OLD_BIO || i.bio === OLD_BIO2) i.bio = BIO_DEFAULT;
     if (i.process === OLD_PROCESS || i.process === OLD_PROCESS2) i.process = PROCESS_DEFAULT;
     i.lines = [0, 2, 3].includes(Number(i.lines)) ? Number(i.lines) : 2;
@@ -302,6 +304,9 @@ figcaption { font: 400 8.2pt/1.6 'IBM Plex Sans KR'; color: var(--mut); margin-t
     const bar = barcodeSvg(info.isbn), isbnText = String(info.isbn || '').trim().replace(/^isbn[\s:]*/i, '');
     const g = true;   // 보기용 재단선·표 이름·바코드 자리는 화면에만 보이고 인쇄에서는 빠진다
     const st = Math.min(13, Math.max(8, spine * 1.3)).toFixed(1);
+    const sa = Math.min(9, Math.max(7, spine * .95)).toFixed(1);   // 책등 지은이 글자 크기
+    // 지은이는 앞표지에 늘 넣고, 책등은 글자가 읽힐 만큼 두꺼울 때(6mm 이상)만 더 넣는다
+    const frontAuthor = authorName || AUTHOR_DEFAULT, spineAuthor = spine >= 6 ? `<div class="spine-a">${esc(frontAuthor)}</div>` : '';
     const css = `
 @page { size: ${spreadW}mm ${spreadH}mm; margin: 0; }
 * { box-sizing: border-box; } html, body { margin: 0; } p { margin: 0; }
@@ -315,6 +320,10 @@ html { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
 .f1 .st { font: 400 13pt/1.6 'Gowun Batang'; margin-top: 7mm; color: #4a4137; }
 .f1 img { position: absolute; left: 25%; width: 52%; top: 42%; }
 .f1 img.face { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+/* 앞표지 지은이: 그림 속 로고 바로 아래(그림 높이 96%), 재단선 안쪽 폭에서 가운데. 그림 없는 표지는 로고 위에 둔다 */
+.f1 .au { position: absolute; left: 0; width: ${W}mm; text-align: center; font: 400 13pt/1 'Gowun Batang'; letter-spacing: .05em; color: color-mix(in srgb, ${A} 25%, #231f2a); white-space: nowrap; }
+.f1 .au.onface { top: calc(${spreadH}mm * .964); transform: translateY(-50%); }
+.f1 .au.plain { bottom: ${B + 14 + 9 + 5}mm; }
 .f1 .no { position: absolute; left: 12%; right: 12%; top: 79%; text-align: center; font: 700 60pt/1 'Gowun Batang'; color: color-mix(in srgb, ${A} 72%, #1b1b1b); }
 .f1 .brand { position: absolute; left: 12%; right: 12%; bottom: ${B + 14}mm; display: flex; justify-content: center; align-items: center; gap: 3mm; color: #33332f; }
 .k { width: 9mm; height: 9mm; } .wm { height: 3.4mm; width: auto; }
@@ -328,6 +337,7 @@ html { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
 .f4 .bcg { position: absolute; right: 26mm; bottom: ${B + 14}mm; width: 46mm; height: 26mm; border: .3mm dashed #a69c8c; display: grid; place-items: center; font: 400 7pt/1.5 'IBM Plex Sans KR'; color: #a69c8c; text-align: center; }
 .pS { background: color-mix(in srgb, ${A} 52%, #F7F8F6); }
 .spine-t { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(90deg); white-space: nowrap; font: 700 ${st}pt 'Gowun Batang'; color: #2E1A0C; }
+.spine-a { position: absolute; left: 50%; top: ${B + 12}mm; transform: translateX(-50%); writing-mode: vertical-rl; text-orientation: sideways; white-space: nowrap; font: 400 ${sa}pt 'Gowun Batang'; color: #2E1A0C; }
 .spine-k { position: absolute; left: 50%; bottom: ${B + 10}mm; transform: translateX(-50%); width: ${Math.min(7, Math.max(2, spine - 2)).toFixed(1)}mm; color: #2E1A0C; }
 .spine-k .k { width: 100%; height: auto; } .spine-k .wm { display: none; }
 .in { background: color-mix(in srgb, ${A} 7%, #fff); }
@@ -356,9 +366,9 @@ html { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
     const outside = `<section class="spread">
       <div class="panel pL f4"><div class="blurb">${bl.length ? `<span class="q1">${esc(bl[0])}</span>${bl.slice(1).map(x => `<p>${esc(x)}</p>`).join('')}` : ''}</div>
         <div class="brand">${logoHtml || ''}</div>${isbnText ? `<p class="bt">ISBN ${esc(isbnText)}</p>` : ''}${bar ? `<div class="bc">${bar}</div>` : g ? `<div class="bcg">${isbnText ? '입력한 ISBN이 올바르지 않아 바코드를 그리지 않았어요.<br>끝자리(확인 숫자)를 다시 봐 주세요.' : 'ISBN과 바코드 자리'}</div>` : ''}</div>
-      <div class="panel pS"><div class="spine-t">${esc(book.title)}</div><div class="spine-k">${logoHtml || ''}</div></div>
-      ${opts.faceSrc ? `<div class="panel pR f1"><img class="face" src="${esc(opts.faceSrc)}" alt=""></div>${g ? guideHtml : ''}</section>` : `<div class="panel pR f1"><div class="name"><h1>${esc(tMain)}</h1>${tSub ? `<p class="st">${esc(tSub)}</p>` : ''}</div>
-        ${opts.symbolSrc ? `<img src="${esc(opts.symbolSrc)}" alt="">` : ''}${Number((book.cover || {}).no) > 0 ? `<div class="no">${Math.floor(Number(book.cover.no))}</div>` : ''}<div class="brand">${logoHtml || ''}</div></div>${g ? guideHtml : ''}</section>`}`;
+      <div class="panel pS"><div class="spine-t">${esc(book.title)}</div>${spineAuthor}<div class="spine-k">${logoHtml || ''}</div></div>
+      ${opts.faceSrc ? `<div class="panel pR f1"><img class="face" src="${esc(opts.faceSrc)}" alt=""><div class="au onface">${esc(frontAuthor)}</div></div>${g ? guideHtml : ''}</section>` : `<div class="panel pR f1"><div class="name"><h1>${esc(tMain)}</h1>${tSub ? `<p class="st">${esc(tSub)}</p>` : ''}</div>
+        ${opts.symbolSrc ? `<img src="${esc(opts.symbolSrc)}" alt="">` : ''}${Number((book.cover || {}).no) > 0 ? `<div class="no">${Math.floor(Number(book.cover.no))}</div>` : ''}<div class="au plain">${esc(frontAuthor)}</div><div class="brand">${logoHtml || ''}</div></div>${g ? guideHtml : ''}</section>`}`;
     const inside = `<section class="spread in">
       <div class="panel pL in">${g ? '<p class="tag">표 2</p>' : ''}${authorName || bioHtml ? `<div class="tx t2"><p class="lab2">지은이</p>${authorName ? `<p class="ttl">${esc(authorName)}</p>` : ''}${bioHtml}</div>` : ''}</div>
       <div class="panel pS" style="background:color-mix(in srgb, ${A} 14%, #fff)"></div>
