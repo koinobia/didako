@@ -277,6 +277,29 @@ figcaption { font: 400 8.2pt/1.6 'IBM Plex Sans KR'; color: var(--mut); margin-t
     return { css, html: `${front}${toc}${guide}${lessonsHtml}${memoHtml}${aiHtml}`, title: `${book.title} 본문 B5` };
   }
 
+  // 새 앞표지 그림 속 제목 자리(그림 높이에 대한 비율, 2026-12-08). 지은이를 제목 바로 아래에 얹으려고 아래쪽에 있는 제목은 lift만큼 올린다.
+  //  t0~t1: 제목 글줄이 차지하는 높이, lift: 제목을 올릴 양(0이면 그대로), au: 지은이 글줄의 가운뎃 높이. 표에 없는 그림이면 로고 아래에 지은이를 둔다
+  const FB = { t0: .816, t1: .862, lift: .036, au: .862 }, FT1 = { t0: .093, t1: .139, lift: 0, au: .170 }, FT2 = { t0: .093, t1: .205, lift: 0, au: .236 };
+  const FACE_LAYOUT = { creeds: FB, feasts: FB, gospel: FB, 'greek-basics': FB, 'hebrew-basics': FB, 'hebrew-eyes': FB, heresy: FB, 'second-temple': FB,
+    trinity: { t0: .75, t1: .862, lift: .036, au: .862 }, 'church-path-1': FT1, 'church-path-2': FT1, family: FT1, 'jesus-walk': FT1, 'lords-prayer': FT1,
+    'church-path-3': FT2, 'church-path-4': FT2, 'church-path-5': FT2 };
+  // 앞표지 그림 한 장 위에 제목을 올려 붙이고 지은이를 얹는다. 올릴 제목은 그림에서 그 글줄 띠를 오려 위에 다시 붙이고, 원래 자리는 바로 아래의 빈 바탕 띠로 덮는다
+  function faceHtml(faceSrc, authorHtml, H, W) {
+    const m = /([a-z0-9-]+)\.webp(?:\?|$)/.exec(String(faceSrc || '')), L = m && FACE_LAYOUT[m[1]];
+    const img = `<img class="face" src="${esc(faceSrc)}" alt="">`;
+    if (!L) return `${img}<div class="au onface">${authorHtml}</div>`;
+    const mm = f => (f * H).toFixed(2) + 'mm', pad = .004;
+    // 조각: 그림의 [from] 높이부터 hgt만큼을 표지의 [at] 높이에 붙인다(그림은 표지에 가운데 맞춤으로 꽉 차게 깔려 있어 세로 위치가 그대로 맞는다)
+    const piece = (at, from, hgt) => `<div class="fp" style="top:${mm(at)};height:${mm(hgt)}"><img src="${esc(faceSrc)}" alt="" style="top:-${mm(from)};height:${H}mm"></div>`;
+    let parts = '';
+    if (L.lift > 0) {
+      const c0 = L.t0 - pad, c1 = L.t1 + pad, hs = .026, src = L.t1 + pad + .002;   // src~src+hs: 제목 아래 빈 바탕(로고 위)
+      for (let y = c0; y < c1; y += hs) parts += piece(y, src, hs);
+      parts += piece(c0 - L.lift, c0, c1 - c0);
+    }
+    return `${img}${parts}<div class="au onface" style="top:${mm(L.au)}">${authorHtml}</div>`;
+  }
+
   // ── 표지: 표4, 책등, 표1이 이어진 바깥 펼침면과 표2, 표3이 이어진 안쪽 펼침면 ──
   // opts: { book, info, pages, logoHtml, symbolSrc, faceSrc, guides(보기용 재단선·안내) }
   //  faceSrc: 디다코 기본 교재의 새 앞표지 그림(제목과 로고가 그림 안에 있다, 2026-12-02). 있으면 표1을 그 그림 한 장으로 채우고 제목·상징·권 번호를 따로 얹지 않는다
@@ -321,8 +344,10 @@ html { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
 .f1 img { position: absolute; left: 25%; width: 52%; top: 42%; }
 .f1 img.face { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
 /* 앞표지 지은이: 그림 속 로고 바로 아래(그림 높이 96%), 재단선 안쪽 폭에서 가운데. 그림 없는 표지는 로고 위에 둔다 */
-.f1 .au { position: absolute; left: 0; width: ${W}mm; text-align: center; font: 400 13pt/1 'Gowun Batang'; letter-spacing: .05em; color: color-mix(in srgb, ${A} 25%, #231f2a); white-space: nowrap; }
+.f1 .au { position: absolute; left: 0; width: ${W}mm; transform: translateY(-50%); text-align: center; font: 400 15pt/1 'Gowun Batang'; letter-spacing: .05em; color: color-mix(in srgb, ${A} 70%, #1b1b1b); white-space: nowrap; }
 .f1 .au.onface { top: calc(${spreadH}mm * .964); transform: translateY(-50%); }
+.f1 .fp { position: absolute; left: 0; width: 100%; overflow: hidden; }
+.f1 .fp img { position: absolute; left: 50%; transform: translateX(-50%); width: auto; max-width: none; }
 .f1 .au.plain { bottom: ${B + 14 + 9 + 5}mm; }
 .f1 .no { position: absolute; left: 12%; right: 12%; top: 79%; text-align: center; font: 700 60pt/1 'Gowun Batang'; color: color-mix(in srgb, ${A} 72%, #1b1b1b); }
 .f1 .brand { position: absolute; left: 12%; right: 12%; bottom: ${B + 14}mm; display: flex; justify-content: center; align-items: center; gap: 3mm; color: #33332f; }
@@ -367,7 +392,7 @@ html { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
       <div class="panel pL f4"><div class="blurb">${bl.length ? `<span class="q1">${esc(bl[0])}</span>${bl.slice(1).map(x => `<p>${esc(x)}</p>`).join('')}` : ''}</div>
         <div class="brand">${logoHtml || ''}</div>${isbnText ? `<p class="bt">ISBN ${esc(isbnText)}</p>` : ''}${bar ? `<div class="bc">${bar}</div>` : g ? `<div class="bcg">${isbnText ? '입력한 ISBN이 올바르지 않아 바코드를 그리지 않았어요.<br>끝자리(확인 숫자)를 다시 봐 주세요.' : 'ISBN과 바코드 자리'}</div>` : ''}</div>
       <div class="panel pS"><div class="spine-t">${esc(book.title)}</div>${spineAuthor}<div class="spine-k">${logoHtml || ''}</div></div>
-      ${opts.faceSrc ? `<div class="panel pR f1"><img class="face" src="${esc(opts.faceSrc)}" alt=""><div class="au onface">${esc(frontAuthor)}</div></div>${g ? guideHtml : ''}</section>` : `<div class="panel pR f1"><div class="name"><h1>${esc(tMain)}</h1>${tSub ? `<p class="st">${esc(tSub)}</p>` : ''}</div>
+      ${opts.faceSrc ? `<div class="panel pR f1">${faceHtml(opts.faceSrc, esc(frontAuthor), spreadH, W)}</div>${g ? guideHtml : ''}</section>` : `<div class="panel pR f1"><div class="name"><h1>${esc(tMain)}</h1>${tSub ? `<p class="st">${esc(tSub)}</p>` : ''}</div>
         ${opts.symbolSrc ? `<img src="${esc(opts.symbolSrc)}" alt="">` : ''}${Number((book.cover || {}).no) > 0 ? `<div class="no">${Math.floor(Number(book.cover.no))}</div>` : ''}<div class="au plain">${esc(frontAuthor)}</div><div class="brand">${logoHtml || ''}</div></div>${g ? guideHtml : ''}</section>`}`;
     const inside = `<section class="spread in">
       <div class="panel pL in">${g ? '<p class="tag">표 2</p>' : ''}${authorName || bioHtml ? `<div class="tx t2"><p class="lab2">지은이</p>${authorName ? `<p class="ttl">${esc(authorName)}</p>` : ''}${bioHtml}</div>` : ''}</div>
