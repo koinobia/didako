@@ -48,8 +48,25 @@ window.DidakoBookPrint = (() => {
   const OLD_PROCESS2 = '기획 | 이준유가 교재의 주제와 신학적 방향, 과 구성, 질문의 틀을 설계합니다.\n원고 | Claude.ai 에이전트가 과별 원고를 나누어 맡아 본문 해설과 질문을 초안으로 작성합니다.\n+그림 | 원고의 장면과 개념에 맞춘 삽화와 지도를 별도 작업으로 제작해 각 과에 배치합니다.\n검토 | 작성과 분리된 에이전트가 원고의 사실 관계, 성경 장절 참조, 구성의 일관성을 교차 검토합니다.\n고치기 | 이준유가 전체를 읽고 고친 뒤, 앱 화면에서 직접 확인하여 교재로 확정합니다.';
   const INFO_DEFAULT = { publisher: '', madeAt: '', isbn: '', blurb: '', review: false, guide: true, lines: 2, spine: '', author: AUTHOR_DEFAULT, bio: BIO_DEFAULT, process: PROCESS_DEFAULT };
   // 교재마다 처음부터 들어 있는 표4 소개 글. 서버에 맡긴 글이 있으면 그것이 우선이다
+  // 2026-12-08: 출판 플랫폼(퍼플)에 낼 뒤표지가 비지 않게 기본 교재 모두에 처음 글을 넣었다. 첫 줄은 크게 보이는 물음, 둘째 줄은 책 소개
   const BLURB = {
-    'hebrew-eyes': '성경이 처음 들렸던 세계의 사람들은 하나님과 세상과 사람을 어떻게 보았을까요?\n그 눈을 하나씩 빌려 구약 성경을 다시 읽어 봅니다.'
+    'hebrew-eyes': '성경이 처음 들렸던 세계의 사람들은 하나님과 세상과 사람을 어떻게 보았을까요?\n그 눈을 하나씩 빌려 구약 성경을 다시 읽어 봅니다.',
+    'trinity': '아버지와 아들과 성령, 세 분이시면서 한 분이신 하나님을 어떻게 고백할 수 있을까요?\n헤르만 바빙크의 『하나님의 큰 일』을 길잡이 삼아, 성경이 보여 주는 삼위일체 하나님을 함께 읽습니다.',
+    'family': '온 가족이 둘러앉아 성경을 펴면 어떤 이야기가 시작될까요?\n창조에서 새 하늘과 새 땅까지, 아이와 어른이 함께 읽고 묻고 기도하는 가정예배의 첫걸음입니다.',
+    'jesus-walk': '예수님은 길 위에서 사람들을 만나셨습니다.\n누가복음을 따라 예수님과 함께 걸으며, 그분이 멈추시고 머무신 자리에서 우리 가정의 이야기를 나눕니다.',
+    'second-temple': '말라기와 마태복음 사이, 그 시간에는 무슨 일이 있었을까요?\n포로에서 돌아와 성전을 다시 세운 때부터 그 성전이 무너진 70년까지, 신약 성경이 열리는 세계를 따라갑니다.',
+    'feasts': '하나님은 왜 한 해의 달력에 절기를 새겨 두셨을까요?\n안식일과 유월절에서 초막절과 희년까지, 레위기 23장의 절기를 따라 그리스도 안에서 이루어진 약속을 읽습니다.',
+    'gospel': '복음은 무엇이고, 나와 어떤 상관이 있을까요?\n하나님과 사람, 죄와 십자가, 성령과 교회까지, 처음 성경을 펴는 분도 편하게 따라올 수 있도록 복음의 큰 줄기를 차근차근 짚어 봅니다.',
+    'lords-prayer': '예수님이 가르쳐 주신 기도를 한 줄씩 천천히 드려 볼까요?\n익숙해서 빨리 지나쳤던 주기도문의 한 줄 한 줄에 머물며 기도를 다시 배웁니다.',
+    'creeds': '교회는 왜 믿음을 짧은 글로 고백해 왔을까요?\n사도신경과 니케아, 콘스탄티노플, 칼케돈, 아타나시우스 신경을 따라 온 교회가 함께 지켜 온 고백을 읽고, 그 고백대로 사는 길을 생각합니다.',
+    'church-path-1': '오순절에 태어난 교회는 어떻게 온 세상으로 퍼져 갔을까요?\n박해와 공의회, 교부와 수도사의 시대를 지나 1054년까지, 한 교회로 걸어온 첫 천 년을 따라갑니다.',
+    'church-path-2': '동과 서로 갈라선 뒤에도 교회는 서로를 찾았습니다.\n수도원과 대학, 십자군과 공의회, 보통 사람들의 신앙생활까지, 1517년에 이르는 중세 교회의 두 갈래 길을 걷습니다.',
+    'church-path-3': '1517년의 질문은 교회를 어떻게 바꾸었을까요?\n루터와 칼뱅, 재세례파와 영국 교회, 트렌트 공의회와 청교도까지, 한 교회가 여러 집이 되어 간 종교개혁의 시대를 읽습니다.',
+    'church-path-4': '오늘의 교회들은 서로 무엇이 같고 무엇이 다를까요?\n가톨릭과 정교회에서 장로교, 감리교, 오순절 교회까지, 저마다의 고백과 예배를 그 교회의 말로 들어 봅니다.',
+    'church-path-5': '복음은 어떻게 이 땅에 닿았을까요?\n책으로 먼저 닿은 믿음과 한글 성경, 평양의 사경회와 고난의 시대를 지나, 오늘 이웃 앞에 선 한국 교회의 길을 함께 걷습니다.',
+    'heresy': '무엇이 바른 믿음이고, 어디서부터 어긋나는 걸까요?\n성경과 하나님, 그리스도와 성령, 구원과 교회의 뼈대를 차례로 세우고, 그 뼈대에서 벗어난 길을 분별하는 눈을 기릅니다.',
+    'hebrew-basics': '구약 성경의 첫 장을 히브리어로 읽어 볼까요?\n글자와 모음 점에서 낱말의 뿌리와 동사까지 한 걸음씩 익혀, 창세기 1장을 원문으로 소리 내어 읽습니다.',
+    'greek-basics': '요한복음의 첫 장을 헬라어로 읽어 볼까요?\n글자와 숨표에서 관사와 동사까지 한 걸음씩 익혀, 요한복음 1장을 원문으로 읽습니다.'
   };
   const infoOf = (bookId, saved) => {
     const i = Object.assign({}, INFO_DEFAULT, saved || {});
@@ -337,6 +354,7 @@ figcaption { font: 400 8.2pt/1.6 'IBM Plex Sans KR'; color: var(--mut); margin-t
     const st = Math.min(13, Math.max(8, spine * 1.3)).toFixed(1);
     const sa = Math.min(9, Math.max(7, spine * .95)).toFixed(1);   // 책등 지은이 글자 크기
     // 지은이는 앞표지에 늘 넣고, 책등은 글자가 읽힐 만큼 두꺼울 때(6mm 이상)만 더 넣는다
+    // 책등이 5mm보다 얇으면 제목과 매듭도 넣지 않는다. 인쇄소 재단 오차(약 1mm)에 글자가 앞뒤 표지로 넘어가기 때문이다(2026-12-08)
     const frontAuthor = authorName || AUTHOR_DEFAULT, spineAuthor = spine >= 6 ? `<div class="spine-a">${esc(frontAuthor)}</div>` : '';
     const css = `
 @page { size: ${spreadW}mm ${spreadH}mm; margin: 0; }
@@ -402,7 +420,7 @@ html { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family
     const outside = `<section class="spread">
       <div class="panel pL f4"><div class="blurb">${bl.length ? `<span class="q1">${esc(bl[0])}</span>${bl.slice(1).map(x => `<p>${esc(x)}</p>`).join('')}` : ''}</div>
         <div class="brand">${logoHtml || ''}</div>${isbnText ? `<p class="bt">ISBN ${esc(isbnText)}</p>` : ''}${bar ? `<div class="bc">${bar}</div>` : g ? `<div class="bcg">${isbnText ? '입력한 ISBN이 올바르지 않아 바코드를 그리지 않았어요.<br>끝자리(확인 숫자)를 다시 봐 주세요.' : 'ISBN과 바코드 자리'}</div>` : ''}</div>
-      <div class="panel pS"><div class="spine-t">${esc(book.title)}</div>${spineAuthor}<div class="spine-k">${logoHtml || ''}</div></div>
+      <div class="panel pS">${spine >= 5 ? `<div class="spine-t">${esc(book.title)}</div>${spineAuthor}<div class="spine-k">${logoHtml || ''}</div>` : ''}</div>
       ${opts.faceSrc ? `<div class="panel pR f1">${faceHtml(opts.faceSrc, frontAuthor, spreadH, W, B, FACE_INK[(book.cover || {}).color] || `color-mix(in srgb, ${A} 70%, #1b1b1b)`)}</div>${g ? guideHtml : ''}</section>` : `<div class="panel pR f1"><div class="name"><h1>${esc(tMain)}</h1>${tSub ? `<p class="st">${esc(tSub)}</p>` : ''}</div>
         ${opts.symbolSrc ? `<img src="${esc(opts.symbolSrc)}" alt="">` : ''}${Number((book.cover || {}).no) > 0 ? `<div class="no">${Math.floor(Number(book.cover.no))}</div>` : ''}<div class="au plain">${esc(frontAuthor)}</div><div class="brand">${logoHtml || ''}</div></div>${g ? guideHtml : ''}</section>`}`;
     const inside = `<section class="spread in">
