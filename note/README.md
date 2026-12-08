@@ -9,7 +9,7 @@
 - 기억 자리는 `didako-note-notes`·`didako-note-badges`·`didako-note-session`·`didako-note-demo`를 그대로 써서 지도가 읽어요. `didako-note-owner`는 지금 주인 uid, `didako-note-stash.<uid>`는 다른 주인의 사본이에요. `didako-note-gone`은 지운 표시, `didako-note-lock`은 이 기기의 무작위 열쇠, `didako-note-vault`는 `{ on, salt, rev, last, pend, rec }`예요. 로그인은 `didako-hub-token`·`didako-token`·`didako-uid`, 교회는 `didako-church-url`·`didako-church-name`·`didako-church-kind`에 둬요. 로그아웃해도 기기의 기록은 남아요.
 - 동기화를 켜면 무작위 열쇠로 기록을 AES-GCM 암호화해 맡겨요. 열쇠는 비밀번호와 복구용 낱말로 각각 잠그고(PBKDF2-SHA256, 250,000번), 문구와 낱말은 저장하지 않아요. 이름도 잠긴 덩어리 안에만 보내요.
 - 맞출 때 질문·발견은 id별 최신 touched(같으면 이 기기), 걷기 묵상·나의 대답은 최신 at, 탐구는 질문별 최신 touched를 받아요. 현재 탐구는 이 기기 순서 뒤에 상대 것을 겹침 없이 세 개까지 두고, 배지·처음 온 날은 이른 날, 본 배지와 지운 표시는 합쳐요. 이름은 이 기기에 없을 때만 받아요. 지운 항목을 뺀 뒤 다시 정리해요. 서버의 판이 바뀌면 세 번까지 다시 맞춰요. 앱을 열거나 다시 보일 때, 글·배지 저장 후 4초 쉬었다가 맞춰요.
-- `words-ko.js`는 [코이데 원본](https://raw.githubusercontent.com/kwjgl/koide/main/app/words-ko.js)을 그대로 복사했어요(BIP-39 한국어 2048개, MIT 안내 포함). 실제 모드에서만 쓰고, 데모는 기존 예시 낱말을 써요.
+- `words-ko.js`는 [코이데 원본](https://raw.githubusercontent.com/koinobia/koide/main/app/words-ko.js)을 그대로 복사했어요(BIP-39 한국어 2048개, MIT 안내 포함). 실제 모드에서만 쓰고, 데모는 기존 예시 낱말을 써요.
 - 실제 모드에서 카카오 로그인 뒤 서버 확인 중에는 시작 버튼을 잠그고 "카카오 로그인을 확인하고 있어요…"를 보여 줘요. 앱이 다시 보일 때 날짜가 바뀌었으면 오늘 화면을 새로 그려요(시트가 열렸거나 쓰는 중이면 다음 화면 이동 때). 아이폰에서 글자 칸을 눌러도 저절로 확대되지 않게 viewport에 maximum-scale=1을 둬요.
 - 다른 곳에서 노트로 오면 종이 위 세 겹 책갈피 전환 화면을 1.5초 보여 줘요. 노트를 새로 열면 2초 시작 화면을 보여 주고, 마지막에 공동체·교회를 쓰던 기기는 그곳으로 바로 가요.
 - 홈 화면 아이콘은 종이(고동색) 바탕의 세 겹 책갈피예요(원본 icons/icon.svg). 노트 앱의 기본 색 테마도 종이라 아이콘, 시작 화면, 앱 안의 색이 같아요. 오래 읽고 쓰기 편하게 따뜻한 색으로 했어요. 다른 색이 좋으면 더보기 화면 설정에서 고를 수 있어요(한 번이라도 화면 설정을 저장했던 기기는 고른 색이 그대로 남아요). 아이폰은 홈 화면에 추가할 때 아이콘을 한 번만 가져가니, 바뀐 아이콘을 보려면 홈 화면에서 지우고 다시 추가해요.
