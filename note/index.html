@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <script src="font-warm.js"></script>
+<script src="family-space.js"></script>
 <script src="family-tap.js"></script>
 <script src="config.js"></script>
 <script src="widget-bridge.js"></script>
@@ -4840,8 +4841,8 @@ const acts = {
     closeSheet(true); render(); scheduleSync(); toast('기록을 합쳤어요');
   },
   guidere() { NoteGuide.goTutorial(false); },   // 더보기 › 사용법 › 따라 하기 시작: 기록이 있어도, 마쳤어도 연다
-  koinonia() { location.href = '../community/'; },   // 디다코 공동체: 같은 주소 아래 공동체 층 앱(community/)으로 간다. 설정이 비어 있으면 그쪽이 데모로 연다
-  community() { location.href = '../app/'; },   // 디다코 교회: 같은 주소 아래 교회 층 앱(app/)으로 간다
+  koinonia() { FamilySpace.go('../community/'); },   // 디다코 공동체: 같은 주소 아래 공동체 층 앱(community/)으로 간다. 설정이 비어 있으면 그쪽이 데모로 연다
+  community() { FamilySpace.go('../app/'); },   // 디다코 교회: 같은 주소 아래 교회 층 앱(app/)으로 간다
   // 탐구하기(③-1)
   'srch-ex'() { srchBack = 'explore'; setHash('mine/search'); },
   'journal-year'(e, el) { journalYear = Number(el.dataset.year); render(); },
