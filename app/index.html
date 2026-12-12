@@ -6130,7 +6130,7 @@ function lessonLi(b, l) {
   const head = `<span class="les-no${noCls}" aria-hidden="true">${l.no}</span><span class="les-txt"><span class="les-date">${esc(l.date)}${l.state === 'now' ? ' <span class="les-now">이번 주</span>' : ''}</span><span class="les-t">제${l.no}과 · ${esc(l.name)}</span><span class="les-ref">${esc(l.ref)}</span>${mark ? `<span class="bm">${mkIc()}책갈피</span>` : ''}</span>${ic('fwd')}`;
   return `<li class="les${mark ? ' has-bm' : ''}" id="les-${b.id}-${l.no}">${live
     ? `<a class="les-head" href="#read" data-act="read-go" data-resume="1" data-from="${b.id}">${head}</a>`
-    : `<button class="les-head" type="button" data-act="lesson-other">${head}</button>`}</li>`;
+    : `<button class="les-head" type="button" data-act="lesson-other" data-state="${l.state}">${head}</button>`}</li>`;
 }
 // 책을 덮는 마지막 장: 남긴 한 문장들이 한 장에 모인다. 숫자도 순위도 없다
 function lastPageHtml(b) {
@@ -6791,7 +6791,12 @@ const acts = {
     else if (!q.value.trim()) { q.value = ''; box.hidden = true; el.setAttribute('aria-expanded', 'false'); }
     else q.focus();
   },
-  'lesson-other'() { toast('데모에서는 이번 주 과만 펼칠 수 있어요.'); },
+  // 책 목차에서 이번 주가 아닌 과를 눌렀을 때. 실제 모드에서는 "데모" 말 대신 이유와 방법을 알려 준다(2026-12-12)
+  'lesson-other'(e, el) {
+    if (!LIVE) { toast('데모에서는 이번 주 과만 펼칠 수 있어요.'); return; }
+    if (el.dataset.state === 'past') toast('지난 과는 나눔하기의 \'다른 과 고르기\'에서 열어요.');
+    else toast(isTop() ? '아직 열리지 않은 과예요. 교재 관리에서 날짜를 정하면 그 주에 열려요.' : '아직 열리지 않은 과예요. 그 주가 되면 열려요.');
+  },
   // 내 기록
   'rec-prev'() { recStep(-1); }, 'rec-next'() { recStep(1); },
   'rec-period'() { periodSheet(); },
