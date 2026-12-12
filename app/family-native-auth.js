@@ -18,7 +18,11 @@
    탈퇴 직전에 Apple 확인 창을 한 번 더 열어 "허락 코드"를 받아 두고(NA.appleCode), 계정이 지워진 뒤 서버 함수에 넘긴다(NA.appleRevoke). 함수나 열쇠가 아직 없으면 조용히 건너뛰고 탈퇴는 그대로 된다.
      if (NA.appleAccount()) { const c = await NA.appleCode(); }   // c: { code } 또는 { error: 'cancel'|'fail' }
      …계정 삭제…   await NA.appleRevoke(code)
-   다른 앱(코이데)이 쓸 때는 페이지에서 window.FAMILY_APP_SCHEME = 'koide', window.FAMILY_AUTH_RETURN = '<코이데 다리 페이지 주소>'처럼 먼저 정한다. */
+   다른 앱(코이데)이 쓸 때는 이 파일을 부르기 전에 페이지에서 먼저 정한다(2026-12-12, 코이데 앱):
+     window.FAMILY_APP_SCHEME = 'koide'                                   // 돌아오는 앱 주소 koide://auth
+     window.FAMILY_AUTH_RETURN = 'https://koide.koinobia.com/app/auth-return.html'   // 로그인 서버가 알고 있는 돌아올 주소(다리 페이지)
+     window.FAMILY_SB_KEY = 'koide-note-sb'                              // 로그인 세션을 기기에 저장하는 이름(Apple 계정인지 알아볼 때 읽는다)
+     window.FAMILY_WEB_ORIGIN = 'https://koide.koinobia.com'             // 앱 안에 없는 그림을 불러올 인터넷 주소 */
 (function () {
   var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.familyAuth;
   var SCHEME = window.FAMILY_APP_SCHEME || 'didako';
@@ -39,7 +43,7 @@
         var u = new URL(t.currentSrc || t.src);
         if (u.origin !== location.origin) return;
         t.dataset.rf = '1';
-        t.src = 'https://didako.koinobia.com' + u.pathname;
+        t.src = (window.FAMILY_WEB_ORIGIN || 'https://didako.koinobia.com') + u.pathname;
       } catch (x) { /* 못 바꾸면 그대로 둔다 */ }
     }, true);
   }
@@ -113,7 +117,7 @@
   function appleAccount() {
     if (!ha) return false;
     try {
-      var u = (JSON.parse(localStorage.getItem('didako-note-sb') || 'null') || {}).user || {}, md = u.app_metadata || {};
+      var u = (JSON.parse(localStorage.getItem(window.FAMILY_SB_KEY || 'didako-note-sb') || 'null') || {}).user || {}, md = u.app_metadata || {};
       var ids = (u.identities || []).map(function (i) { return i.provider; }).concat(md.providers || [], md.provider || []);
       return ids.indexOf('apple') >= 0;
     } catch (e) { return false; }
@@ -129,7 +133,7 @@
   }
   // 계정이 지워진 뒤 서버 함수(apple-revoke)에 코드를 넘겨 Apple 연결을 끊는다. 서버에 열쇠가 아직 없거나 통신이 안 돼도 조용히 false(탈퇴는 이미 끝났다)
   async function appleRevoke(code, app) {
-    var C = window.DIDAKO_CONFIG || {};
+    var C = window.DIDAKO_CONFIG || window.KOIDE_CONFIG || {};
     if (!code || !C.SUPABASE_URL || !C.SUPABASE_KEY) return false;
     var ctl = new AbortController(), stop = setTimeout(function () { ctl.abort(); }, 10000);
     try {
