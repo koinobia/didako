@@ -25,6 +25,7 @@
 <script src="family-push.js"></script>
 <script src="family-vault.js"></script>
 <script src="family-subhead.js"></script>
+<script src="family-sample.js"></script>
 <script src="family-support.js"></script>
 <script src="family-native-auth.js"></script>
 <script src="account-delete.js"></script>
@@ -1379,7 +1380,7 @@ const pick = (v, list, d) => (list.includes(v) ? v : d);
 // ── 계정 탈퇴 뒤 이 기기의 그 계정 노트 지우기(2026-11-20) ──
 // 교회 앱(app/)에서 탈퇴하면 그 계정의 id 해시({h})를 표시(didako-wipe-note)에 남긴다. 노트가 열릴 때(기억해 둔 노트를 읽기 전에) 이 기기의 노트 주인이 그 계정('sb:'+해시)일 때만 그 노트를 지우고 표시를 치운다.
 // 같은 기기의 다른 계정 노트(보관해 둔 사본 포함)는 그대로 두고, 화면 설정과 이용 통계 끔은 남긴다. 표시가 올바르지 않으면 아무것도 지우지 않고 치우기만 한다.
-const NOTE_WIPE_KEYS = [K.notes, K.badges, K.session, K.demo, K.vine, 'didako-note-vault', 'didako-note-lock', 'didako-note-gone', 'didako-note-guide', 'didako-note-walk-open', 'didako-note-walk-sec', 'didako-note-owner',
+const NOTE_WIPE_KEYS = [K.notes, K.badges, K.session, K.demo, K.vine, 'didako-note-vault', 'didako-note-lock', 'didako-note-gone', 'didako-note-guide', 'didako-note-sample-off', 'didako-note-walk-open', 'didako-note-walk-sec', 'didako-note-owner',
   'didako-read-answers', 'didako-share-memo', 'didako-live-records', 'didako-record-reflections', 'didako-record-answers', 'didako-record-edits', 'didako-weekwalk-thought', 'didako-weekwalk-meditate', 'didako-weekwalk-done', 'didako-letter-texts',
   'didako-read-bookmark', 'didako-gbs-base', 'didako-weekwalk-read', 'didako-share-lesson', 'didako-my-book'];
 function wipeAccountNote(h) {
@@ -2851,6 +2852,7 @@ function viewExplore() {
   const curCard = (n, i) => `<div class="card xcard"${i ? ' style="margin-top:10px"' : ''}><div class="sf xct">${esc(getQ(n.q).text)}</div><div style="margin-top:10px">${n.mode === 'free' ? `<span class="sm">자유롭게 쓰기 · ${startLine(n)}</span>` : dotsHtml(n, false, startLine(n))}</div><button class="btn${wide ? '' : ' wide'}" type="button" data-act="past-open" data-id="${n.q}">이어서 쓰기</button></div>`;
   const curHtml = cur.length
     ? cur.map(curCard).join('')
+    : !N.ex.length && EG.ex && egOn() ? egExploreCard(wide)
     : `<div class="card xcard xempty"><div class="ph">품고 있는 질문 하나를 골라 탐구를 시작해 보세요</div><a class="btn${wide ? '' : ' wide'}" href="#/mine">질문 고르기</a></div>`;
   if (wide) {
     return wideShell(`${pageHead('glass', '탐구하기')}
@@ -4370,8 +4372,64 @@ function doJournalExport(year, kind) {
   else if (kind === 'copy') copyText(buildJournalMd(year));
 }
 
+// ── 처음 쓰는 사람의 예시 기록(2026-12-12, 공용 family-sample.js, ux-common 97번) ──
+// 내 기록과 탐구하기가 비어 있으면 지어낸 예시(demo-data.js의 starter)를 화면에만 그린다. N에 넣지 않으니 저장·동기화·포도나무·배지·검색·내보내기에 섞이지 않는다.
+// 질문·발견·탐구 노트를 하나라도 남기면 저절로 사라지고, [예시 숨기기]를 누르면 이 기기에서 다시 보이지 않는다. 따라 하기 연습 창에서는 그리지 않는다
+const EG = DATA.starter || { qs: [], fs: [], ex: null };
+const egOn = () => !TUT && !!window.FamilySample && !N.qs.length && !N.fs.length && !N.ex.length && FamilySample.on('didako-note');
+const egGet = id => EG.qs.find(q => q.id === id);
+const egN = () => ({ steps: EG.ex.steps.slice(), ok: [false, false, false, false, false], since: '' });   // stepParts·dotsHtml이 읽는 탐구 노트 모양
+const egHasEx = id => !!EG.ex && EG.ex.q === id;
+const EG_COMPASS = '<svg class="ic sn-compass" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>';
+const egCardQ = q => `<button class="sn${egHasEx(q.id) ? ' x' : ''}" type="button" data-act="eg-q" data-id="${q.id}" aria-label="예시 질문: ${esc(q.text)}"><span class="sn-head fsm-head"><span class="mk" aria-hidden="true">?</span>${egHasEx(q.id) ? EG_COMPASS : ''}${FamilySample.tag()}</span><span class="tx4">${esc(q.text)}</span><span class="mt">${esc(q.ref)}${egHasEx(q.id) ? `<span style="display:block;margin-top:6px">${dotsHtml(egN(), true, '')}</span>` : ''}</span></button>`;
+const egCardF = f => `<button class="sn y" type="button" data-act="eg-f" data-id="${f.id}" aria-label="예시 발견: ${esc(f.text)}"><span class="sn-head fsm-head"><span class="mk" aria-hidden="true">!</span>${FamilySample.tag()}</span><span class="tx4">${esc(f.text)}</span><span class="mt">${esc(f.ref)}</span></button>`;
+function egWall() {
+  const cards = [...EG.qs.map(egCardQ), ...EG.fs.map(egCardF)];
+  if (isWide()) return `<div class="wgrid">${cards.join('')}</div>`;
+  const cols = [[], []]; cards.forEach((c, i) => cols[i % 2].push(c));
+  return `<div class="wall">${cols.map(c => `<div class="wcol">${c.join('')}</div>`).join('')}</div>`;
+}
+// 탐구하기의 "내가 탐구하는 질문" 자리: 예시 탐구 노트 한 권
+const egExploreCard = wide => `<div class="card xcard"><div style="margin-bottom:6px">${FamilySample.tag()}</div><div class="sf xct">${esc(egGet(EG.ex.q).text)}</div><div style="margin-top:10px">${dotsHtml(egN(), false, '')}</div><button class="btn ghost${wide ? '' : ' wide'}" type="button" data-act="eg-note">예시 펼쳐 보기</button></div>
+  <div class="fsm-bar"><span>내 질문으로 탐구를 시작하면 예시는 사라져요.</span><a href="#/mine">질문 고르기 ›</a></div>`;
+function egQSheet(id) {
+  const q = egGet(id); if (!q) return;
+  openSheet(`<div class="sheet-top"><h2>예시 질문</h2><button class="tx" type="button" data-act="sheet-x">닫기</button></div>
+    <div class="card qd"><b>?</b> ${esc(q.text)}<div class="sm" style="margin-top:4px">${esc(q.ref)}</div></div>
+    <div class="nb2">말씀을 읽다 궁금한 것을 이렇게 한 줄로 남겨 두면, 탐구하기에서 한 권의 노트로 깊이 파고들 수 있어요.</div>
+    ${egHasEx(id) ? '<button class="btn lt wide" type="button" data-act="eg-note">예시 탐구 노트 펼쳐 보기</button>' : ''}
+    <button class="btn wide" type="button" data-act="eg-take" data-id="${id}">이 질문으로 탐구하기</button>`);
+}
+function egFSheet(id) {
+  const f = EG.fs.find(x => x.id === id); if (!f) return;
+  openSheet(`<div class="sheet-top"><h2>예시 발견</h2><button class="tx" type="button" data-act="sheet-x">닫기</button></div>
+    <div class="nb"><b>!</b> ${esc(f.text)}<div style="margin-top:4px;font-size:.8125rem;opacity:.8">${esc(f.ref)}</div></div>
+    <div class="nb2">말씀 앞에서 알게 된 것은 이렇게 남겨요. 나중에 맞는 질문이 생기면 그 질문에 이어 둘 수 있어요.</div>
+    <button class="btn wide" type="button" data-act="eg-write">내 발견 남기기</button>`);
+}
+function egNoteSheet() {
+  const q = egGet(EG.ex.q), rows = stepParts(egN()).map(p => `<div class="xfd" style="font-weight:400"><i class="mk${p.empty ? ' no' : ''}" aria-hidden="true">${p.empty ? '' : '✓'}</i><span class="tt"><b>${p.no} ${esc(p.name)}</b>${p.empty ? '<span style="color:var(--ink-2)">아직 비어 있어요</span>' : `<span>${esc([...p.chips, ...p.paras].join(' '))}</span>`}</span></div>`).join('');
+  openSheet(`<div class="sheet-top"><h2>예시 탐구 노트</h2><button class="tx" type="button" data-act="sheet-x">닫기</button></div>
+    <div class="card qd"><b>?</b> ${esc(q.text)}</div>
+    <div class="nb2">단계별로 쓰면 질문 하나를 다섯 걸음으로 파고들어요. 생각나는 만큼 한 걸음씩 적으면 돼요.</div>
+    <div>${rows}</div>
+    <button class="btn wide" type="button" data-act="eg-take" data-id="${q.id}">이 질문으로 탐구하기</button>`);
+}
+// 예시 질문을 내 질문으로 담고 바로 "어떻게 탐구할까요?"로 간다. 글은 내가 고른 것이라 포도알(남기기)은 열지 않는다
+function egTake(id) {
+  const e = egGet(id); if (!e) return;
+  const now = Date.now(), q = { id: newId('q'), text: e.text, ref: e.ref, since: '', from: '', place: '', at: now, touched: now, state: 'holding', parent: '', trail: [] };
+  N.qs.push(q); saveNotes(); closeSheet(true); openNote(q.id, 'explore');
+}
+
 function viewMine(sel) {
   const all = wallItems();
+  if (!all.length && mineFilter !== 'x' && egOn()) {   // 처음 쓰는 사람: 예시 기록(화면에만)
+    return `<div class="col more">${pageHead('notes', '내 기록', mineTools(false))}
+      ${composeHtml()}
+      ${FamilySample.bar('예시로 넣어 둔 기록이에요. 내 질문이나 발견을 처음 남기면 저절로 사라져요.', 'data-act="eg-hide"')}
+      ${egWall()}</div>`;
+  }
   if (!all.length && mineFilter !== 'x') {   // 질문도 남겨 둔 ! 발견도 없다(M12)
     return `<div class="col more">${pageHead('notes', '내 기록', mineTools(false))}
       ${composeHtml()}
@@ -5042,6 +5100,12 @@ const acts = {
   'fp-yes'(e, el) { pairUp(el.dataset.f, el.dataset.q); goPaired(el.dataset.q); },
   // 내 기록
   'open-q'(e, el) { openQ(el.dataset.id); },
+  'eg-q'(e, el) { egQSheet(el.dataset.id); },   // 처음 쓰는 사람의 예시 기록(화면에만)
+  'eg-f'(e, el) { egFSheet(el.dataset.id); },
+  'eg-note'() { egNoteSheet(); },
+  'eg-take'(e, el) { egTake(el.dataset.id); },
+  'eg-write'() { closeSheet(true); W = newDraft('', 'f'); CMP_OPEN = true; if (routeKey() === 'mine') { render(); const t = $('#wrTa'); if (t) t.focus({ preventScroll: true }); } else setHash('mine'); },
+  'eg-hide'() { FamilySample.hide('didako-note'); render(); toast(FamilySample.T.hidden); },
   'pair-find'(e, el) { setHash('mine/pair/' + el.dataset.id); },
   'mine-filter'(e, el) { mineFilter = el.dataset.v; render(); const b = $(`[data-act="mine-filter"][data-v="${mineFilter}"]`); if (b) b.focus({ preventScroll: true }); },
   'more-text'(e, el) { const t = el.previousElementSibling; if (t) t.classList.add('open'); el.remove(); },
@@ -5152,7 +5216,7 @@ function resetAll() {
   clearVineMoments();
   ls.del(K.vine); VN = normalizeVine({});
   ls.del(K.badges); B = { seen: [] };
-  ls.del(GUIDE_K); ls.del(K.session); ls.del(K.demo); ls.del(K.notes); ls.del(OPEN_K); me = null; D.start = ''; D.date = ''; D.sync = 'off'; D.syncAt = 0;
+  ls.del(GUIDE_K); ls.del('didako-note-sample-off'); ls.del(K.session); ls.del(K.demo); ls.del(K.notes); ls.del(OPEN_K); me = null; D.start = ''; D.date = ''; D.sync = 'off'; D.syncAt = 0;
   if (CIRCLE_REAL) { circleForget(); paintPlaces(); }
   N = { qs: [], fs: [], ex: [], cur: [], wk: [] }; W = newDraft('', 'q'); mineFilter = 'all'; searchQ = ''; P = { fid: '', sel: '' }; undoSnap = null; trailOpen.clear(); hideOpening(true);
   X = { id: '', step: 0, frame: 0, panel: true, dirty: false }; pendingSwap = null; startBack = 'explore'; srchBack = 'mine';
