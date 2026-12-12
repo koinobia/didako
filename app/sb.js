@@ -106,7 +106,8 @@ window.DidakoSb = (() => {
       if (res !== 'ok') throw fail('bad', 'Apple 로그인을 열지 못했어요.');
       return;
     }
-    const r = await (await instance()).auth.signInWithOAuth({ provider, options: nat ? { redirectTo: NA.redirectTo(), skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } } : { redirectTo: dest } });
+    const fq = b => window.FamilyAccounts ? window.FamilyAccounts.q(provider, b) : (b || {});   // 다른 계정을 더하는 중이면 지난번 계정으로 저절로 들어가지 않게(family-accounts.js)
+    const r = await (await instance()).auth.signInWithOAuth({ provider, options: nat ? { redirectTo: NA.redirectTo(), skipBrowserRedirect: true, queryParams: fq({ prompt: 'select_account' }) } : { redirectTo: dest, queryParams: fq() } });
     if (r.error) throw fail('bad', '로그인 화면을 열지 못했어요.');
     if (nat) {
       const res = await NA.open(r.data && r.data.url, dest);
@@ -116,7 +117,7 @@ window.DidakoSb = (() => {
   }
   async function signOut() {
     try { window.didakoPlace && window.didakoPlace.forget(); } catch (e) { /* 기억을 못 지워도 로그아웃한다 */ }   // 마지막으로 쓴 곳 기억(splash.js)도 지운다
-    try { await (await instance()).auth.signOut(); } catch (e) { /* 이 기기의 세션만 지우면 된다 */ }
+    try { await (await instance()).auth.signOut({ scope: 'local' }); } catch (e) { /* 이 기기의 세션만 지우면 된다(다른 기기의 같은 계정과 이 기기에 기억해 둔 다른 계정은 그대로) */ }
     try { localStorage.removeItem('didako-note-sb'); } catch (e) { /* 저장소를 못 쓰면 그대로 */ }
   }
   // 사용자 id를 그대로 기기에 두지 않고 SHA-256 앞 16자만 쓴다(노트의 sbHash와 같다)
