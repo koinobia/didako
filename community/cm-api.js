@@ -7,7 +7,8 @@ window.DidakoCm = (() => {
   const list = v => (Array.isArray(v) ? v : []);
   const rpc = (name, args) => window.DidakoSb.rpc(name, args);
   // 서버의 공동체 한 줄(mine의 list 한 칸) + 자세히(info, 있을 때만) + 기기에 있던 옛 모양(old) → 화면의 공동체 모양
-  function toGroup(row, info, old) {
+  // blocks: 내가 이 공동체에서 차단한 지체 번호들(서버 040). null이면 기기에 있던 것(old)을 그대로 둔다
+  function toGroup(row, info, old, blocks) {
     const r = row || {}, o = old || {}, i = info || null;
     const role = str(i ? i.role : r.role) === '모임장' ? 'leader' : 'member';
     // 사람과 신청: 자세히가 있으면 그것으로, 없으면 옛 것. members는 모임장을 뺀 이름, mids는 같은 순서의 사람 번호
@@ -17,12 +18,14 @@ window.DidakoCm = (() => {
       members = rest.map(m => str(m.name)); mids = rest.map(m => str(m.id));
       pending = list(i.asks).map(p => ({ name: str(p && p.name), id: str(p && p.id) }));
     }
+    const leaderRow = i ? list(i.members).find(m => m && str(m.role) === '모임장') : null;
     let invite = o.invite || null;
     if (i) invite = i.token ? { code: str(i.token), made: (Date.parse(str(i.expires)) || Date.now() + 7 * 86400000) - 7 * 86400000 } : null;
     const state = str(i ? i.state : r.state) || '열림';
     const g = {
       id: str(r.id || (i && i.id)), name: str(i ? i.name : r.name), role,
-      me: str(i ? i.me : r.me), leader: str(i ? i.lead : r.lead),
+      me: str(i ? i.me : r.me), leader: str(i ? i.lead : r.lead), leaderId: leaderRow ? str(leaderRow.id) : str(o.leaderId),
+      blocks: blocks ? list(blocks).map(str) : list(o.blocks).map(str),
       members, mids, pending, n: Number.isInteger(r.n) ? r.n : null,
       book: str(i ? i.book : r.book) || str(o.book), no: num(i ? i.no : r.no, num(o.no, 1)),
       ends: str(i ? i.endsOn : r.endsOn), church: '', invite,
@@ -130,6 +133,11 @@ window.DidakoCm = (() => {
     baseGuidesStatus: () => rpc('didako_base_guides_status', {}),
     basePrintList: () => rpc('didako_base_print_list', {}),
     basePrintSave: (bookId, info) => rpc('didako_base_print_save', { p_book: str(bookId), p_info: info }),
-    report: (id, reason, note) => rpc('didako_cm_report', { p_id: str(id), p_reason: str(reason), p_note: str(note) })
+    report: (id, reason, note) => rpc('didako_cm_report', { p_id: str(id), p_reason: str(reason), p_note: str(note) }),
+    // 지체 차단·신고(supabase/040). blocks는 서버에 040이 아직 없으면 null(차단 없음으로 본다)
+    block: (id, memberId) => rpc('didako_cm_block', { p_id: str(id), p_member: str(memberId) }),
+    unblock: (id, memberId) => rpc('didako_cm_unblock', { p_id: str(id), p_member: str(memberId) }),
+    blocks: id => rpc('didako_cm_blocks', { p_id: str(id) }).then(r => (Array.isArray(r) ? r.map(str) : []), () => null),
+    reportMember: (id, memberId, reason, note) => rpc('didako_cm_report_member', { p_id: str(id), p_member: str(memberId), p_reason: str(reason), p_note: str(note) })
   };
 })();
