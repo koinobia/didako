@@ -76,6 +76,9 @@ a.btn { text-decoration: none; }   /* 링크로 만든 단추(계정과 동기�
 .cm-manage .link { align-self: center; }
 .cm-rename { display: flex; gap: .4em; }
 .cm-prow { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: var(--touch); }   /* 지체 시트의 한 줄: 이름과 내보내기 */
+.cm-pn { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-2); min-width: 0; overflow-wrap: anywhere; }   /* 지체 시트: 이름(모임장 표시·차단 글이 한 줄에 안 들어가면 아래로) */
+.cm-pn small { flex-basis: 100%; }
+.cm-pa { display: flex; flex: none; gap: var(--sp-2); }   /* 신고·차단·내보내기 단추 */
 .cm-close { display: flex; justify-content: center; margin-top: .6em; }   /* 시트 맨 아래 [닫기] 글 단추(코이데 kc-panel의 link 닫기) */
 .cm-rename .field { flex: 1; min-width: 0; }
 .gr-off { opacity: .5; cursor: default; }   /* 잠긴 줄(교재 5권·지금 읽는 책): 잠긴 단추와 같은 흐림 */
@@ -1740,6 +1743,9 @@ const cmSave = () => { if (SB) { const h = ls.get(SBH); return h ? ls.set(SB_CAC
 const cmIn = () => CM.list.filter(g => !g.wait && g.state !== '닫음');   // 들어가 있는 공동체(승인을 기다리는 곳과 운영자가 닫은 곳은 뺀다. 데모에는 닫은 곳이 없다)
 const cmCur = () => cmIn().find(g => g.id === CM.cur) || cmIn()[0] || null;
 const cmCount = g => 1 + g.members.filter(n => n !== g.leader).length;   // 모임장까지 센 사람 수
+// 지체 차단(코이데 공동체와 같다). 차단 목록의 열쇠: 서버 모드는 지체 번호(mids·leaderId), 데모는 이름
+const cmKey = (g, n) => (n === g.leader ? g.leaderId : (g.mids || [])[g.members.indexOf(n)]) || n;
+const cmBlocked = (g, n) => !!g && (g.blocks || []).includes(cmKey(g, n));
 // 모임장이고 읽기만 상태가 아닌 지금 공동체(모임장 일을 하기 전에 거른다). 아니면 null
 const cmLeader = () => { const g = cmCur(); return g && g.role === 'leader' && g.canWrite !== false ? g : null; };
 // 공동체를 나간 뒤에는 내 공동체 목록으로, 모임장을 넘긴 뒤에는 더보기로 간다(주소가 바뀌며 알림이 지워지지 않게 이동한 뒤에 보인다)
@@ -4110,7 +4116,7 @@ function churchView() {
     </div><div>
       <div class="gl">함께하는 사람 · ${CM_PEOPLE}명까지</div><div class="gc">
         <div class="gr"><span class="gt"><b>${esc(room.leader)}</b></span><span class="kid lead">모임장</span></div>
-        ${members.map((name, i) => name === room.leader ? '' : `<div class="gr"><span class="gt"><b>${esc(name)}</b><span class="gd">함께하는 중</span></span><button class="btn ghost small" type="button" data-act="room-dc" data-i="${i}" aria-label="${esc(name)} 내보내기"${off}>내보내기</button></div>`).join('')}
+        ${members.map((name, i) => name === room.leader ? '' : `<div class="gr"><span class="gt"><b>${esc(cmBlocked(g, name) ? '차단한 지체' : name)}</b><span class="gd">함께하는 중</span></span><button class="btn ghost small" type="button" data-act="room-dc" data-i="${i}" aria-label="${esc(cmBlocked(g, name) ? '차단한 지체' : name)} 내보내기"${off}>내보내기</button></div>`).join('')}
       </div>
     </div></div>
     <p class="soft">${ic('lock')} 이름만 보여요. 각자의 생각과 기록은 그 사람 기기에만 있어서 모임장도 볼 수 없어요.</p>`;
@@ -5604,12 +5610,45 @@ const acts = {
   'cm-join-demo'() { if (cmFull()) { toast(`한 사람은 ${CM_MAX}곳까지 함께할 수 있어요.`); return; } location.hash = '#start/join'; },
   'cm-cancel'() { CM.list = CM.list.filter(g => !g.wait); cmSave(); route(false); toast('들어오기 신청을 취소했어요.'); },
   'cm-people'() {
-    const { leader } = DATA.rooms.mine, { me } = cmCur(), canKick = !!cmLeader();   // 내보내기는 모임장만(읽기만 하는 때는 뺀다)
-    const name = n => `${esc(n)}${n === me ? '(나)' : ''}`;
-    openSheet(careHead(`지체 ${cmCount(cmCur())}명`) + `<div>${name(leader)} <span class="kid lead">모임장</span></div>
-      ${(canKick ? myRoom().members.map((n, i) => [n, i]) : myRoom().members.map(n => [n, -1])).filter(([n]) => n !== leader).map(([n, i]) => `<div class="cm-prow">${name(n)}${canKick && n !== me ? `<button class="btn ghost small" type="button" data-act="room-dc" data-i="${i}" aria-label="${esc(n)} 내보내기">내보내기</button>` : ''}</div>`).join('')}
+    const g = cmCur(), { leader } = DATA.rooms.mine, { me } = g, canKick = !!cmLeader();   // 내보내기는 모임장만(읽기만 하는 때는 뺀다)
+    const row = (n, i, lead) => {
+      const blocked = cmBlocked(g, n), mine = n === me;
+      const acts = mine ? '' : blocked ? `<button class="btn ghost small" type="button" data-act="cm-punblock" data-n="${esc(n)}" aria-label="${esc(n)} 차단 풀기">차단 풀기</button>`
+        : `<button class="btn ghost small" type="button" data-act="cm-preport" data-n="${esc(n)}" aria-label="${esc(n)} 신고">신고</button><button class="btn ghost small" type="button" data-act="cm-pblock" data-n="${esc(n)}" aria-label="${esc(n)} 차단">차단</button>`;
+      const kick = !lead && canKick && !mine ? `<button class="btn ghost small" type="button" data-act="room-dc" data-i="${i}" aria-label="${esc(n)} 내보내기">내보내기</button>` : '';
+      return `<div class="cm-prow"><span class="cm-pn">${esc(n)}${mine ? '(나)' : ''}${lead ? ' <span class="kid lead">모임장</span>' : ''}${blocked ? '<small class="hint">차단했어요</small>' : ''}</span><span class="cm-pa">${acts}${kick}</span></div>`;
+    };
+    openSheet(careHead(`지체 ${cmCount(cmCur())}명`) + row(leader, -1, true)
+      + myRoom().members.map((n, i) => [n, i]).filter(([n]) => n !== leader).map(([n, i]) => row(n, i, false)).join('') + `
       <p class="hint">이름만 보여요. 서로 얼마나 썼는지는 보이지 않아요.</p>
       <div class="cm-close"><button class="link" type="button" data-act="pop-close" data-focus>닫기</button></div>`);
+  },
+  // 지체 신고·차단. 시트는 데모와 실제 서버가 같이 쓰고, 끝내는 동작(-do)만 실제 서버(SB)가 아래에서 바꾼다
+  'cm-preport'(e, el) {
+    const n = el.dataset.n; if (!n) return;
+    openSheet(careHead(`${esc(n)} 님 신고하기`) + `<label class="f" for="cmPrReason">신고 이유</label>
+      <select class="field" id="cmPrReason">${CM_REASONS.map(x => `<option value="${x}">${x}</option>`).join('')}</select>
+      <label class="f" for="cmPrNote">짧은 글 (선택)</label>
+      <textarea class="field" id="cmPrNote" maxlength="200" rows="4"></textarea>
+      <p class="hint">신고한 사람은 알려지지 않아요. 운영자가 살펴봐요.</p>
+      <div class="set-btns"><button class="btn" type="button" data-act="cm-preport-do" data-n="${esc(n)}">보내기</button><button class="btn ghost" type="button" data-act="cm-people" data-focus>취소</button></div>`);
+  },
+  'cm-preport-do'() { acts['cm-people'](); toast('데모에서는 신고를 보내지 않아요.'); },
+  'cm-pblock'(e, el) {
+    const n = el.dataset.n; if (!n) return;
+    openSheet(careHead(`${esc(n)} 님을 차단할까요?`) + `<p>차단하면 이 지체를 내 화면에서 가려요.</p>
+      <p class="hint">차단한 것은 그 지체에게 알려지지 않고, 지체 목록에서 언제든 풀 수 있어요.</p>
+      <div class="set-btns"><button class="btn ghost" type="button" data-act="cm-people" data-focus>그만두기</button><button class="btn danger" type="button" data-act="cm-pblock-do" data-n="${esc(n)}">차단하기</button></div>`);
+  },
+  'cm-pblock-do'(e, el) {
+    const g = cmCur(), n = el.dataset.n; if (!g || !n || n === g.me) return;
+    if (!cmBlocked(g, n)) g.blocks = (g.blocks || []).concat(cmKey(g, n));
+    cmSave(); acts['cm-people'](); toast(`${n} 님을 차단했어요.`);
+  },
+  'cm-punblock'(e, el) {
+    const g = cmCur(), n = el.dataset.n; if (!g || !n) return;
+    const k = cmKey(g, n); g.blocks = (g.blocks || []).filter(x => x !== k);
+    cmSave(); acts['cm-people'](); toast('차단을 풀었어요.');
   },
   // 신고·나가기(더보기 이 공동체 카드)와 공동체 관리(이름 바꾸기·모임장 넘기기·끝맺기). 시트는 데모와 실제 서버가 같이 쓰고, 끝내는 동작(-do)만 실제 서버(SB)가 아래에서 바꾼다
   'cm-report'() {
@@ -6504,8 +6543,8 @@ function sbRefresh(force) {
       const cur = want || (open.some(g => g.id === CM.cur) ? CM.cur : open[0] ? open[0].id : '');
       if (cur) {
         try {
-          const info = await DidakoCm.info(cur);
-          list = list.map(g => (g.id === cur ? DidakoCm.toGroup(rows.find(r => String(r.id) === cur), info, g) : g));
+          const info = await DidakoCm.info(cur), blocks = await DidakoCm.blocks(cur);   // blocks: 서버에 040이 아직 없으면 null(기기에 있던 것을 둔다)
+          list = list.map(g => (g.id === cur ? DidakoCm.toGroup(rows.find(r => String(r.id) === cur), info, g, blocks) : g));
         } catch (e) { if (e.code === 'login' || e.code === 'net') throw e; /* 볼 수 없게 된 곳은 목록 답 그대로 둔다 */ }
       }
       CM = { cur, list, open: m.open !== false, places: Number.isInteger(m.places) ? m.places : CM_MAX };
@@ -6924,6 +6963,23 @@ if (SB) {
       const g = cmCur(); if (!g || g.state === '닫음') return;
       await DidakoCm.report(g.id, $('#cmRepReason').value, $('#cmRepNote').value);
       closeSheet(); toast('신고를 받았어요. 운영자가 살펴볼게요.');
+    }),
+    'cm-preport-do': sbAct(async (e, el) => {
+      const g = cmCur(), n = el.dataset.n; if (!g || g.state === '닫음' || !n) return;
+      await DidakoCm.reportMember(g.id, cmKey(g, n), $('#cmPrReason').value, $('#cmPrNote').value);
+      demoActs['cm-people'](); toast('신고를 받았어요. 운영자가 살펴볼게요.');
+    }),
+    'cm-pblock-do': sbAct(async (e, el) => {
+      const g = cmCur(), n = el.dataset.n; if (!g || !n || n === g.me) return;
+      await DidakoCm.block(g.id, cmKey(g, n));
+      g.blocks = (await DidakoCm.blocks(g.id)) || (g.blocks || []).concat(cmKey(g, n));
+      cmSave(); demoActs['cm-people'](); toast(`${n} 님을 차단했어요.`);
+    }),
+    'cm-punblock': sbAct(async (e, el) => {
+      const g = cmCur(), n = el.dataset.n; if (!g || !n) return;
+      await DidakoCm.unblock(g.id, cmKey(g, n));
+      g.blocks = (await DidakoCm.blocks(g.id)) || (g.blocks || []).filter(x => x !== cmKey(g, n));
+      cmSave(); demoActs['cm-people'](); toast('차단을 풀었어요.');
     }),
     'cm-leave-do': sbAct(async () => {
       const g = cmCur(); if (!g) return;
