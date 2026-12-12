@@ -22,6 +22,7 @@
 <script src="family-flow.js"></script>
 <script src="family-support.js"></script>
 <script src="family-native-auth.js"></script>
+<script src="family-accounts.js"></script>
 <script src="family-push-account.js"></script>
 <script>
 // 저장된 화면 설정을 그림이 그려지기 전에 먼저 입힌다(밝은 화면이 잠깐 번쩍이지 않게). 읽을 수 없으면 기기 설정을 따른다
@@ -1736,6 +1737,8 @@ const SEARCH_IC = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" s
 const ic = (n, c) => `<svg class="ic ${c || ''}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const root = document.documentElement;
 const BUBBLE = '<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9 2.2c-4.1 0-7.4 2.6-7.4 5.8 0 2.1 1.4 3.9 3.5 4.9l-.8 2.9c-.1.3.2.5.4.3l3.4-2.3h.9c4.1 0 7.4-2.6 7.4-5.8S13.1 2.2 9 2.2z"/></svg>';
+// 계정 빠르게 바꾸기(2026-12-12, 공용 family-accounts.js): 노트·공동체와 같은 목록을 계정과 동기화·첫 화면에서 보인다. 데모는 지어낸 계정만
+if (window.FamilyAccounts) FamilyAccounts.init({ app: 'didako', url: CFG.SUPABASE_URL, key: CFG.SUPABASE_KEY, logos: Object.assign({ kakao: BUBBLE }, (window.DidakoSb && window.DidakoSb.logos) || {}), toast: m => toast(m), card: 'card', label: 'mlabel', login: '../note/', demo: !(LIVE && CHURCH_ON) });
 
 // ── 저장 자리 ──
 // 화면 설정(화면 모드·색 테마·디자인·큰 글씨)은 한 자리에만 적는다. 데모 설정과 쓴 글은 따로 둔다
@@ -3087,6 +3090,7 @@ function liveWelcome() {
         <h1 class="wl-name">디다코</h1>
         <p class="wl-tag">말씀을 함께 읽고<br>나누고 간직해요</p>
       </section>
+      ${window.FamilyAccounts ? FamilyAccounts.loginCard() : ''}
       <section class="wl-act card">
         ${liveLoginButtons(busy)}
         <p class="hint wl-once">${busy ? '잠시만 기다려 주세요. 몇 초 걸려요.' : '처음 한 번만 로그인하면 돼요.<br>초대 링크를 받았다면 그 링크로 열어 주세요.'}</p>
@@ -3293,7 +3297,7 @@ function accountView() {
   const card = L === null ? '<section class="card"><p class="mlabel">로그인 계정</p><p class="hint">불러오는 중…</p></section>'
     : L.length ? `<section class="card"><p class="mlabel">로그인 계정</p>${L.map(k => `<div class="acct-li"><span class="acct-logo">${logos[k] || ''}</span><b>${esc(SB_NAME[k] || k)}</b></div>`).join('')}</section>` : '';
   return `<div class="feedback-page acct-page"><a class="back-link" href="#more">${ic('back')}<span>더보기</span></a>
-    <div class="page-top" style="margin-top:8px"><h1>계정과 동기화</h1></div>${card}
+    <div class="page-top" style="margin-top:8px"><h1>계정과 동기화</h1></div>${window.FamilyAccounts ? FamilyAccounts.card() : ''}${card}
     <section class="card"><p class="mlabel">동기화</p><p><b>${syncInfo().on ? '연결됨' : '꺼짐'}</b>${esc(syncInfo().at)}</p>
       <p class="hint">${syncInfo().on ? '기록은 암호화되기 때문에 운영자도 볼 수 없어요. 교회 기록도 노트와 같은 비밀번호로 함께 동기화해요.' : '켜면 기기를 바꿔도 기록이 이어져요. 교회 기록도 노트에서 켜면 함께 동기화해요.'}</p>
       <a class="btn ghost wide" style="margin-top:14px" href="../note/#/more/sync">디다코 노트에서 켜고 끄기 ›</a></section>
