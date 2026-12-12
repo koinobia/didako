@@ -1417,6 +1417,7 @@ html.kg-on .topbar, html.kg-on .tabs { transform: none !important; }
 .tg-tip { display: flex; align-items: center; gap: 12px; margin: 10px 0 8px; padding: .75em .9em; border-radius: 14px; background: var(--accent-soft); color: var(--ink); }   /* 처음이세요? 띠: 코이데와 같은 모양(2026-11-20) */
 .tg-tip p { margin: 0; flex: 1; font-size: .86em; line-height: 1.55; word-break: keep-all; }
 .tg-tip b { color: var(--accent); margin-right: .4em; }
+.tg-tip a { color: var(--accent); font-weight: 600; }   /* 띠 안 사용 안내서(PDF) 링크: 코이데와 같다(2026-12-12) */
 .tg-tip .btn { flex: none; }
 @media (max-width: 420px) { .tg-tip { flex-direction: column; align-items: stretch; } .tg-tip .btn { align-self: flex-end; } }
 .fq { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 8px 0; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; font: 700 1rem var(--f-body); color: var(--ink); cursor: pointer; }
@@ -3394,6 +3395,11 @@ const STAFF_TIPS = {
   admin: [() => D.role === 'admin', '우리 부서 전체를 꾸리는 곳이에요. 할 일과 편성, 사람·앱과 요청·설정이 있어요. 한 해 개편은 연도 개편에서 미리 예약해요. 앱을 쓰는 사람의 기록은 보이지 않아요.'],
   'church-admin': [() => D.role === 'admin', '교회 전체 화면이에요. 앱 상태와 변경 기록을 보고, 교회 관리자와 부서를 정해요. 앱을 쓰는 사람의 기록은 보이지 않아요.']
 };
+// 사용 안내서(PDF): 관리 화면(부서 관리·교회 전체)을 처음 열 때 띠에서, 그 뒤로는 '앱과 요청'의 한 줄에서 연다. 코이데와 같다(2026-12-12)
+// 아이폰 앱(capacitor://)은 PDF를 앱 안에 넣지 않고, 새 창 링크는 사파리로 열리므로 공개 웹 주소로 연다
+const manualUrl = () => location.protocol === 'capacitor:' ? webBase().replace(/[^/]*$/, '') + 'manual.pdf' : 'manual.pdf';
+const MANUAL_TIPS = ['admin', 'church-admin'];
+const manualRow = () => `<div class="ad-fold"><a class="ad-mrow" style="text-decoration:none" href="${manualUrl()}" target="_blank" rel="noopener"><span class="ad-t"><b>사용 안내서</b><small>그림과 함께 보는 디다코 교회 사용법(PDF)</small></span><span class="ad-chev" style="transform:rotate(-90deg)" aria-hidden="true">${ic('chev')}</span></a></div>`;
 const tipsKey = () => 'didako-tips:' + (ls.get('didako-note-owner') || '');
 const tipsSeen = () => { try { return JSON.parse(ls.get(tipsKey()) || '{}'); } catch (e) { return {}; } };
 function placeStaffTip(v) {
@@ -3402,7 +3408,8 @@ function placeStaffTip(v) {
   if (window.DidakoGuide && DidakoGuide.running()) return;
   const view = $('#view'), top = $('.page-top', view);
   if (!top || $('.card.calm', view) && !$('.more-grid, .two-col, .sf-stat, .gc', view)) return;   // 맡은 사람이 아니라 안내만 있는 화면에는 띄우지 않는다
-  const html = `<aside class="tg-tip" role="note"><p><b>처음이세요?</b>${esc(t[1])}</p><button class="btn small ghost" type="button" data-act="tipok" data-v="${v}">알겠어요</button></aside>`;
+  const more = MANUAL_TIPS.includes(v) ? ` 처음이라면 <a href="${manualUrl()}" target="_blank" rel="noopener">사용 안내서(PDF)</a>를 먼저 보세요. 앱과 요청에서 다시 열 수 있어요.` : '';
+  const html = `<aside class="tg-tip" role="note"><p><b>처음이세요?</b>${esc(t[1])}${more}</p><button class="btn small ghost" type="button" data-act="tipok" data-v="${v}">알겠어요</button></aside>`;
   top.insertAdjacentHTML('afterend', html);
 }
 const feedbackState = { kind:'이랬으면', named:false, text:'' };
@@ -4564,7 +4571,8 @@ function adminView() {
       appBad ? '' : appRow(),
       privN ? '' : adFold('privacy', '개인정보 요청', ADL ? adlPrivacySum() : adLater() ? `떠난 가정 ${adLater()}곳 · 1년이 되면 올라와요` : '지울 기록이 없어요', ADL ? adlPrivacyBody : adPrivacyBody, '', privTip),
       adFold('changes', '변경 기록', '', ADL ? adlChangesBody : adChangesBody),
-      fbN ? '' : adFold('feedback', '의견함', ADL ? adlFeedbackSum() : a.feedback.length ? `받은 의견 ${a.feedback.length}` : '아직 없어요', ADL ? adlFeedbackBody : adFeedbackBody)
+      fbN ? '' : adFold('feedback', '의견함', ADL ? adlFeedbackSum() : a.feedback.length ? `받은 의견 ${a.feedback.length}` : '아직 없어요', ADL ? adlFeedbackBody : adFeedbackBody),
+      manualRow()
     ].filter(Boolean),
     set: [
       adFold('group', '소그룹 이름', esc(d.group), adGroupBody),
@@ -4744,7 +4752,8 @@ function churchAdminView() {
   const rows = {
     ops: [
       adFold('capp', '앱 상태', ADL ? adlCAppSum() : esc(`모두 괜찮아요 · 화면 ${a.app.version}`), ADL ? adlCAppBody : adCAppBody, ADL ? adlCAppDot() : '<i class="ad-dot" aria-hidden="true"></i>'),
-      adFold('cchg', '변경 기록', '모든 부서', ADL ? adlCChangesBody : adChangesBody)
+      adFold('cchg', '변경 기록', '모든 부서', ADL ? adlCChangesBody : adChangesBody),
+      manualRow()
     ],
     people: [
       adFold('cadmins', '교회 관리자', nAdm < 2 ? '한 명뿐이에요, 한 명 더 정해 주세요' : esc(a.churchAdmins.map(x => x.name).join(' · ')), ADL ? adlChurchAdminBody : adChurchAdminBody, `<i class="ad-dot${nAdm < 2 ? ' bad' : ''}" aria-hidden="true"></i>`)
