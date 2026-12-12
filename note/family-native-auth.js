@@ -14,6 +14,10 @@
    받은 Apple 신분증(identity token)을 Supabase `signInWithIdToken`에 넘긴 뒤 화면을 다시 연다. 이 방식은 Apple 비밀 열쇠(6개월마다 바꿔야 하는 것)가 필요 없다.
      const res = NA.appleUses() ? await NA.apple(client, dest) : 'fail';   // res: 'ok'(곧 화면이 다시 열린다) · 'cancel' · 'fail'
    웹(사파리·홈 화면 앱)에서는 Apple 로그인을 열 수 없어서 로그인 단추 목록에서 뺀다: `NA.visible(목록)`. 이미 있는 계정에 Apple을 더하는 일(linkIdentity)도 앱 안에서는 못 해서 더하기 목록에서 뺀다.
+   계정 탈퇴 때 Apple 연결 끊기(2026-12-12, 앱스토어 심사 5.1.1(v)): Apple로 로그인한 계정을 탈퇴하면 Apple 쪽 "이 앱에 로그인 허락"도 끊어야 한다. 끊으려면 서버(Edge Function apple-revoke)가 Apple 열쇠로 일해야 해서,
+   탈퇴 직전에 Apple 확인 창을 한 번 더 열어 "허락 코드"를 받아 두고(NA.appleCode), 계정이 지워진 뒤 서버 함수에 넘긴다(NA.appleRevoke). 함수나 열쇠가 아직 없으면 조용히 건너뛰고 탈퇴는 그대로 된다.
+     if (NA.appleAccount()) { const c = await NA.appleCode(); }   // c: { code } 또는 { error: 'cancel'|'fail' }
+     …계정 삭제…   await NA.appleRevoke(code)
    다른 앱(코이데)이 쓸 때는 페이지에서 window.FAMILY_APP_SCHEME = 'koide', window.FAMILY_AUTH_RETURN = '<코이데 다리 페이지 주소>'처럼 먼저 정한다. */
 (function () {
   var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.familyAuth;
@@ -78,25 +82,64 @@
     return out.length ? out : ['kakao'];
   }
   function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  // Apple 확인 창을 열고 답을 받는다. 답: { id, token, code } 또는 { error: 'cancel'|'fail' }. nonce는 raw를 SHA-256한 값(로그인 신분증 확인용)
+  async function appleAsk() {
+    var raw = hex(crypto.getRandomValues(new Uint8Array(32)));
+    var hashed = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw)));
+    var r = await new Promise(function (resolve) {
+      var id = ++aSeq;
+      aWait[id] = resolve;
+      try { ha.postMessage({ id: id, nonce: hashed }); } catch (e) { delete aWait[id]; return resolve({ error: 'fail' }); }
+      setTimeout(function () { if (aWait[id]) { delete aWait[id]; resolve({ error: 'fail' }); } }, 300000);
+    });
+    return { r: r, raw: raw };
+  }
   // client: Supabase 로그인 도구(createClient 결과). dest: 로그인이 끝난 뒤 다시 열 웹 주소
   async function apple(client, dest) {
     if (!ha || !client || !dest) return 'fail';
     try {
-      var raw = hex(crypto.getRandomValues(new Uint8Array(32)));
-      var hashed = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw)));
-      var r = await new Promise(function (resolve) {
-        var id = ++aSeq;
-        aWait[id] = resolve;
-        try { ha.postMessage({ id: id, nonce: hashed }); } catch (e) { delete aWait[id]; return resolve({ error: 'fail' }); }
-        setTimeout(function () { if (aWait[id]) { delete aWait[id]; resolve({ error: 'fail' }); } }, 300000);
-      });
+      var a = await appleAsk(), r = a.r;
       if (r && r.error === 'cancel') return 'cancel';
       if (!r || !r.token) return 'fail';
-      var s = await client.auth.signInWithIdToken({ provider: 'apple', token: r.token, nonce: raw });
+      var s = await client.auth.signInWithIdToken({ provider: 'apple', token: r.token, nonce: a.raw });
       if (s && s.error) return 'fail';
       location.replace(dest);
       return 'ok';
     } catch (e) { return 'fail'; }
+  }
+
+  // ── 계정 탈퇴 때 Apple 연결 끊기 ──
+  // 지금 이 기기에 로그인된 계정이 Apple로 로그인한 계정인지(앱 안일 때만 true). 세션은 세 화면이 함께 쓰는 자리(didako-note-sb)에서 읽는다
+  function appleAccount() {
+    if (!ha) return false;
+    try {
+      var u = (JSON.parse(localStorage.getItem('didako-note-sb') || 'null') || {}).user || {}, md = u.app_metadata || {};
+      var ids = (u.identities || []).map(function (i) { return i.provider; }).concat(md.providers || [], md.provider || []);
+      return ids.indexOf('apple') >= 0;
+    } catch (e) { return false; }
+  }
+  // 탈퇴 직전에 Apple 확인 창을 한 번 더 열어 허락 코드를 받는다. 코드는 한 번만 쓰이고 몇 분 뒤 만료되니 바로 쓴다. 답: { code } 또는 { error: 'cancel'|'fail' }
+  async function appleCode() {
+    if (!ha) return { error: 'fail' };
+    try {
+      var r = (await appleAsk()).r;
+      if (r && r.error === 'cancel') return { error: 'cancel' };
+      return r && r.code ? { code: String(r.code) } : { error: 'fail' };
+    } catch (e) { return { error: 'fail' }; }
+  }
+  // 계정이 지워진 뒤 서버 함수(apple-revoke)에 코드를 넘겨 Apple 연결을 끊는다. 서버에 열쇠가 아직 없거나 통신이 안 돼도 조용히 false(탈퇴는 이미 끝났다)
+  async function appleRevoke(code, app) {
+    var C = window.DIDAKO_CONFIG || {};
+    if (!code || !C.SUPABASE_URL || !C.SUPABASE_KEY) return false;
+    var ctl = new AbortController(), stop = setTimeout(function () { ctl.abort(); }, 10000);
+    try {
+      var res = await fetch(String(C.SUPABASE_URL).replace(/\/+$/, '') + '/functions/v1/apple-revoke', {
+        method: 'POST', signal: ctl.signal, headers: { apikey: C.SUPABASE_KEY, 'content-type': 'text/plain' },
+        body: JSON.stringify({ code: code, app: app || window.FAMILY_APP_SCHEME || 'didako' })
+      });
+      var j = await res.json().catch(function () { return {}; });
+      return !!(j && j.ok && j.revoked);
+    } catch (e) { return false; } finally { clearTimeout(stop); }
   }
   // 앱(Swift)이 Apple 로그인 창이 닫힐 때 부른다. r = { id, token } 또는 { id, error: 'cancel'|'fail' }
   function appleDone(r) {
@@ -106,5 +149,5 @@
     w(r);
   }
 
-  window.FamilyNativeAuth = { uses: uses, redirectTo: redirectTo, open: open, done: done, appleUses: appleUses, visible: visible, apple: apple, appleDone: appleDone };
+  window.FamilyNativeAuth = { uses: uses, redirectTo: redirectTo, open: open, done: done, appleUses: appleUses, visible: visible, apple: apple, appleDone: appleDone, appleAccount: appleAccount, appleCode: appleCode, appleRevoke: appleRevoke };
 })();
