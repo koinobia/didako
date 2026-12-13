@@ -3321,6 +3321,8 @@ function acctDelView() {
     <div class="tip-line"><p class="mlabel">삭제되는 것</p>${DidakoTip.btn('공동체의 모임장은 가장 먼저 들어온 분께 넘어가고, 마지막 사람이면 공동체도 지워져요. 관리자 화면의 변경 기록에는 탈퇴 한 줄이 남아요(기록 내용은 없어요).', '삭제되는 것')}</div>
     <ul class="erase-steps">${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
     <p class="hint" style="margin-bottom:.2em">지우기 전에 기록을 파일로 저장해 둘 수 있어요.</p><p class="rec-line" style="margin:0 0 1em"><a class="quiet-link" href="../note/#/more/sync">디다코 노트에서 기록 저장하기</a></p>
+    <div class="tip-line"><label class="mlabel" for="ad-why">${D2.whyLabel}</label>${DidakoTip.btn(D2.whyTip, D2.whyLabel)}</div>
+    <select id="ad-why" class="field">${D2.whyOptions(A.why)}</select>
     <label class="mlabel" for="ad-t">확인하려면 "탈퇴"라고 써 주세요</label>
     <input id="ad-t" class="field" maxlength="10" placeholder="탈퇴" autocomplete="off" value="${esc(A.typed || '')}">
     ${A.err ? `<p class="hint warn-text" role="alert">${esc(A.err)}</p>` : ''}
@@ -7333,11 +7335,12 @@ if (LIVE) {
     'acct-del-go': lvRun(async () => {
       const A = ACCT.ad; if (!A || A.busy || A.step !== 'ask') return;
       const t = $('#ad-t'); A.typed = t ? t.value : A.typed || '';
+      const wy = $('#ad-why'); A.why = wy ? wy.value : A.why || '';
       if (A.typed !== '탈퇴') { A.err = '확인하려면 칸에 "탈퇴"라고 정확히 써 주세요.'; return route(false); }
       A.err = ''; A.busy = true; route(false);
       const SB = window.DidakoSb; let h = '';
       try { const se = await SB.session(); if (se && se.user) h = await SB.hash(se.user.id); } catch (e) { /* 계정을 몰라도 탈퇴는 한다 */ }
-      try { await window.DidakoAcctDel.run(SB.rpc, '탈퇴'); }
+      try { await window.DidakoAcctDel.run(SB.rpc, '탈퇴', A.why); }
       catch (e) { A.busy = false; A.err = (e && e.message) || '서버가 답하지 않아요. 잠시 뒤 다시 해 주세요.'; return route(false); }
       acctDelCleanup(h); ACCT.ad = null; ACCT.ids = undefined;
       await liveLogout(true);
