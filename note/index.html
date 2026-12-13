@@ -30,6 +30,7 @@
 <script src="family-support.js"></script>
 <script src="family-native-auth.js"></script>
 <script src="family-accounts.js"></script>
+<script src="family-notice.js"></script>
 <script src="account-delete.js"></script>
 <script>
 // 저장된 화면 설정을 그림이 그려지기 전에 먼저 입힌다(밝은 화면이 잠깐 번쩍이지 않게). 읽을 수 없으면 기기 설정을 따른다
@@ -2116,6 +2117,7 @@ function viewMore() {
       <a class="gr" href="#/more/about"><span class="gt"><b>디다코 소개</b></span><span class="ch" aria-hidden="true">›</span></a>
       <a class="gr" href="#/more/guide"><span class="gt"><b>사용법</b></span><span class="ch" aria-hidden="true">›</span></a>
       <a class="gr" href="#/more/feedback"><span class="gt"><b>의견 보내기</b></span><span class="ch" aria-hidden="true">›</span></a>
+      <button class="gr" type="button" data-fn-open><span class="gt"><b>공지와 문의</b></span><span class="ch" aria-hidden="true">›</span></button>
       ${FamilySupport.hidden() ? '' : `<a class="gr" href="#/more/support"><span class="gt"><b>${FamilySupport.rowName()}</b></span><span class="ch" aria-hidden="true">›</span></a>`}
     </div>`;
   return `<div class="col more">${pageHead('', '더보기')}
@@ -5510,6 +5512,8 @@ const SB_LOGO = {
 };
 // 계정 빠르게 바꾸기(2026-12-12, 공용 family-accounts.js): 이 기기에서 로그인한 계정을 기억해 두고 계정과 동기화·시작 화면에서 바로 바꾼다. 교회·공동체와 같은 목록이다. 데모는 지어낸 계정만
 if (window.FamilyAccounts) FamilyAccounts.init({ app: 'didako', url: CFG.SUPABASE_URL, key: CFG.SUPABASE_KEY, logos: Object.assign({ kakao: BUBBLE }, SB_LOGO), toast: m => toast(m), card: 'sc', label: 'sl', lcard: 'card', login: './', demo: !(LIVE && sbMode()) });
+// 공지·문의·업데이트 안내(2026-12-13, 공용 family-notice.js): 운영자가 띄운 공지와 문의 답을 맨 위 띠로 보이고, 더보기 › 공지와 문의에서 문의를 보낸다. 데모는 지어낸 글만
+if (window.FamilyNotice) FamilyNotice.init({ app: 'didako', place: 'note', url: CFG.SUPABASE_URL, key: CFG.SUPABASE_KEY, toast: m => toast(m), demo: !(LIVE && sbMode()) });
 // 로그인 화면으로 보내기: 돌아와서 이어 갈 일(after)과 새 길 표시를 적어 둔다. 돌아오는 주소는 지금 열린 노트 주소
 async function sbOauth(provider, after) {
   if (!['kakao', 'google', 'apple'].includes(provider)) throw { code: 'bad', message: '로그인 방법을 고를 수 없어요.' };
