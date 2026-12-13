@@ -20,6 +20,7 @@
 <script src="family-back.js" data-spaces="app community note"></script>
 <script src="family-tap.js"></script>
 <script src="config.js"></script>
+<script src="family-flags.js"></script>
 <script src="widget-bridge.js"></script>
 <script src="info-tip.js"></script>
 <script src="family-push.js"></script>
@@ -2194,14 +2195,14 @@ function viewFeedback() {
   return colWrap(`${back}
     <div class="sm" style="margin-top:10px">디다코를 함께 만들어요</div>
     <h1 class="fsh-title" style="margin-top:2px">의견 보내기${DidakoTip.btn('디다코를 만드는 사람이 읽어요. 답장은 따로 오지 않아요.', '의견 보내기')}</h1>
-    <div class="sc" style="margin-top:16px;display:flex;flex-direction:column;gap:12px">
+    ${window.FamilyFlags && FamilyFlags.off('feedback') ? `<div class="sc" style="margin-top:16px"><p class="sm" style="margin:0">${esc(FamilyFlags.msg('feedback'))}</p></div>` : `<div class="sc" style="margin-top:16px;display:flex;flex-direction:column;gap:12px">
       <div class="seg" role="radiogroup" aria-label="의견 종류">${FB_KINDS.map(k => `<button type="button" class="${fb.kind === k ? 'on' : ''}" role="radio" aria-checked="${fb.kind === k}" data-act="fbkind" data-v="${k}">${k}</button>`).join('')}</div>
       <p class="sm warn">내 질문과 발견은 여기 쓰지 말아 주세요.</p>
       <textarea class="ta" id="fbT" rows="6" maxlength="500" placeholder="불편한 점, 바라는 점, 고마운 점 무엇이든 좋아요." aria-label="의견">${esc(fb.text)}</textarea>
       <p class="sm" style="margin:0;text-align:right"><span id="fbN">${[...fb.text].length}</span>/500</p>
       <div class="set-row" style="margin-top:0"><span><b>이름 밝히기</b><span class="sm">끄면 누가 보냈는지 남기지 않아요.</span></span><button class="switch${fb.named ? ' on' : ''}" type="button" role="switch" aria-checked="${fb.named}" aria-label="이름 밝히기" data-act="fbnamed"><span></span></button></div>
       <button class="btn wide" type="button" data-act="fbsend">보내기</button>
-    </div>`);
+    </div>`}`);
 }
 // 동기화(M8g 꺼짐 · M8f 켜짐): 데모라 실제 잠금은 없다
 function viewSync() {
@@ -5148,7 +5149,7 @@ const acts = {
   },
   fbkind(e, el) { fb.kind = el.dataset.v; $$('[data-act="fbkind"]').forEach(b => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }); },
   fbnamed(e, el) { fb.named = !fb.named; el.classList.toggle('on', fb.named); el.setAttribute('aria-checked', String(fb.named)); },
-  fbsend() { if (!($('#fbT').value || '').trim()) { toast('보낼 내용을 적어 주세요'); return; } toast('데모라 보내지 않아요'); },   // 데모: 실제로 보내지 않는다
+  fbsend() { if (window.FamilyFlags && FamilyFlags.off('feedback')) { toast(FamilyFlags.msg('feedback')); return; } if (!($('#fbT').value || '').trim()) { toast('보낼 내용을 적어 주세요'); return; } toast('데모라 보내지 않아요'); },   // 데모: 실제로 보내지 않는다
   // 동기화: 켜기 → 비밀번호 정하기 → 복구용 낱말 → 켜짐
   'keep-start'() {
     formSheet(FV.createTitle, FV.createBody,
@@ -5461,6 +5462,8 @@ function usageNote(key) {
 }
 // 노트 보관함 요청 셋(noteGet · notePut · noteKeys). 예전 길이면 noteApi 그대로, 새 길이면 Supabase 표·함수로 같은 모양의 답을 돌려준다. force는 길을 정해 부를 때만(옮기기)
 async function vaultApi(action, data, force) {
+  // 운영자 사이트 [기능]에서 동기화를 끈 때(family-flags.js, 2026-12-13): 보관함에 맡기지도 받아 오지도 않는다. 기록은 이 기기에 그대로 있다
+  if (window.FamilyFlags && FamilyFlags.off('sync')) throw { message: FamilyFlags.msg('sync') };
   if ((force || vaultBackend()) !== 'supabase') return noteApi(action, data);
   data = data || {};
   if (action === 'noteGet') {
@@ -5814,6 +5817,7 @@ function scheduleSync() {
 async function syncLive(fromForm = false) {
   if (vaultBusy && !fromForm) { syncAgain = true; return; }
   if (!LIVE || !liveReady || !V.on || !me || !ls.get(LK)) return;
+  if (window.FamilyFlags && FamilyFlags.off('sync')) { syncStatus = FamilyFlags.msg('sync'); paintSyncStatus(); return false; }   // 끈 동안은 조용히 쉰다(알림 글을 거듭 띄우지 않는다)
   if (syncing) { syncAgain = true; return; }
   clearTimeout(syncTimer); syncing = true; syncAgain = false;
   syncWait = new Promise(resolve => { syncFinish = resolve; });
