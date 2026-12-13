@@ -2298,6 +2298,8 @@ function viewAcctDel() {
   return colWrap(`${head}<div class="erase-ask"><p class="erase-warn"><b>되돌릴 수 없어요.</b> 탈퇴하면 계정과 아래 기록이 모두 삭제돼요.</p>
     <p class="sl">삭제되는 것${DidakoTip.btn('공동체의 모임장은 가장 먼저 들어온 분께 넘어가고, 마지막 사람이면 공동체도 지워져요. 관리자 화면의 변경 기록에는 탈퇴 한 줄이 남아요(기록 내용은 없어요).', '삭제되는 것')}</p>
     <ul class="erase-steps">${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    <p class="sl"><label for="ad-why">${D2.whyLabel}</label>${DidakoTip.btn(D2.whyTip, D2.whyLabel)}</p>
+    <select id="ad-why" class="field">${D2.whyOptions(A.why)}</select>
     <label class="sl" for="ad-t" style="display:block">확인하려면 "탈퇴"라고 써 주세요</label>
     <input id="ad-t" class="field" maxlength="10" placeholder="탈퇴" autocomplete="off" value="${esc(A.typed || '')}">
     ${A.err ? `<p class="sm warn-text" role="alert">${esc(A.err)}</p>` : ''}
@@ -5982,11 +5984,12 @@ if (LIVE) {
   acts['acct-del-go'] = async () => {
     const A = AD; if (!A || A.busy || A.step !== 'ask' || !canErase()) return;
     const t = $('#ad-t'); A.typed = t ? t.value : A.typed || '';
+    const wy = $('#ad-why'); A.why = wy ? wy.value : A.why || '';
     if (A.typed !== '탈퇴') { A.err = '확인하려면 칸에 "탈퇴"라고 정확히 써 주세요.'; return render(); }
     A.err = ''; A.busy = true; render();
     let who;
     try { who = await sbMe(); } catch (e) { if (AD === A && !(e && e.cancelled)) { A.busy = false; A.err = (e && e.message) || '로그인이 필요해요. 다시 로그인한 뒤 해 주세요.'; render(); } return; }
-    try { await window.DidakoAcctDel.run(acctRpc, '탈퇴'); }
+    try { await window.DidakoAcctDel.run(acctRpc, '탈퇴', A.why); }
     catch (e) { if (e && e.cancelled) return; A.busy = false; A.err = (e && e.message) || '탈퇴하지 못했어요. 잠시 뒤 다시 해 주세요.'; if (AD === A) render(); return; }
     acctErased(who.h);
   };
