@@ -25,6 +25,7 @@
 <script src="family-native-auth.js"></script>
 <script src="family-accounts.js"></script>
 <script src="family-notice.js"></script>
+<script src="family-admin-nav.js"></script>
 <script src="family-push-account.js"></script>
 <script>
 // 저장된 화면 설정을 그림이 그려지기 전에 먼저 입힌다(밝은 화면이 잠깐 번쩍이지 않게). 읽을 수 없으면 기기 설정을 따른다
@@ -1573,7 +1574,7 @@ html.tutorial .demo-tag { display: none !important; }
     </nav>
     <span class="spacer"></span>
     <button class="demo-tag" type="button" data-act="demo-info" aria-label="데모예요. 눌러서 안내 보기">데모</button>
-    <button class="badge-btn" id="badge" type="button" data-act="place-menu" aria-haspopup="true" aria-expanded="false"></button>
+    <div class="fa-switch" id="faSw"><button class="badge-btn" id="badge" type="button" data-act="place-menu" aria-haspopup="true" aria-expanded="false"></button><button class="fa-sw-btn" id="faAdmin" type="button" hidden></button></div>
     <div class="menu" id="placeMenu" hidden></div>
     <button class="icon-btn" type="button" id="gearBtn" data-act="gear" aria-expanded="false" aria-label="설정"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button>
     <div class="menu" id="settings" hidden></div>
@@ -1829,6 +1830,7 @@ const roleName = () => LIVE && LV.me && LV.me.role && LV.me.role !== '회원' &&
 function paintBadge() {
   $('#badge').innerHTML = `<span class="badge-name">${esc(badgeName())}</span><span class="role-tag${D.role === 'leader' ? ' leader' : isTop() ? ' admin' : ''}">${esc(roleName())}</span>`;
   $('#placeMenu').innerHTML = didakoPlaces.html({ cur: 'church', attr: k => k === 'note' ? 'href="../note/"' : k === 'circleOne' ? 'href="../community/"' : '' }) + badgeAdminMenu();
+  adSwitch(!D.entered || document.body.dataset.view === 'start');
 }
 // 관리자에게는 코이데처럼 창 맨 아래에 "교회 관리 › 교회 전체"(운영 지원이면 맡은 부서)를 더한다. 더보기 "맡은 일"과 같은 조건(2026-11-21)
 function badgeAdminMenu() {
@@ -1934,7 +1936,7 @@ function renderSettings() {
     <div class="mdiv"></div>
     <div class="set-btns"><button type="button" class="btn ghost small" data-act="demo-reset-ask">데모 처음으로</button></div>`;
 }
-function closePlaceMenu() { $('#placeMenu').hidden = true; $('#badge').setAttribute('aria-expanded', 'false'); }
+function closePlaceMenu() { $('#placeMenu').hidden = true; ['#badge', '#faAdmin'].forEach(q => { const b = $(q); if (b && b.dataset.act === 'place-menu') b.setAttribute('aria-expanded', 'false'); }); }
 function closeMenu() { const m = $('#settings'); m.hidden = true; $('#gearBtn').setAttribute('aria-expanded', 'false'); closePlaceMenu(); }
 
 // ── 화면 이름표 ──
@@ -2952,6 +2954,7 @@ function applyFormView() {
     <label class="f" for="apContact">연락처 (전화번호 또는 이메일)</label><input id="apContact" class="field" name="contact" required maxlength="60" autocomplete="off" value="${v('contact')}">
     <label class="f" for="apSize">대략 인원</label><select id="apSize" class="field" name="size" required><option value="">고르기</option>${sizes.map(x => `<option value="${x}"${D.size === x ? ' selected' : ''}>${x}</option>`).join('')}</select>
     <label class="f" for="apSite">교회 소개 주소 · 선택</label><input id="apSite" class="field" name="site" type="url" inputmode="url" maxlength="200" placeholder="https://" autocomplete="off" value="${v('site')}">
+    ${FamilyAdminNav.use.html(D.use)}
     <label style="display:flex;align-items:flex-start;gap:8px;margin:16px 0;text-align:left;word-break:keep-all"><input type="checkbox" name="agree" style="margin-top:3px;flex:none"${D.agree ? ' checked' : ''}><span>신청서의 개인정보(교회 이름·대표 목사님·연락처 등)를 신청 확인과 연락에 쓰는 데 동의해요 (필수)<a class="quiet-link" href="https://koinobia.com/privacy/" target="_blank" rel="noopener" style="display:block;margin-top:4px;min-height:0">개인정보 처리방침 전체 보기</a></span></label>
     <button class="btn wide" type="submit">신청하기</button>
     <p class="msg" id="liveMsg" role="alert"></p>
@@ -3403,10 +3406,10 @@ const STAFF_TIPS = {
   church: [() => D.role === 'leader' || (LIVE && liveLeads()), '우리 사랑방의 연결을 챙기는 곳이에요. 새로 들어온 사람의 연결 요청을 승인하거나 거절하고, 연결된 사람을 해제할 수 있어요. 묵상 기록은 리더도 볼 수 없어요.'],
   rooms: [() => D.role === 'pastor', '우리 부서의 사랑방을 한눈에 보는 곳이에요. 사랑방을 누르면 명단과 연결 상태가 보여요. 묵상 기록은 잠겨 있어서 목사님도 볼 수 없어요.'],
   manage: [() => canManage(), '교재를 꾸리는 곳이에요. 원본은 그대로 두고 복사본만 고쳐요. 공개 범위도 여기서 바꿔요.'],
-  admin: [() => D.role === 'admin', '우리 부서 전체를 꾸리는 곳이에요. 할 일과 편성, 사람·앱과 요청·설정이 있어요. 한 해 개편은 연도 개편에서 미리 예약해요. 앱을 쓰는 사람의 기록은 보이지 않아요.'],
-  'church-admin': [() => D.role === 'admin', '교회 전체 화면이에요. 앱 상태와 변경 기록을 보고, 교회 관리자와 부서를 정해요. 앱을 쓰는 사람의 기록은 보이지 않아요.']
+  admin: [() => D.role === 'admin', '우리 부서 전체를 꾸리는 곳이에요. 메뉴에서 할 일, 부서, 교재, 분석, 더보기를 골라요. 한 해 개편은 더보기의 연도 개편에서 미리 예약해요. 앱을 쓰는 사람의 기록은 보이지 않아요.'],
+  'church-admin': [() => D.role === 'admin', '교회 관리 화면이에요. 할 일에서 부서마다 처리할 것을 보고, 부서 칸에서 부서 카드를 누르면 그 부서 안으로 가요. 앱을 쓰는 사람의 기록은 보이지 않아요.']
 };
-// 사용 안내서(PDF): 관리 화면(부서 관리·교회 전체)을 처음 열 때 띠에서, 그 뒤로는 '앱과 요청'의 한 줄에서 연다. 코이데와 같다(2026-12-12)
+// 사용 안내서(PDF): 관리 화면(부서 관리·교회 전체)을 처음 열 때 띠에서, 그 뒤로는 관리 더보기의 한 줄에서 연다. 코이데와 같다(2026-12-12)
 // 아이폰 앱(capacitor://)은 PDF를 앱 안에 넣지 않고, 새 창 링크는 사파리로 열리므로 공개 웹 주소로 연다
 const manualUrl = () => location.protocol === 'capacitor:' ? webBase().replace(/[^/]*$/, '') + 'manual.pdf' : 'manual.pdf';
 const MANUAL_TIPS = ['admin', 'church-admin'];
@@ -3419,7 +3422,7 @@ function placeStaffTip(v) {
   if (window.DidakoGuide && DidakoGuide.running()) return;
   const view = $('#view'), top = $('.page-top', view);
   if (!top || $('.card.calm', view) && !$('.more-grid, .two-col, .sf-stat, .gc', view)) return;   // 맡은 사람이 아니라 안내만 있는 화면에는 띄우지 않는다
-  const more = MANUAL_TIPS.includes(v) ? ` 처음이라면 <a href="${manualUrl()}" target="_blank" rel="noopener">사용 안내서(PDF)</a>를 먼저 보세요. 앱과 요청에서 다시 열 수 있어요.` : '';
+  const more = MANUAL_TIPS.includes(v) ? ` 처음이라면 <a href="${manualUrl()}" target="_blank" rel="noopener">사용 안내서(PDF)</a>를 먼저 보세요. 더보기에서 다시 열 수 있어요.` : '';
   const html = `<aside class="tg-tip" role="note"><p><b>처음이세요?</b>${esc(t[1])}${more}</p><button class="btn small ghost" type="button" data-act="tipok" data-v="${v}">알겠어요</button></aside>`;
   top.insertAdjacentHTML('afterend', html);
 }
@@ -3938,7 +3941,10 @@ function mgBooksView() {
   const books = mgBooks().filter(b => !!b.closed === (mgTab === 'past'));
   const dateKey = L => { const m = /(\d+)월\s*(\d+)일/.exec(L.date || ''); return m ? Number(m[1]) * 100 + Number(m[2]) : Infinity; };
   const upcoming = mgTab === 'now' ? mgBooks().filter(b => !b.closed).flatMap(b => b.lessons.filter(L => ['now', 'upcoming', 'prep'].includes(L.state)).map(L => ({ b, L }))).sort((a, b) => dateKey(a.L) - dateKey(b.L)).slice(0, 4) : [];
-  return `<a class="back-link" href="#more">${ic('back')}<span>더보기</span></a><p class="eyebrow top-eyebrow mg-pills">${mgChips([deptLabel(), LIVE && (D.role === 'member' || D.role === 'leader') ? '교재 담당' : roleName()])}</p><div class="page-top"><h1>교재 관리</h1></div>
+  // 관리 모드에서는 관리 아래 메뉴의 교재 칸이다(다른 칸과 같은 머리: 윗글은 보는 곳, 제목은 칸 이름, ux-common 102번)
+  const mgHead = D.role === 'admin' && AD.mode ? (AD.base === 'admin' || !adAll() ? adHead(deptLabel() || '', '교재') : adHead(LIVE ? (ls.get(LK.name) || '') : DATA.admin.church, '교재', '', true))
+    : `<a class="back-link" href="#more">${ic('back')}<span>더보기</span></a><p class="eyebrow top-eyebrow mg-pills">${mgChips([deptLabel(), LIVE && (D.role === 'member' || D.role === 'leader') ? '교재 담당' : roleName()])}</p><div class="page-top"><h1>교재 관리</h1></div>`;
+  return `${mgHead}
     <div class="mg-tabs"><div class="seg" style="--n:2">${[['now', '지금 쓰는 교재'], ['past', '지난 교재']].map(([v, name]) => `<button type="button" data-act="mg-tab" data-v="${v}" class="${mgTab === v ? 'on' : ''}" aria-pressed="${mgTab === v}">${name}</button>`).join('')}</div></div>
     <div class="more-grid"><div>
       ${mgTab === 'now' ? '<button class="btn wide" type="button" data-act="mg-new">새 교재 만들기</button>' : ''}
@@ -4173,7 +4179,7 @@ function roomsView() {
 // 데모는 보기와 단추까지만이고, 바뀐 것은 이 화면에서만 기억한다(새로 고치면 처음으로). 서버 호출은 없다.
 // 왼쪽은 할 일(연결 신청)과 편성, 오른쪽은 묶음마다 한 줄씩 접어 둔 메뉴다. 열린 줄은 여러 개 둘 수 있다.
 // 편성(사랑방 접었다 펴기, 가정 더하기 등)은 부서 관리 2에서 옮겼다. 교회 단위 메뉴(교회 관리자, 부서 만들기·닫기)와 부서 카드는 따로 여는 교회 전체 관리(#church-admin)로 옮겼다(부서 관리 3).
-const AD = { tab: 'manage', ctab: 'manage', fold: {}, reqs: null, apAsk: false, people: null, grp: '', unit: '', grpExtra: [], open: {}, sel: '', edit: null, ask: '', mv: null, cNew: null, hl: [], left: 0, rg: null, plan: null, rgAsk: false };
+const AD = { at: 'todo', mode: false, base: '', back: '', n: null, tab: 'manage', ctab: 'manage', fold: {}, reqs: null, apAsk: false, people: null, grp: '', unit: '', grpExtra: [], open: {}, sel: '', edit: null, ask: '', mv: null, cNew: null, hl: [], left: 0, rg: null, plan: null, rgAsk: false };
 const adReqs = () => AD.reqs || (AD.reqs = DATA.admin.requests.map(r => ({ ...r })));
 // 맡은 일 목록의 사람. 부서 관리자는 편성의 가정 스위치가 기준이다(adFamOf로 편성의 가정을 찾아 읽는다). 편성에 없는 사람만 목록에 적힌 '관리자'를 쓴다
 function adPeople() {
@@ -4549,19 +4555,110 @@ const adRgMissing = () => [...AD.rg.res.missing, ...AD.rg.res.rows.filter((r, i)
 function adRgGo() { route(false); window.scrollTo(0, 0); const h = $('h1', $('#view')); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
 // 관리 화면 위쪽 탭 [관리 | 분석](부서 관리와 교회 전체가 같이 쓴다)
 const adTabs = (tab, church) => `<div class="seg2 admin-seg${SV_ON ? ' three' : ''}" role="tablist" aria-label="${church ? '교회 전체' : '관리 화면'}">${[['manage', '관리'], ['analysis', '분석']].concat(SV_ON ? [['survey', '설문']] : []).map(([k, l]) => `<button type="button" class="${tab === k ? 'on' : ''}" role="tab" aria-selected="${tab === k}" data-act="${church ? 'ad-ctab' : 'ad-tab'}" data-v="${k}">${l}</button>`).join('')}</div>`;
+// ── 관리 모드(2026-12-13, ux-common 102번): 관리 화면은 아래 메뉴 5칸(할 일 · 부서 · 교재 · 분석 · 더보기)으로 나눠 보인다(공용 family-admin-nav.js, 코이데와 같다).
+//  보는 곳(교회 전체 #church-admin, 부서 #admin)은 주소로, 칸은 AD.at으로 정한다. 교재 칸은 교재 관리(#manage)다.
+//  AD.mode: 관리 모드인지(관리 화면에 들어오면 켜지고, 회원 화면으로 가면 꺼진다). AD.base: 관리 모드에서 돌아갈 보는 곳. AD.back: 관리로 들어오기 전 회원 화면 주소
+const adAt = () => AD.at || 'todo';
+const adWho = () => (LIVE ? ls.get(LK.uid) : 'demo') || '';
+const adAll = () => !(LIVE && CHURCH_ON) || !!(LV.me && LV.me.ops && LV.me.ops.all);   // 교회 관리자(데모·옛 길은 관리자 모두)
+// 가정에 연결된 관리자인지(교인 화면이 있는 분): 데모는 늘 그렇다
+const adLinked = () => !LIVE || !!(LV.me && LV.me.link && LV.me.link.status === '연결' && !LV.me.notLinked);
+const adHomeV = () => (adAll() ? 'church-admin' : 'admin');
+// 관리 화면 머리: 윗글은 보는 곳, 제목은 칸 이름. 교회 관리자가 부서 안을 볼 때는 맨 위에 "‹ 교회 전체"
+function adHead(where, title, extra, church) {
+  const back = !church && adAll() ? `<a class="back-link" href="#church-admin">${ic('back')}<span>교회 전체</span></a>` : '';
+  return `${back}<p class="eyebrow top-eyebrow">${esc(where)}</p><div class="page-top${extra ? ' ad-top' : ''}"><h1>${title}</h1>${extra || ''}</div>`;
+}
+// 분석 칸의 [분석 | 설문] 줄(설문이 없으면 두지 않는다)
+const adStatSeg = (tab, church) => SV_ON ? `<div class="seg2 admin-seg" role="tablist" aria-label="분석">${[['analysis', '분석'], ['survey', '설문']].map(([k, l]) => `<button type="button" class="${tab === k ? 'on' : ''}" role="tab" aria-selected="${tab === k}" data-act="${church ? 'ad-ctab' : 'ad-tab'}" data-v="${k}">${l}</button>`).join('')}</div>` : '';
+const adSec = (h, list) => { const x = list.filter(Boolean).join(''); return x ? `<p class="more-h">${h}</p><section class="card mrows folds">${x}</section>` : ''; };
+const adLock = () => `<p class="ad-lockline">${ic('lock')} 앱을 쓰는 사람의 기록은 보이지 않아요.</p>`;
+// 할 일 개수: 관리 칸의 할 일 숫자와 회원 화면 위 막대의 [관리] 옆 숫자. 교회 관리자는 교회 전체에서 센 수, 부서만 맡은 분은 부서에서 센 수
+function adCount(n, home) { AD.n = n; if (home) FamilyAdminNav.count.set('didako', adWho(), n); }
+// 관리 더보기의 아래쪽: 이 계정 · 앱 설정 · 디다코(회원 더보기와 같은 줄). 관리만 하는 분에게는 "교인으로도 쓰기" 안내
+function adMoreCommon() {
+  const chevron = ic('chevr', 'ch');
+  return `${adLinked() ? '' : `<div class="gl">이 계정</div><div class="gc">${adFold('asmember', '교인으로도 쓰기', '사랑방에 들어가면 위에 전환 단추가 생겨요', () => `<p class="plain">이 계정은 지금 교회 관리만 해요. 교인으로도 쓰려면 내 사랑방의 초대 링크로 들어가 연결 신청을 해 주세요.</p><p class="hint">연결되면 위 막대에 [교회 이름 | 관리] 단추가 생겨서 교인 화면과 관리를 오갈 수 있어요. 관리만 하는 계정을 따로 두고 싶으면 계정과 동기화의 계정 빠르게 바꾸기를 써요.</p>`)}</div>`}
+    <div class="gl">앱 설정</div><div class="gc">
+      <button class="gr${dispOpen ? ' open' : ''}" type="button" data-act="disp" aria-expanded="${dispOpen}" aria-controls="dispEx"><span class="gt"><b class="mhead">화면 설정</b></span>${ic('chevr', 'ch')}</button>
+      ${dispOpen ? `<div id="dispEx" style="padding:4px 0 14px">${displayControls()}</div>` : ''}
+      ${HOME_APP ? '' : `<button class="gr" type="button" data-act="a2hs"><span class="gt"><b>홈 화면에 앱처럼 두기</b></span>${chevron}</button>`}
+      <a class="gr" href="#account"><span class="gt"><b>계정과 동기화</b><span class="gd">${syncRowLine()}</span></span>${chevron}</a>
+    </div>
+    <div class="gl">디다코</div><div class="gc">
+      <a class="gr" href="#about"><span class="gt"><b>디다코 소개</b></span>${chevron}</a>
+      <a class="gr" href="#guide"><span class="gt"><b>사용법</b></span>${chevron}</a>
+      <a class="gr" href="#feedback"><span class="gt"><b>의견 보내기</b></span>${chevron}</a>
+      <button class="gr" type="button" data-fn-open><span class="gt"><b>공지와 문의</b></span>${chevron}</button>
+    </div>`;
+}
+// 관리 모드로 볼 화면을 정한다(drawRoute가 부른다). 관리 화면(부서·교회 전체·연도 개편·설문)에 들어오면 켜고, 회원 화면(이번 주·책장·나눔하기·내 기록)으로 가면 끈다.
+//  관리만 하는 분(가정 연결 없음)은 회원 화면 대신 관리 화면으로 보낸다. 관리 모드의 더보기는 관리 더보기 칸이다. 계정·소개·사용법 같은 가운데 화면은 그대로 둔다
+const AD_MEMBER = ['week', 'wq', 'read', 'share', 'shelf', 'record', 'records', 'found', 'gallery', 'prep', 'prepprint', 'letter', 'staff', 'church'];
+function adModeRoute(v) {
+  if (D.role !== 'admin') { AD.mode = false; return v; }
+  if (v === 'admin' || v === 'church-admin') { AD.mode = true; AD.base = v; return v; }
+  if (v === 'admin-reorg') { AD.mode = true; AD.at = 'more'; return v; }
+  if (v === 'survey' && SV_ON) { AD.mode = true; AD.at = 'stats'; return v; }
+  if (v === 'manage' && AD.mode) { AD.at = 'book'; return v; }
+  if (v === 'more' && (AD.mode || !adLinked())) { AD.mode = true; AD.at = 'more'; return AD.base || adHomeV(); }
+  if (AD_MEMBER.includes(v)) {
+    if (!adLinked()) { AD.mode = true; AD.at = 'todo'; return AD.base || adHomeV(); }
+    AD.mode = false;
+  }
+  return v;
+}
+// 아래 메뉴와 PC 위쪽 메뉴: 관리 모드면 관리 칸 5개로 바꾼다(회원 칸은 처음 그린 것을 두었다가 되돌린다). 단추는 바뀔 때만 다시 만든다(클래식 물건 그림이 깜빡이지 않게)
+const NAV_M = { tabs: '', top: '' };
+let adNavOn = null;
+function adNav(v) {
+  const A = !!AD.mode && v !== 'start', tabs = $('#tabs'), top = $('#topnav');
+  if (!NAV_M.tabs) { NAV_M.tabs = tabs.innerHTML; NAV_M.top = top.innerHTML; }
+  if (adNavOn !== A) {
+    adNavOn = A;
+    const L = FamilyAdminNav.tabs('didako');
+    tabs.innerHTML = A ? L.map(([k, l]) => `<button type="button" data-act="ad-at" data-a="${k}" aria-label="${l}" title="${l}">${FamilyAdminNav.icon(k)}</button>`).join('') : NAV_M.tabs;
+    top.innerHTML = A ? L.map(([k, l]) => `<button type="button" data-act="ad-at" data-a="${k}">${l}</button>`).join('') : NAV_M.top;
+    tabs.setAttribute('aria-label', A ? '관리 메뉴' : '메뉴'); top.setAttribute('aria-label', A ? '관리 메뉴' : '메뉴');
+  }
+  if (!A) return;
+  const cur = adNavCur(v);
+  $$('#tabs [data-a], #topnav [data-a]').forEach(b => { const on = b.dataset.a === cur; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+  adNavN();
+}
+const adNavCur = v => v === 'manage' ? 'book' : v === 'survey' ? 'stats' : v === 'admin' || v === 'church-admin' ? adAt() : 'more';
+// 할 일 칸의 숫자(아래 메뉴는 그림 오른쪽 위, PC 위쪽 메뉴는 글 옆). 이번에 세지 않은 화면이면 지난번 수
+function adNavN() {
+  const n = AD.n != null ? AD.n : FamilyAdminNav.count.get('didako', adWho());
+  $$('#tabs [data-a="todo"], #topnav [data-a="todo"]').forEach(b => {
+    let i = b.querySelector('.fa-tab-n');
+    if (n) { if (!i) { i = document.createElement('i'); i.className = 'fa-tab-n'; b.appendChild(i); } i.textContent = n > 99 ? '99+' : n; b.setAttribute('aria-label', `할 일 ${n}개`); }
+    else { if (i) i.remove(); b.setAttribute('aria-label', '할 일'); }
+  });
+}
+// 위 막대 이름표: 가정에 연결된 관리자는 [교회 이름 | 관리] 전환(코이데와 같다). 관리만 하는 분은 이름표 하나(관리자 표)
+function adSwitch(start) {
+  const sw = $('#faSw'), b = $('#badge'), fa = $('#faAdmin'), two = !start && D.role === 'admin' && adLinked();
+  sw.classList.toggle('two', two); fa.hidden = !two;
+  const menu = el => { el.dataset.act = 'place-menu'; el.setAttribute('aria-haspopup', 'true'); el.setAttribute('aria-expanded', 'false'); };
+  const plain = el => { el.removeAttribute('aria-haspopup'); el.removeAttribute('aria-expanded'); };
+  b.classList.toggle('cur', two && !AD.mode); fa.classList.toggle('cur', two && !!AD.mode);
+  if (!two) { menu(b); b.removeAttribute('aria-label'); return; }
+  if (AD.mode) { b.dataset.act = 'ad-leave'; plain(b); b.setAttribute('aria-label', badgeName() + ' 교인 화면으로'); menu(fa); fa.innerHTML = FamilyAdminNav.adminInner(true); }
+  else { menu(b); b.removeAttribute('aria-label'); fa.dataset.act = 'ad-enter'; plain(fa); fa.innerHTML = FamilyAdminNav.adminInner(false, FamilyAdminNav.count.get('didako', adWho())); }
+}
 function adminView() {
   if (D.role !== 'admin') return `<div class="page-top"><h1>관리</h1></div>
     <section class="card calm"><p class="calm-t">관리자만 여는 화면이에요</p>
       <p class="soft" style="margin:0">데모 설정에서 역할을 관리자로 바꿔 보세요.</p>
       <a class="btn ghost" href="#more">더보기로 돌아가기</a></section>`;
   if (ADL) { const w = adlGate('admin'); if (w) return w; }
-  const a = DATA.admin, dept = DATA.church.dept, tab = AD.tab, d = adDept();
-  const back = prevV === 'church-admin' ? ['#church-admin', '교회 전체'] : ['#more', '더보기'];   // 교회 전체에서 눌러 왔으면 그리로 돌아간다(코이데와 같게)
-  const head = `<a class="back-link" href="${back[0]}">${ic('back')}<span>${back[1]}</span></a>
-    <p class="eyebrow top-eyebrow">${esc(dept)}</p><div class="page-top ad-top"><h1>${tab === 'analysis' ? '분석' : '관리'}</h1><a class="ad-link" href="#church-admin">교회 전체 ›</a></div>${adTabs(tab, false)}`;
-  if (tab === 'analysis') return head + (ADL ? adlAnalysisView(false) : adAnalysisView(false));
+  const a = DATA.admin, dept = DATA.church.dept, at = adAt(), d = adDept();
+  if (at === 'stats') {
+    return adHead(dept, '분석') + adStatSeg('analysis', false) + (ADL ? adlAnalysisView(false) : adAnalysisView(false));
+  }
   const probs = adProblems();
-  // 할 일(코이데와 같다): 연결 신청, 앱 상태에 문제가 있을 때의 앱 상태, 지울 기록, 새 의견. 이 줄들은 처리할 게 있을 때만 위로 올라오고, 없으면 오른쪽 '앱과 요청'에 있다
+  // 할 일(코이데와 같다): 연결 신청, 앱 상태에 문제가 있을 때의 앱 상태, 지울 기록, 새 의견. 처리할 게 없는 줄은 '지금 상태'에 있다(접는 키가 같아 둘이 함께 나오지 않는다)
   const reqs = adReqs(), privN = adPrivN(), fbN = adFbNew(), appBad = adAppBad();
   const appRow = () => adFold('app', '앱 상태', ADL ? adlAppSum() : probs.length ? esc(probs.join(' · ')) : `모두 괜찮아요 · 화면 ${esc(a.app.version)}`, ADL ? adlAppBody : adAppBody, ADL ? adlAppDot() : `<i class="ad-dot${probs.length ? ' bad' : ''}" aria-hidden="true"></i>`);
   const privTip = ADL ? AD_PRIVACY_TIP_LIVE : '회원의 기록은 잠겨 있어서 아무도 읽을 수 없어요. 떠난 지 1년이 된 가정과 기록을 지워 달라고 한 사람이 여기 올라와요. 지우면 그 사람의 잠긴 기록 덩어리를 지워요.';
@@ -4571,34 +4668,32 @@ function adminView() {
     privN ? adFold('privacy', `개인정보 요청 <span class="ops-n">${privN}</span>`, [P0.requests.length ? `지워 달라는 요청 ${P0.requests.length}` : '', P0.due.length ? `지워야 할 기록 ${P0.due.length}` : ''].filter(Boolean).join(' · '), ADL ? adlPrivacyBody : adPrivacyBody, '', privTip) : '',
     fbN ? adFold('feedback', `의견함 <span class="ops-n">${fbN}</span>`, `새 의견 ${fbN}${adFbAll().length > fbN ? ` · 받은 의견 ${adFbAll().length}` : ''}`, ADL ? adlFeedbackBody : adFeedbackBody) : ''
   ].join('');
-  const todo = [reqs.length ? adReqCard() : '', todoRows ? `<section class="card mrows folds">${todoRows}</section>` : ''].join('')
-    || `<section class="card"><p class="hint" style="margin:0">지금 할 일이 없어요.</p></section>`;
-  const rows = {
-    people: [
-      adFold('staff', '교역자', a.staff.length ? a.staff.map(s => esc(s.name + ' ' + s.title)).join(' · ') : '아직 없어요', ADL ? adlStaffBody : adStaffBody),
-      adFold('invite', '초대 링크 · QR', `${esc(dept)} 전체 · ${esc(d.group)} ${a.invites.rooms.length}곳`, ADL ? adlInviteBody : adInviteBody)
-    ],
-    ops: [
+  adCount(reqs.length + privN + fbN + (appBad ? 1 : 0), !adAll());
+  if (at === 'todo') {
+    const todo = [reqs.length ? adReqCard() : '', todoRows ? `<section class="card mrows folds">${todoRows}</section>` : ''].join('')
+      || `<section class="card"><p class="hint" style="margin:0">지금 할 일이 없어요.</p></section>`;
+    return `${adHead(dept, '할 일')}
+    <div class="two-col"><div class="col">${todo}</div><div class="col side">${adSec('지금 상태', [
       appBad ? '' : appRow(),
       privN ? '' : adFold('privacy', '개인정보 요청', ADL ? adlPrivacySum() : adLater() ? `떠난 가정 ${adLater()}곳 · 1년이 되면 올라와요` : '지울 기록이 없어요', ADL ? adlPrivacyBody : adPrivacyBody, '', privTip),
+      fbN ? '' : adFold('feedback', '의견함', ADL ? adlFeedbackSum() : a.feedback.length ? `받은 의견 ${a.feedback.length}` : '아직 없어요', ADL ? adlFeedbackBody : adFeedbackBody)
+    ])}</div></div>${adLock()}`;
+  }
+  if (at === 'dept') return `${adHead(dept, '부서')}
+    <div class="two-col"><div class="col">
+      <p class="more-h">편성</p>${adRosterCard()}
+    </div><div class="col side">${adSec('사람', [
+      adFold('staff', '교역자', a.staff.length ? a.staff.map(s => esc(s.name + ' ' + s.title)).join(' · ') : '아직 없어요', ADL ? adlStaffBody : adStaffBody),
+      adFold('invite', '초대 링크 · QR', `${esc(dept)} 전체 · ${esc(d.group)} ${a.invites.rooms.length}곳`, ADL ? adlInviteBody : adInviteBody)
+    ])}</div></div>${adLock()}`;
+  // 더보기: 부서 설정과 기록, 그 아래 계정·앱 설정
+  return `${adHead(dept, '더보기')}
+    <div class="more-grid"><div>${adSec('관리', [
       adFold('changes', '변경 기록', '', ADL ? adlChangesBody : adChangesBody),
-      fbN ? '' : adFold('feedback', '의견함', ADL ? adlFeedbackSum() : a.feedback.length ? `받은 의견 ${a.feedback.length}` : '아직 없어요', ADL ? adlFeedbackBody : adFeedbackBody),
-      manualRow()
-    ].filter(Boolean),
-    set: [
+      manualRow(),
       adFold('group', '소그룹 이름', esc(d.group), adGroupBody),
       adFold('reorg', '연도 개편', AD.plan ? `${esc(a.nextYear)}년 편성 예약 · ${esc(adMonName(AD.plan.start))}부터` : `${esc(a.nextYear)}년 개편 준비`, adReorgBody, '', `교회에서 받은 편성표를 붙여 넣어 ${a.nextYear}년 편성을 만들고, 바뀌는 날을 예약해요. 그날까지는 지금 편성(${a.term}년)이 그대로예요.`)
-    ]
-  };
-  const sec = (h, list) => `<p class="more-h">${h}</p><section class="card mrows folds">${list.join('')}</section>`;
-  return `${head}
-    <div class="two-col"><div class="col">
-      <p class="more-h">할 일</p>${todo}
-      <p class="more-h">편성</p>${adRosterCard()}
-    </div><div class="col side">
-      ${sec('사람', rows.people)}${sec('앱과 요청', rows.ops)}${sec('설정', rows.set)}
-    </div></div>
-    <p class="ad-lockline">${ic('lock')} 앱을 쓰는 사람의 기록은 보이지 않아요.</p>`;
+    ])}</div><div>${adMoreCommon()}</div></div>`;
 }
 
 // 연도 개편 마법사 화면(#admin-reorg). 단계 표시 1~4, 단계마다 [이전] [다음], [그만두기]는 관리 화면으로
@@ -4728,9 +4823,7 @@ function svInit() {
     books: () => DATA.books.map(b => ({ title: b.title, note: b.levelNote || '', level: svLevel(b.level) })),
     head: () => {
       const church = svIsChurch();
-      const back = !church && prevV === 'church-admin' ? ['#church-admin', '교회 전체'] : ['#more', '더보기'];
-      return `<a class="back-link" href="${back[0]}">${ic('back')}<span>${back[1]}</span></a>
-        <p class="eyebrow top-eyebrow">${esc(church ? (LIVE ? (ls.get(LK.name) || '') : DATA.admin.church) : (deptLabel() || ''))}</p>${church ? '<div class="page-top"><h1>교회 전체</h1></div>' : '<div class="page-top ad-top"><h1>관리</h1><a class="ad-link" href="#church-admin">교회 전체 ›</a></div>'}${adTabs('survey', church)}`;
+      return adHead(church ? (LIVE ? (ls.get(LK.name) || '') : DATA.admin.church) : (deptLabel() || ''), '분석', '', church) + adStatSeg('survey', church);
     }
   });
 }
@@ -4754,32 +4847,38 @@ function churchAdminView() {
       <p class="soft" style="margin:0">데모 설정에서 역할을 관리자로 바꿔 보세요.</p>
       <a class="btn ghost" href="#more">더보기로 돌아가기</a></section>`;
   if (ADL) { const w = adlGate('church-admin'); if (w) return w; }
-  const a = DATA.admin, tab = AD.ctab;
-  const head = `<a class="back-link" href="#more">${ic('back')}<span>더보기</span></a>
-    <p class="eyebrow top-eyebrow">${esc(a.church)}</p><div class="page-top"><h1>교회 전체</h1></div>${adTabs(tab, true)}`;
-  if (tab === 'analysis') return head + (ADL ? adlAnalysisView(true) : adAnalysisView(true));
-  const nAdm = a.churchAdmins.length;
-  const sec = (h, list) => `<p class="more-h">${h}</p><section class="card mrows folds">${list.join('')}</section>`;
-  const rows = {
-    ops: [
-      adFold('capp', '앱 상태', ADL ? adlCAppSum() : esc(`모두 괜찮아요 · 화면 ${a.app.version}`), ADL ? adlCAppBody : adCAppBody, ADL ? adlCAppDot() : '<i class="ad-dot" aria-hidden="true"></i>'),
-      adFold('cchg', '변경 기록', '모든 부서', ADL ? adlCChangesBody : adChangesBody),
-      manualRow()
-    ],
-    people: [
-      adFold('cadmins', '교회 관리자', nAdm < 2 ? '한 명뿐이에요, 한 명 더 정해 주세요' : esc(a.churchAdmins.map(x => x.name).join(' · ')), ADL ? adlChurchAdminBody : adChurchAdminBody, `<i class="ad-dot${nAdm < 2 ? ' bad' : ''}" aria-hidden="true"></i>`)
-    ],
-    set: [
-      adFold('cdept', ADL ? '부서 만들기 · 닫기' : '부서 만들기', `부서 ${a.depts.filter(d => !d.closed).length}곳${a.depts.some(d => d.closed) ? ` · 닫은 부서 ${a.depts.filter(d => d.closed).length}곳` : ''}`, adDeptSetBody)
-    ]
-  };
-  return `${head}
+  const a = DATA.admin, at = adAt(), where = a.church;
+  if (at === 'stats') return adHead(where, '분석', '', true) + adStatSeg('analysis', true) + (ADL ? adlAnalysisView(true) : adAnalysisView(true));
+  const nAdm = a.churchAdmins.length, live = a.depts.filter(d => !d.closed);
+  const appRow = adFold('capp', '앱 상태', ADL ? adlCAppSum() : esc(`모두 괜찮아요 · 화면 ${a.app.version}`), ADL ? adlCAppBody : adCAppBody, ADL ? adlCAppDot() : '<i class="ad-dot" aria-hidden="true"></i>');
+  const admRow = adFold('cadmins', '교회 관리자', nAdm < 2 ? '한 명뿐이에요, 한 명 더 정해 주세요' : esc(a.churchAdmins.map(x => x.name).join(' · ')), ADL ? adlChurchAdminBody : adChurchAdminBody, `<i class="ad-dot${nAdm < 2 ? ' bad' : ''}" aria-hidden="true"></i>`);
+  // 할 일(코이데와 같다): 처리할 것이 있는 부서마다 한 줄(누르면 그 부서의 할 일로), 교회 관리자가 한 명뿐이면 그 줄
+  const work = live.map(d => [d, adDeptStat(d)]).filter(([, st]) => st.reqs || st.admins < 2);
+  const why = st => st.admins === 0 ? '부서 관리자가 없어요' : st.admins === 1 ? '관리자가 한 명뿐이에요' : '';
+  const deptRow = ([d, st]) => `<button class="ad-mrow" type="button" data-act="ad-deptgo" data-v="${d.id}"><span class="ad-t"><b>${esc(d.name)}</b><small>${[st.reqs ? `연결 신청 ${st.reqs}` : '', why(st)].filter(Boolean).join(', ')}</small></span><span class="ad-chev" style="transform:rotate(-90deg)" aria-hidden="true">${ic('chev')}</span></button>`;
+  // 새 교회 첫 할 일(ux-common 102번, 코이데와 같다): 부서 → 사랑방 → 초대 링크(→ 교인으로도 쓰면 내 사랑방). 다 하면 사라진다
+  const sts = live.map(adDeptStat);
+  const steps = FamilyAdminNav.firstSteps('didako', { depts: live.length, rooms: sts.reduce((n, st) => n + (st.rooms || 0), 0), people: sts.reduce((n, st) => n + (st.people || st.fams || 0), 0), linked: LIVE && adLinked() });
+  const first = steps.length ? `<p class="more-h">새 교회 첫 할 일</p><section class="card mrows">${steps.map(([k, t, d, done], i) => { const inner = `<span class="fa-step-n" aria-hidden="true">${done ? '✓' : i + 1}</span><span class="ad-t"><b>${t}</b><small>${done ? '다 했어요' : d}</small></span>`;
+    return done || k === 'me' ? `<div class="ad-mrow${done ? ' fa-step-done' : ''}">${inner}</div>` : `<button class="ad-mrow" type="button" data-act="ad-first" data-v="${k}">${inner}<span class="ad-chev" style="transform:rotate(-90deg)" aria-hidden="true">${ic('chev')}</span></button>`; }).join('')}</section>` : '';
+  adCount(work.reduce((n, [, st]) => n + (st.reqs || 0) + (st.admins < 2 ? 1 : 0), 0) + (nAdm < 2 ? 1 : 0) + steps.filter(x => !x[3]).length, true);
+  if (at === 'todo') {
+    const todo = [first, work.length ? `<section class="card mrows">${work.map(deptRow).join('')}</section>` : '', nAdm < 2 ? `<section class="card mrows folds">${admRow}</section>` : ''].join('');
+    return `${adHead(where, '할 일', '', true)}
     <div class="two-col"><div class="col">
-      <p class="more-h">부서</p><div class="ch-grid">${a.depts.map(adDeptCard).join('')}</div>
-    </div><div class="col side">
-      ${sec('앱과 요청', rows.ops)}${sec('사람', rows.people)}${sec('설정', rows.set)}
-    </div></div>
-    <p class="ad-lockline">${ic('lock')} 앱을 쓰는 사람의 기록은 보이지 않아요.</p>`;
+      ${todo || '<section class="card"><p class="hint" style="margin:0">지금 할 일이 없어요.</p></section>'}
+    </div><div class="col side">${adSec('지금 상태', [appRow, nAdm < 2 ? '' : admRow])}</div></div>${adLock()}`;
+  }
+  if (at === 'dept') return `${adHead(where, '부서', '', true)}
+    <div class="two-col"><div class="col">
+      <div class="ch-grid">${a.depts.map(adDeptCard).join('')}</div>
+    </div><div class="col side">${adSec('사람', [admRow])}</div></div>${adLock()}`;
+  return `${adHead(where, '더보기', '', true)}
+    <div class="more-grid"><div>${adSec('관리', [
+      adFold('cchg', '변경 기록', '모든 부서', ADL ? adlCChangesBody : adChangesBody),
+      adFold('cdept', ADL ? '부서 만들기 · 닫기' : '부서 만들기', `부서 ${live.length}곳${a.depts.some(d => d.closed) ? ` · 닫은 부서 ${a.depts.filter(d => d.closed).length}곳` : ''}`, adDeptSetBody),
+      manualRow()
+    ])}</div><div>${adMoreCommon()}</div></div>`;
 }
 
 // ── 분석(부서 관리와 교회 전체): 코이데 analysisView 맨 위 카드 모양을 본떴다 ──
@@ -6529,6 +6628,7 @@ function vtMotion() {
   if (!v || v === 'start' || (v === vtV && (arg || '') === vtArg)) return '';
   // 관리·분석·설문(부서 관리, 교회 전체)은 한 화면의 탭이다. 탭을 누를 때 화면 전체를 겹쳐 넘기면 옛 화면이 사라지는 동안 새 화면이 아직 옅어서 한순간 어두워졌다 밝아져 깜빡인다. 움직임 없이 바로 바꾼다(2026-11-24)
   if (AD_VIEWS.includes(vtV) && AD_VIEWS.includes(v)) return '';
+  if (AD.mode && (vtV === 'manage') !== (v === 'manage') && [...AD_VIEWS, 'manage'].includes(vtV) && [...AD_VIEWS, 'manage'].includes(v)) return '';   // 관리 칸 사이(교재 ↔ 할 일 등)도 같다
   const from = VT_TABS.indexOf(vtTab(vtV)), to = VT_TABS.indexOf(vtTab(v));
   if (from < 0 || to < 0) return '';
   if (to !== from) return to > from ? 'vt-in-r' : 'vt-in-l';
@@ -6566,6 +6666,7 @@ function drawRoute(moved) {
   if (LIVE && v !== 'start' && D.entered && !LV.booksOk) { if (!LV.want) LV.want = location.hash; v = 'start'; arg = ''; }
   // 실제 모드: 첫 접속의 어느 걸음을 보일지는 서버에서 받은 나의 정보와 고른 것으로 정한다. 이미 들어와 있으면 이번 주로
   if (LIVE && v === 'start') { arg = liveStep(arg); if (arg === 'enter') { v = landV(); arg = ''; } }
+  if (v !== 'start' && D.entered) v = adModeRoute(v);   // 관리 모드(ux-common 102번)
   // 관리자가 마지막에 본 곳을 기억한다: 관리 화면이면 적고, 회원 화면(이번 주·책장·나눔하기·내 기록)이면 지운다. 더보기 같은 가운데 화면은 그대로 둔다
   if (LIVE && D.entered && D.role === 'admin' && ls.get(LK.uid)) {
     if (v === 'admin' || v === 'church-admin') ls.set(LK.lastAdmin, ls.get(LK.uid) + ':' + v);
@@ -6575,7 +6676,7 @@ function drawRoute(moved) {
   const entering = v !== lastV;
   if (v !== lastV) { prevV = lastV; lastV = v; }
   const adv = (v === 'admin' || v === 'admin-reorg' || v === 'church-admin' || (v === 'survey' && SV_ON)) && D.role === 'admin' ? (v === 'church-admin' || (v === 'survey' && svIsChurch()) ? 'church-admin' : 'admin') : '';   // 설문은 관리·분석과 같은 탭 줄이라 같은 관리 화면으로 친다(설문 → 분석을 눌러도 전환 화면이 다시 뜨지 않는다)   // 연도 개편 마법사(#admin-reorg)는 부서 관리 안이라 전환 화면을 다시 띄우지 않는다
-  if (adShown !== adv) { adShown = ''; killAdSplash(); }   // 관리 화면(부서 관리, 교회 전체)을 떠났다 다시 들어오거나 둘 사이를 오가면 전환 화면을 다시 띄운다
+  if (adShown !== adv && !(AD.mode && v === 'manage')) { adShown = ''; killAdSplash(); }   // 관리 모드의 교재 칸(교재 관리)을 오갈 때는 전환 화면을 다시 띄우지 않는다   // 관리 화면(부서 관리, 교회 전체)을 떠났다 다시 들어오거나 둘 사이를 오가면 전환 화면을 다시 띄운다
   if (v !== 'share') shareAuto = false;
   // 없는 책, 없는 기록이면 목록으로(책이 하나도 없게 한 상태에서도)
   if (v === 'shelf' && arg && (noShelf() || !bookById(arg))) arg = '';
@@ -6600,6 +6701,7 @@ function drawRoute(moved) {
   document.body.classList.toggle('wl-on', film); wlFilm(film);
   afMount(v === 'about');   // 디다코 소개일 때만 맨 위 영상
   const tab = start ? '' : v === 'read' ? readTab() : v === 'week' ? 'week' : PLACE[v][1];
+  adNav(v);
   $$('[data-tab]').forEach(a => { const on = a.dataset.tab === tab; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   $$('[data-tab="week"]').forEach(a => a.setAttribute('href', '#' + homeV()));   // 교역자는 첫 탭이 교역자 홈으로 간다
   document.title = start ? '디다코' : (v === 'shelf' && arg ? bTitle(bookById(arg)) : v === 'record' && arg ? '기록 상세' : v === 'week' ? '이번 주' : PLACE[v][0]) + ' · 디다코';
@@ -6665,6 +6767,12 @@ const acts = {
   'ad-say'(e, el) { toast(el.dataset.msg || AD_NOCHANGE); },
   // 교회 전체 관리(#church-admin): 탭, 부서 카드, 부서 만들기
   'ad-ctab'(e, el) { if (el.dataset.v === 'survey') { AD.svChurch = true; location.hash = '#survey'; return; } AD.ctab = el.dataset.v === 'analysis' ? 'analysis' : 'manage'; if (currentView() === 'survey') { location.hash = '#church-admin'; return; } adRedraw(`[data-act="ad-ctab"][data-v="${AD.ctab}"]`); },
+  // 새 교회 첫 할 일: 부서 만들기는 더보기의 부서 만들기를 펴고, 사랑방·초대 링크는 첫 부서의 부서 칸으로 간다(코이데와 같다)
+  'ad-first'(e, el) {
+    const d1 = DATA.admin.depts.find(d => !d.closed);
+    if (el.dataset.v === 'dept' || !d1) { AD.at = 'more'; AD.fold.cdept = true; route(false); window.scrollTo(0, 0); return; }
+    AD.at = 'dept'; acts['ad-deptgo'](e, { dataset: { v: d1.id } });
+  },
   'ad-deptgo'(e, el) { const d = DATA.admin.depts.find(x => x.id === el.dataset.v); if (!d) return; if (d.name === DATA.church.dept) location.hash = '#admin'; else toast(`데모에서는 ${DATA.church.dept}만 열어요.`); },
   'ad-cnew'() { AD.cNew = { name: '', group: '순', unit: 'single' }; adRedraw(); const f = $('#adCname'); if (f) f.focus({ preventScroll: true }); },
   'ad-cnew-x'() { AD.cNew = null; adRedraw('[data-act="ad-cnew"]'); },
@@ -6781,10 +6889,32 @@ const acts = {
   home() { location.hash = '#' + homeV(); },
   'staff-go'(e, el) { location.hash = '#' + (el.dataset.v === 'week' ? 'week' : 'staff'); },
   gear(e, el) { closePlaceMenu(); const m = $('#settings'); m.hidden = !m.hidden; el.setAttribute('aria-expanded', String(!m.hidden)); if (!m.hidden) renderSettings(); },
-  'place-menu'() {
+  'place-menu'(e, el) {
     if ($('#badge').hidden) return;
     const open = $('#placeMenu').hidden; closeMenu();
-    $('#placeMenu').hidden = !open; $('#badge').setAttribute('aria-expanded', String(open));
+    $('#placeMenu').hidden = !open; (el || $('#badge')).setAttribute('aria-expanded', String(open));
+  },
+  // 관리 모드(ux-common 102번): 관리 칸 누르기, 관리로 들어가기, 교인 화면으로 돌아가기
+  'ad-at'(e, el) {
+    const k = el.dataset.a, v = currentView(), list = FamilyAdminNav.tabs('didako').map(x => x[0]);
+    if (k === 'book') { if (location.hash !== '#manage') location.hash = '#manage'; else route(false); return; }
+    const inBase = v === 'admin' || v === 'church-admin';
+    // 교회 관리자가 부서 안에서 지금 칸을 다시 누르면 교회 전체로 돌아간다(코이데와 같다)
+    if (inBase && v === 'admin' && adAll() && AD.at === k) { location.hash = '#church-admin'; return; }
+    const from = list.indexOf(adNavCur(v)), to = list.indexOf(k);
+    if (k === 'stats') { AD.tab = 'analysis'; AD.ctab = 'analysis'; }
+    AD.at = k; AD.apAsk = false;
+    const target = inBase ? v : (AD.base || adHomeV());
+    if (v !== target) { location.hash = '#' + target; return; }
+    route(false); window.scrollTo(0, 0);
+    if (from !== to && from >= 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) $('#view').classList.add(to > from ? 'vt-in-r' : 'vt-in-l');
+    const h = $('h1', $('#view')); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+  },
+  'ad-enter'() { closeMenu(); AD.back = location.hash; AD.mode = true; AD.at = 'todo'; const t = '#' + (AD.base || adHomeV()); if (location.hash === t) route(true); else location.hash = t; },
+  'ad-leave'() {
+    closeMenu(); AD.mode = false;
+    const b = AD.back && !/^#(admin|church-admin|admin-reorg|survey|manage|m[bepx]|mxb)/.test(AD.back) ? AD.back : '#' + homeV(); AD.back = '';
+    if (location.hash === b) route(true); else location.hash = b;
   },
   'demo-enter'() { D.entered = true; saveDemo(); location.hash = '#week'; },
   'demo-info'() {
@@ -7528,12 +7658,15 @@ if (LIVE) {
   lvForms.apply = lvRun(async (e, f) => {
     const g = k => ((f.elements[k] && f.elements[k].value) || '').trim();
     const body = { region: g('region'), name: g('name'), denom: g('denom'), pastor: g('pastor'), contact: g('contact'), size: g('size'), site: g('site'), agree: !!(f.elements.agree && f.elements.agree.checked) };
-    LV.ap = Object.assign({}, LV.ap, { draft: body });
+    const use = (f.querySelector('input[name="use"]:checked') || {}).value || '';
+    LV.ap = Object.assign({}, LV.ap, { draft: Object.assign({ use }, body) });
     const miss = [['region', '지역'], ['name', '교회 이름'], ['denom', '교단'], ['pastor', '대표 목사님'], ['contact', '연락처'], ['size', '대략 인원']].find(([k]) => !body[k]);
     if (miss) { msg(`빠진 칸이 있어요. ${miss[1]} 칸을 써 주세요.`); return; }
+    if (!use) { msg('이 계정을 어떻게 쓰실지 골라 주세요.'); return; }
     if (!body.agree) { msg('개인정보 수집·이용에 동의해 주세요.'); return; }
     msg('');
     const r = await api('applySend', body);
+    FamilyAdminNav.use.set('didako', use);   // 이 계정을 어떻게 쓸지는 서버에 보내지 않고 이 기기에 적는다(새 교회 첫 할 일, ux-common 102번)
     LV.ap = { open: true, mine: r.apply || null, nick: LV.ap && LV.ap.nick, auth: true };
     LV.introPick = 'staff'; lvGo('intro'); toast('신청서를 보냈어요. 디다코가 확인한 뒤 연락드려요.');
   });
@@ -7562,7 +7695,7 @@ document.addEventListener('submit', e => {
   if (h) h(e, f);
 });
 document.addEventListener('click', e => {
-  if (!e.target.closest('#placeMenu, #badge')) closePlaceMenu();
+  if (!e.target.closest('#placeMenu, #badge, #faAdmin')) closePlaceMenu();
   if (e.target.closest('#opening')) { hideOpening(); return; }
   const set = e.target.closest('[data-set]');
   if (set) {
