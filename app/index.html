@@ -2898,6 +2898,9 @@ const webBase = () => (location.protocol === 'capacitor:' ? 'https://didako.koin
 const cinfoText = () => '우리 교회 말씀 나눔을 함께하는 앱이에요. 신청한 교회만 쓸 수 있어요: ' + webBase() + '?cinfo';
 // 안내 화면 안에서 고른 것이 바뀔 때는 맨 위로 올리지 않고 그 자리에서 다시 그린다(코이데와 같다)
 function introRedraw() { const y = window.scrollY; route(false); window.scrollTo(0, y); }
+// 교회 안내·신청서 맨 아래 나가는 길(2026-12-14, 사용자: "교회 첫 신청 페이지에서 다시 나가는 방법이 없네"): 늘 노트로 돌아갈 수 있게.
+// 로그인했으면 다른 계정으로 로그인, 로그인 전이면 로그인 링크를 함께 둔다(코이데와 같다)
+const ciFoot = (signed, noLogin) => `<p class="fl-foot">${signed || noLogin ? '' : '<button type="button" data-act="lv-intro-login">교회 코드나 초대 링크가 있으면 로그인</button>'}<a href="../note/">디다코 노트로 돌아가기</a>${signed && !noLogin ? '<button type="button" data-act="lv-logout">다른 계정으로 로그인</button>' : ''}</p>`;
 function introView() {
   const I = LV.ap || {}, auth = !!LV.sbIn, M = I.mine, pick = LV.introPick, closed = LV.closed;
   const TRIAL = '지금은 시범 운영 중이에요. 신청을 받아 두고, 준비되는 대로 열어 드려요.';
@@ -2941,8 +2944,7 @@ function introView() {
       <p class="ci-note">성도는 직접 신청할 수 없어요. 이 안내의 링크를 교역자에게 전해 주세요.</p></section>
     <section class="card ci-card"><h2 class="ci-h2">이용료</h2>
       <p style="margin:0;word-break:keep-all">현재는 시범 기간이라 모두 무료입니다. 시범 기간이 끝나면 교회 규모에 따라 이용료가 책정될 수 있습니다.</p></section>
-    ${closed ? '<p class="fl-foot"><button type="button" data-act="lv-logout">다른 계정으로 로그인</button></p>'
-      : auth ? '' : '<p class="fl-foot"><button type="button" data-act="lv-intro-login">교회 코드나 초대 링크가 있으면 로그인</button></p>'}</div>`;
+    ${ciFoot(closed || auth)}</div>`;
 }
 function applyFormView() {
   const D = (LV.ap && LV.ap.draft) || {}, v = k => esc(D[k] || ''), sizes = ['30명 이하', '31~50명', '51~100명', '101~300명', '301명 이상'];
@@ -2962,7 +2964,7 @@ function applyFormView() {
     <label style="display:flex;align-items:flex-start;gap:8px;margin:16px 0;text-align:left;word-break:keep-all"><input type="checkbox" name="agree" style="margin-top:3px;flex:none"${D.agree ? ' checked' : ''}><span>신청서의 개인정보(교회 이름·대표 목사님·연락처 등)를 신청 확인과 연락에 쓰고, 교회 이름·지역·교단·대표 목사님은 교회 코드로 들어오는 분께 보여 주는 데 동의해요 (필수)<a class="quiet-link" href="https://koinobia.com/privacy/" target="_blank" rel="noopener" style="display:block;margin-top:4px;min-height:0">개인정보 처리방침 전체 보기</a></span></label>
     <button class="btn wide" type="submit">신청하기</button>
     <p class="msg" id="liveMsg" role="alert"></p>
-  </form>`;
+  </form>${ciFoot(true, true)}`;
 }
 function liveStartView(arg) {
   const me = LV.me || {};
