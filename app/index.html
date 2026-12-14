@@ -3033,8 +3033,8 @@ function liveStartView(arg) {
   // 이름: 카카오 닉네임이 아니라 실제 이름. 소그룹 초대 링크 없이 들어오면 가정 목록 대신 내 이름을 써서 찾는다(교인 명단을 보여 주지 않는다)
   if (arg === 'name') return `<div class="col-n">${lvBackBtn('room')}${lvSteps(2)}<p class="eyebrow">${ST.staff ? esc(lvDept().name) + ' (목사님·전도사님·장로님)' : esc(lvRoom().name)}</p><h1>내 이름을 써 주세요${DidakoTip.btn(ST.staff ? '교역자 목록에 있는 이름과 같게 써요. 다른 분들의 이름은 보이지 않아요.' : `${lvGrp()} 명단에 있는 이름과 같게 써요.${lvSolo() ? '' : ' 가정이면 남편이나 아내 중 내 이름이에요.'} 다른 분들의 이름은 보이지 않아요.`, '내 이름')}</h1>
       <form data-lform="name" novalidate><input id="lvName" class="field" required maxlength="10" autocomplete="name" aria-label="내 이름" placeholder="예) 김하늘" value="${esc(ST.byName ? ST.person : '')}">
-        <p class="msg" id="liveMsg" role="alert"></p>
-        <button class="btn wide" type="submit">다음</button></form>
+        <button class="btn wide" type="submit">다음</button>
+        <p class="msg" id="liveMsg" role="alert" style="min-height:0"></p></form>
       ${ST.staff ? '' : `<div class="choices"><button class="choice new" type="button" data-act="lv-new">${lvSolo() ? '처음 왔어요(새로 신청)' : '새로 온 가정이에요(새 가정 신청)'}</button></div>`}</div>`;
   if (arg === 'new') {
     const N = ST.newFamily || {}, back = Array.isArray(lvRoom().families) ? 'family' : 'name';
