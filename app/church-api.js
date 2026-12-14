@@ -139,6 +139,13 @@ window.didakoChurchApi = (() => {
       // 옛 기본 서버가 하던 일: 내 교회 찾기(이미 코드로 들어와 있으면 교회를 알려 주고, 없으면 church가 null)
       case 'where': { const r = await rpc('didako_ch_me'); return { church: r.church ? { id: r.church.id, name: str(r.church.name), kind: str(r.church.kind) } : null }; }
       // 옛 기본 서버의 교회 코드로 들어가기: 못 찾은 코드는 예외가 아니라 값으로 온다(예외면 서버가 틀린 횟수를 되돌린다). 여기서 오류로 바꿔 던진다
+      // 교회 코드 확인(코이데 church_peek, 063부터 대표 목사님·지역·교단): 들어가기 전에 어느 교회인지 보여 준다. 들어가지는 않는다
+      case 'peek': {
+        const r = await rpc('church_peek', { p_code: str(body.code) });
+        okOrThrow(r, '맞는 교회 코드가 없어요. 받은 코드를 다시 확인해 주세요.');
+        const c = r.church || {};
+        return { name: str(c.name), kind: str(c.kind), member: !!r.member, pastor: str(c.pastor), region: str(c.region), denom: str(c.denom) };
+      }
       case 'join': {
         const r = await rpc('church_join', { p_code: str(body.code) });
         okOrThrow(r, '맞는 교회 코드가 없어요. 받은 코드를 다시 확인해 주세요.');
