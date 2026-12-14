@@ -2661,7 +2661,7 @@ function liveStep(arg) {
 const lvGo = step => goHash(step ? '#start/' + step : '#start');
 function goHash(h) { if (location.hash === h) route(true); else location.hash = h; }
 // 화면을 옮길 때 서버에서 새로 받을 것: 리더의 우리 사랑방(승인을 기다리는 요청과 명단)
-function liveEnter(v) { if ((v === 'church' || v === 'more') && liveLeads()) livePendLoad(); if (v === 'more' && eraseCan()) eraseLoad(); if (CHURCH_ON && ['admin', 'church-admin', 'rooms'].includes(v)) adlEnter(v); if (CHURCH_ON && v === 'staff') adlEnter('rooms'); }
+function liveEnter(v) { if ((v === 'church' || v === 'more') && liveLeads()) livePendLoad(); if (v === 'more' && eraseCan()) eraseLoad(); if (v === 'more' && CHURCH_ON && LV.me && LV.me.roomName) roomLeadsLoad(); if (CHURCH_ON && ['admin', 'church-admin', 'rooms'].includes(v)) adlEnter(v); if (CHURCH_ON && v === 'staff') adlEnter('rooms'); }
 // quiet: 조용히 다시 받는 것(아래 lvWatchPending). 오류는 보이지 않고, 달라진 것이 없으면 화면을 다시 그리지 않는다
 function livePendLoad(quiet) {
   if (!quiet) PEND.err = '';
@@ -3143,8 +3143,8 @@ function liveRoomCard() {
   const names = liveLeads() && PEND.data ? PEND.data.families.flatMap(f => f.linked.map(l => l.person)) : null;
   return `<div class="gl">나</div><div class="gc room-card">
         <p class="rc-label">우리 사랑방${DidakoTip.btn('사랑방이 바뀌면 리더나 관리자에게 알려 주세요.', '우리 사랑방')}</p><h3 class="rc-name">${esc(me.roomName)}</h3>
+        ${LV.roomLeads && LV.roomLeads.length ? `<p class="mlabel">리더</p><div class="kids">${LV.roomLeads.map(l => `<span class="kid lead">${esc(l.name)}${l.role === '코리더' ? ' · 코리더' : ''}</span>`).join('')}</div>` : ''}
         ${names ? `<p class="mlabel">함께하는 사람</p><div class="kids">${names.map(n => `<span class="kid">${esc(n)}</span>`).join('')}</div>` : ''}
-        <p class="hint">이름만 보여요. 서로 얼마나 썼는지는 보이지 않아요.</p>
       </div>`;
 }
 
@@ -3156,6 +3156,11 @@ const eraseSolo = () => !!(LV.me && LV.me.dept && LV.me.dept.unit === '개인');
 function eraseLine() {
   if (!eraseCan() || LV.eraseReq === null) return '';
   return `<p class="rec-line">${LV.eraseReq ? '<span>기록 지우기를 요청했어요</span><button class="quiet-link" type="button" data-act="erase-off">요청 취소</button>' : '<button class="quiet-link" type="button" data-act="erase-ask">기록 지우기 요청</button>'}</p>`;
+}
+// 더보기 우리 사랑방 카드의 리더 줄: 더보기를 열 때 한 번 받는다(서버 044). 받기 전·못 받으면 리더 줄을 그리지 않는다
+function roomLeadsLoad() {
+  return api('roomLeads').then(r => { LV.roomLeads = (r || []).filter(l => l && l.name); }).catch(() => {})
+    .finally(() => { if (currentView() === 'more') roomRedraw(); });
 }
 function eraseLoad() {
   return api('eraseAsked').then(r => { LV.eraseReq = r.eraseReq === true; }).catch(() => {})
@@ -3253,7 +3258,6 @@ function moreView() {
         <p class="rc-label">우리 사랑방${DidakoTip.btn('사랑방이 바뀌면 리더나 관리자에게 알려 주세요.', '우리 사랑방')}</p><h3 class="rc-name">${esc(room.name)}</h3>
         <p class="mlabel">리더</p><div class="kids"><span class="kid lead">${esc(room.leader)}</span><span class="kid lead">${esc(room.coLeader)} · 코리더</span></div>
         <p class="mlabel">함께하는 사람</p><div class="kids">${myRoom().members.map(n => `<span class="kid">${esc(n)}</span>`).join('')}</div>
-        <p class="hint">이름만 보여요. 서로 얼마나 썼는지는 보이지 않아요.</p>
       </div>`}
       ${SV_ON ? `<div data-sv-row hidden><div class="gl">교회</div><div class="gc"><button class="gr" type="button" data-sv="pick"><span class="gt"><b>교회 설문</b><span class="gd sv-row-sub"></span></span>${chevron}</button></div></div>` : ''}
       <div class="gl">함께하는 곳</div><div class="gc">

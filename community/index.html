@@ -2832,7 +2832,6 @@ function liveRoomCard() {
   return `<div class="gc" style="margin:14px 0;padding-top:14px;padding-bottom:14px">
         <b>우리 사랑방${DidakoTip.btn('사랑방이 바뀌면 리더나 관리자에게 알려 주세요.', '우리 사랑방')}</b><p>${esc(me.roomName)}</p>
         ${names ? `<p class="mlabel">함께하는 사람</p><div class="kids">${names.map(n => `<span class="kid">${esc(n)}</span>`).join('')}</div>` : ''}
-        <p class="hint">이름만 보여요. 서로 얼마나 썼는지는 보이지 않아요.</p>
       </div>`;
 }
 
