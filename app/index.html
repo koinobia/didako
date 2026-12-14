@@ -147,7 +147,7 @@ input.field[type="date"]::-webkit-date-and-time-value { text-align: left; }
 }
 </style>
 <link rel="stylesheet" href="design-styles.css">
-<link rel="stylesheet" href="../note/guide.css">
+<link rel="stylesheet" href="../note/family-guide.css">
 <style>
 /* ── 이 시안에만 있는 것 ── */
 [hidden] { display: none !important; }
@@ -1621,7 +1621,7 @@ html.tutorial .demo-tag { display: none !important; }
 <script src="demo-data.js"></script>
 <script src="book-prophets.js"></script>
 <script src="../community/books-outline.js"></script>
-<script src="../note/guide.js"></script>
+<script src="../note/family-guide.js"></script>
 <script src="../note/places.js"></script>
 <script src="../note/usage.js"></script>
 <script>
@@ -7984,14 +7984,14 @@ document.addEventListener('submit', e => {
    const steps = () => [
      { mode: 'next', target: () => $('#view .wk-cord-card'), before: () => go('week'),
        text: '이번 주예요. 읽고 나누고 간직하는 한 주의 걸음이 세 겹 줄로 엮여요.' },
-     { mode: 'tap', target: () => tabBtn('shelf'), done: () => view('shelf'), text: '책장을 눌러 보세요.' },
+     { mode: 'tap', target: () => tabBtn('shelf'), done: () => view('shelf'), text: '책장으로 가 볼게요.' },
      { mode: 'next', target: () => $('#view .shelf-home .sh-card') || $('#view .shelf-wrap'), wait: () => view('shelf'), before: () => go('shelf'),
        text: '지금 읽는 책이에요. 과를 펼쳐 모임 전에 미리 읽을 수 있어요.' },
      { mode: 'tap', target: () => tabBtn('share'), done: () => view('share'), text: '모임 때는 나눔하기를 눌러요.' },
      { mode: 'next', target: () => $('#startBtn'), wait: () => view('share'), before: () => go('share'),
        text: '함께 모이면 여기서 시작해 질문을 하나씩 나눠요. 이야기하는 동안에는 화면을 내려놓아요.' },
      { mode: 'next', target: () => tabBtn('record'), text: '모임 뒤에 마음에 남은 한 문장과 작은 실천은 내 기록에 모여요.' },
-     { mode: 'tap', target: () => tabBtn('more'), done: () => view('more'), text: '더보기를 눌러 보세요.' },
+     { mode: 'tap', target: () => tabBtn('more'), done: () => view('more'), text: '더보기로 가 볼게요.' },
      { mode: 'next', target: () => $('#view a[href="#guide"]'), wait: () => view('more'), before: () => go('more'),
        text: '사용법과 따라 하기는 언제든 여기서 다시 볼 수 있어요.' },
      { mode: 'next', target: () => $('#view .wk-cord-card'), wait: () => view('week'), before: () => go('week'), nextLabel: '시작하기',
