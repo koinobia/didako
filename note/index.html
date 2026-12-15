@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>디다코 노트</title>
 <meta name="theme-color" content="#6B4A2E">
-<!-- 홈 화면 앱(PWA): 노트 아이콘은 종이(고동색) 세 겹 책갈피(icons/icon.svg) -->
+<!-- 홈 화면 앱(PWA): 노트 아이콘은 고동색 말씀의 리본(icons/icon.svg) -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -1244,7 +1244,7 @@ body.med-on { overflow: hidden; }
 </head>
 <body>
 <!-- 세 겹 책갈피 로고(상단 바와 소개 화면에서 쓴다) -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-didako" viewBox="0 0 16 16"><g fill="none"><circle cx="8" cy="2.6" r="1.5" stroke="var(--s1, var(--accent))" stroke-width="1.4"/><path d="M8 4.2V5.8" stroke="var(--s1, var(--accent))" stroke-width="1.2"/><g stroke="none"><path d="M4.2 5.6H6.73V12.8L4.2 14.8Z" fill="var(--s1, var(--accent))"/><path d="M6.73 5.6H9.27V12.8L8 11.8L6.73 12.8Z" fill="var(--s2, var(--accent-mid))"/><path d="M9.27 5.6H11.8V14.8L9.27 12.8Z" fill="var(--s3, var(--ink-2))"/><path d="M6.73 5.6V12.6M9.27 5.6V12.6" stroke="var(--cord-bg, var(--page))" stroke-width=".5"/></g></g></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="i-didako-fold" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#000" stop-opacity=".3"/><stop offset=".46" stop-color="#000" stop-opacity="0"/></linearGradient><symbol id="i-didako" viewBox="0 0 16 16"><path d="M0.5 11.9C5.48 11.97 7.56 3.02 12.81 3.02Q15.5 3.02 15.5 6.65C14.96 4.84 11.6 5.58 9.04 7.6S4.57 13.11 0.5 12.98Z" fill="var(--s1, var(--accent))"/><path d="M12.78 4.43Q15.5 3.9 15.5 6.65V11.83L14.12 10.59L12.78 11.83Z" fill="var(--s1, var(--accent))"/><path d="M12.78 4.43Q15.5 3.9 15.5 6.65V11.83L14.12 10.59L12.78 11.83Z" fill="url(#i-didako-fold)"/></symbol></defs></svg>
 <!-- 따라 하기 연습 페이지(?tutorial)에서만 저장소를 메모리 판으로 바꾼다. 시작 화면보다 먼저 불러야 한다 -->
 <script src="practice.js"></script>
 <script src="splash.js" data-place="note"></script>
