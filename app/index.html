@@ -26,6 +26,7 @@
 <script src="family-native-auth.js"></script>
 <script src="family-accounts.js"></script>
 <script src="family-notice.js"></script>
+<script src="family-apps.js"></script>
 <script src="family-admin-nav.js"></script>
 <script src="family-tours.js"></script>
 <script src="family-push-account.js"></script>
@@ -2214,7 +2215,7 @@ function wqView() {
       <div class="act-row"><button class="btn ghost" type="button" data-act="wq-next">건너뛰기</button><button class="btn" type="button" data-act="wq-next">마치기</button></div></div>`
   ];
   const finished = `<div class="xfin"><div class="xft">이번 주의 질문을 다 펴 봤어요.${DidakoTip.btn('오늘 적은 내 생각은 내년 이맘때 이 질문과 함께 다시 보여요.', '이번 주의 질문')}</div><p class="fine">이번 주 그림이 올해의 그림에 담겼어요.</p><a class="quiet-link" href="#gallery">올해의 그림 보기 ›</a></div>
-    <div class="act-row wq-end"><button class="btn" type="button" data-act="wq-pray" style="background:var(--accent-soft);color:var(--accent);border-color:var(--accent-soft)">이 질문으로 하나님께 기도하기</button><a class="btn" href="#week">이번 주로</a></div>`;
+    <div class="act-row wq-end"><button class="btn" type="button" data-act="wq-pray" style="background:var(--accent-soft);color:var(--accent);border-color:var(--accent-soft)">기도하기 → 코이데로 이동</button><a class="btn" href="#week">이번 주로</a></div>`;
   let past = '';
   for (let i = Math.min(WQ.max, 3); i >= 0; i--) if (i !== WQ.view) past += fold(i);
   // 그림은 첫 단계와 마친 화면에만 둔다. 가운데 단계에서는 물음이 그림에 밀려 스크롤해야 했다(D-15)
@@ -3284,6 +3285,9 @@ function moreView() {
         <a class="gr" href="#feedback"><span class="gt"><b>의견 보내기</b></span>${chevron}</a>
         <button class="gr" type="button" data-fn-open><span class="gt"><b>공지와 문의</b></span>${chevron}</button>
         ${FamilySupport.hidden() ? '' : `<a class="gr" href="#support"><span class="gt"><b>${FamilySupport.rowName()}</b></span>${chevron}</a>`}
+      </div>
+      <div class="gl">함께 쓰는 앱</div><div class="gc">
+        <button class="gr" type="button" data-fa-open="koide"><span class="gt"><b>코이데로 이동</b></span>${chevron}</button>
       </div>
       <div class="legal-line"><a href="https://koinobia.com/privacy/" target="_blank" rel="noopener">개인정보 처리방침</a><a href="https://koinobia.com/terms/" target="_blank" rel="noopener">이용약관</a><a href="https://koinobia.com/credits/" target="_blank" rel="noopener">오픈소스와 자료 출처</a></div>
     </div></div>`;
@@ -6167,7 +6171,7 @@ function renderStep() {
     usageShareDone();
     if (LIVE) touchLive(thisLesson().id, { shared: true }); else ls.set(K.shareDone, '1');   // 나눔하기를 끝까지 넘겼다: 이때부터 내 기록에 이번 주 기록이 나타난다
     html = `<div class="st-in center">${bookmarkSvg()}<div class="center">${bookHtml(true)}</div><h1 class="h2d" style="margin:.5em 0 0;font-size:1.2em">오늘 나눈 말씀 · ${esc(L.ref)}</h1>
-      <div class="done-btns"><button class="btn" type="button" data-act="pray">${ic('cord')}함께 기도하기 → 코이데로 이동</button><button class="btn ghost" type="button" data-act="finish">마치기</button></div></div>`;
+      <div class="done-btns"><button class="btn" type="button" data-act="pray">${ic('cord')}기도하기 → 코이데로 이동</button><button class="btn ghost" type="button" data-act="finish">마치기</button></div></div>`;
   }
   if (s.t !== 'q') body.className = 'st-body';
   body.innerHTML = html; body.scrollTop = 0;
@@ -6839,7 +6843,8 @@ const acts = {
   'ltr-back'() { if (ltrBusy) return; LT.screen = ltrGet(LT.lid).p.every(Boolean) ? 'done' : 'step'; ltrRedraw(-1); },
   'wq-next'() { const w = walkWeek(), ta = $('#wqTa'), md = $('#wqMed'); if (ta) { const thoughts = readJson(K.walkThought); thoughts[w.n] = ta.value; ls.set(K.walkThought, JSON.stringify(thoughts)); } if (md) { const meds = readJson(K.walkMeditate); meds[w.n] = md.value; ls.set(K.walkMeditate, JSON.stringify(meds)); } WQ.view = Math.min(4, WQ.view + 1); WQ.max = Math.max(WQ.max, WQ.view); if (WQ.view === 4) { const done = readJson(K.walkDone); if (done[w.n] !== true) { const h = HIDDEN.find(x => w.n >= x.from && w.n <= x.to); if (h && hiddenOpen(h) < HIDDEN_CELLS) hiddenNow = h.from + ':' + hiddenOrder[hiddenOpen(h)]; } done[w.n] = true; ls.set(K.walkDone, JSON.stringify(done)); } route(false); window.scrollTo(0, 0); const head = $('#xHead'); if (head) head.focus({ preventScroll: true }); },
   'wq-view'(e, el) { WQ.view = Math.min(WQ.max, Math.max(0, Number(el.dataset.i))); route(false); window.scrollTo(0, 0); const head = $('#xHead'); if (head) head.focus({ preventScroll: true }); },
-  'wq-pray'() { toast('데모라 넘어가지 않아요.'); },
+  // 이번 주의 질문을 코이데 노트의 새 기도제목 칸에 채워 연다(공용 family-apps.js, 2026-12-15)
+  'wq-pray'() { if (window.FamilyApps) FamilyApps.open('koide', 'ask', { text: walkWeek().q }); },
   'gallery-open'(e, el) {
     const n = Number(el.dataset.week), w = DATA.weekWalk.find(x => x.n === n);
     const done = readJson(K.walkDone), shown = done[n] === true || (D.galleryDemo && n >= 3 && n <= 20 && ![7, 12, 16].includes(n));
@@ -7378,7 +7383,8 @@ const acts = {
   'share-pick-shelf'() { closeSheet(); location.hash = '#shelf'; },
   'share-start'() { startShare(); },
   next() { go(1); }, prev() { go(-1); },
-  pray() { toast('데모에서는 코이데로 이어지지 않아요.'); },
+  // 나눔을 마치고 코이데 교회 화면(우리 사랑방 기도제목)으로 넘어간다(공용 family-apps.js, 2026-12-15)
+  pray() { if (window.FamilyApps) FamilyApps.open('koide', 'church'); },
   finish() { exitShare(); },
   'ask-close'() {
     shareOpenSheet(`${sheetHead('나눔을 마칠까요?')}<p class="soft">처음 화면으로 돌아가요.</p><div class="close-ask"><button class="btn" type="button" data-act="pop-close">계속 나누기</button><button class="btn ghost" type="button" data-act="exit">나가기</button></div>`);
