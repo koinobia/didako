@@ -6179,7 +6179,7 @@ const NoteGuide = (() => {
   // 2026-12-15 다섯 장으로 늘렸다(사용자: 아래 메뉴 다섯 칸과 계정 동기화까지 모두). 넘어가는 방법은 [다음] 하나라서, 누르는 걸음의 글은 "눌러 보세요" 대신 "열어 볼게요"처럼 방울이 대신 누르는 말로 쓴다
   const steps = () => [
     { mode: 'next', title: '디다코 노트 따라 하기', before: () => { closeSheet(true); if (routeKey() !== 'today') go('today'); preCover(); },
-      text: '안녕하세요. 디다코 노트를 한 바퀴 같이 둘러볼게요. 아래 \'다음\' 버튼만 누르면 돼요.' },
+      text: '안녕하세요.😊 디다코 노트를 한 바퀴 같이 둘러볼게요. 아래 \'다음\' 버튼만 누르면 돼요.' },
     // ① 오늘: 오늘의 질문, 생각 쓰기(예시로 저장까지), 포도나무. 글 칸은 눌리지 않게 덮는다(직접 쓰지 않으니 키보드가 열리지 않는다)
     { mode: 'next', title: '1. 오늘', target: () => [$('#qText'), $('.q-card .chip')].filter(Boolean), wait: () => routeKey() === 'today' && $('#qText'), before: () => { closeSheet(true); if (routeKey() !== 'today') go('today'); },
       text: '오늘의 질문은 날마다 하나씩 와요. 하루 동안 이 질문을 마음에 품어 보세요.' },
@@ -6191,7 +6191,7 @@ const NoteGuide = (() => {
     { mode: 'next', target: () => $('.q-answer'), wait: () => routeKey() === 'today' && $('.q-answer'), before: () => { closeSheet(true); if (routeKey() !== 'today') go('today'); },
       text: '대답이 남았어요. 언제든 다시 고칠 수 있어요.' },
     { mode: 'next', target: () => $('.vine-card'), wait: () => routeKey() === 'today' && $('.vine-card'), before: () => { closeSheet(true); if (routeKey() !== 'today') go('today'); },
-      text: '생각을 쓰거나 기록을 남길 때마다 포도나무에 포도알이 하나씩 열려요.' },
+      text: '생각을 쓰거나 기록을 남길 때마다 포도나무에 포도알이 하나씩 열려요.🍇' },
     // ② 탐구하기: 오늘 열린 통독 한 편을 열고 본문·보기·풀이, 마음에 남은 것, 다른 연재 고르기
     { mode: 'tap', title: '2. 탐구하기', target: () => tabBtn('explore'), skip: noWalk, before: () => { closeSheet(true); }, done: () => routeKey() === 'explore',
       text: '이번엔 탐구하기로 가 볼게요. 성경을 풀이와 함께 읽는 곳이에요.' },
@@ -6237,7 +6237,7 @@ const NoteGuide = (() => {
       text: '사용법에서 궁금한 것을 찾아볼 수 있어요. 따라 하기도 여기서 다시 할 수 있어요.' },
     // 마무리
     { mode: 'next', title: '마무리', nextLabel: '시작하기', target: () => [$('#qText'), $('.q-card .chip')].filter(Boolean), wait: () => routeKey() === 'today' && $('#qText'), before: () => { closeSheet(true); if (routeKey() !== 'today') go('today'); },   // 온 화면을 어둡게 두지 않고 오늘의 질문과 말씀을 비춘다(2026-12-15 사용자)
-      text: '이제 디다코를 쓰러 가 볼까요? 오늘의 질문부터 시작해 보세요.' }
+      text: '이제 디다코를 쓰러 가 볼까요? 오늘의 질문부터 시작해 보세요.🌱' }
   ];
   function start() {
     if (!window.DidakoGuide || running()) return;
