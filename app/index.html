@@ -1429,6 +1429,7 @@ html.kg-on .topbar, html.kg-on .tabs { transform: none !important; }
 .fa { padding: 0 0 14px; }
 .fa .pg { margin: 0; line-height: 1.65; }
 .guide-page .lk { display: inline-block; margin-top: 8px; color: var(--accent); font-weight: 600; font-size: .88em; text-decoration: none; }   /* 카드 안 링크는 코이데 .link와 같게 */
+.guide-page button.lk { background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; }   /* 방울 다시 보기 단추도 링크와 같게(2026-12-15) */
 .guide-page .card > h2 { margin: 0 0 8px; font-family: var(--f-body); font-size: .875rem; font-weight: 500; color: var(--ink-2); }   /* 카드 제목은 노트 사용법의 작은 이름표(.sl)와 같게 */
 .guide-page .btn.wide[data-act="guidere"] { min-height: 56px; font-size: 1.1em; font-weight: 700; }   /* 따라 하기 단추 크기는 코이데 사용법(.help-go)과 같게 */
 html.tutorial .demo-tag { display: none !important; }
@@ -3414,9 +3415,14 @@ const GUIDE_FAQ = [
   ['화면 모드나 글씨 크기는 어떻게 바꿔요?', '더보기의 화면 설정에서 화면 모드와 색, 글씨 크기를 바꿔요. 기록을 암호화해서 보관하는 동기화는 디다코 노트 더보기에서 해요.', '더보기로 가기', '#more']
 ];
 
+// 방울 안내 다시 보기(2026-12-15, 사용자): 사용법 카드 대신 궁금한 것 찾아보기의 질문 줄로 둔다. 'act:'는 그 자리에서 방울을 다시 돌린다
+const tourFaq = () => !window.FamilyTours ? [] : [
+  D.role === 'admin' ? ['관리 화면 둘러보기를 다시 보고 싶어요', '관리 화면을 처음 열 때 방울이 관리 메뉴 다섯 칸을 짚어 드렸어요. 여기서 언제든 다시 볼 수 있어요.', '관리 화면 둘러보기', 'act:tour-admin'] : null,
+  ['새로 생긴 것을 다시 보고 싶어요', '앱에 새로 생긴 것이 있으면 맨 위 띠로 한 번 알려 드려요. 지난번에 알려 드린 것을 방울이 다시 짚어 드려요.', '새로 생긴 것 보기', 'act:tour-news']
+].filter(Boolean);
 let faqOpen = new Set();
 function guideView() {
-  const faq = GUIDE_FAQ.map(([q, text, label, url], i) => `<button class="fq" type="button" data-act="faq" data-i="${i}" aria-expanded="${faqOpen.has(i)}" aria-controls="fa${i}"><span>${q}</span><span data-chev aria-hidden="true">${faqOpen.has(i) ? '⌃' : '⌄'}</span></button><div class="fa" id="fa${i}"${faqOpen.has(i) ? '' : ' hidden'}><p class="pg">${esc(text)}</p><a class="lk" href="${url}">${label} ›</a></div>`).join('');
+  const faq = GUIDE_FAQ.concat(tourFaq()).map(([q, text, label, url], i) => `<button class="fq" type="button" data-act="faq" data-i="${i}" aria-expanded="${faqOpen.has(i)}" aria-controls="fa${i}"><span>${q}</span><span data-chev aria-hidden="true">${faqOpen.has(i) ? '⌃' : '⌄'}</span></button><div class="fa" id="fa${i}"${faqOpen.has(i) ? '' : ' hidden'}><p class="pg">${esc(text)}</p>${url.startsWith('act:') ? `<button class="lk" type="button" data-act="${url.slice(4)}">${label} ›</button>` : `<a class="lk" href="${url}">${label} ›</a>`}</div>`).join('');
   return `<div class="feedback-page guide-page"><a class="back-link" href="#more">${ic('back')}<span>더보기</span></a>
     <div class="page-top" style="margin-top:8px"><h1>사용법</h1></div>
     <section class="card" style="margin-top:18px"><h2>처음처럼 따라 해 보기</h2><p class="pg">예시 화면에서 이번 주, 책장, 나눔하기, 내 기록을 한 걸음씩 눌러 보며 익혀요. 연습한 것은 저장되지 않아요.</p>
@@ -4681,18 +4687,28 @@ function adTourSteps() {
   });
 }
 // 관리 화면에 들어올 때마다 부른다(drawRoute 끝). 처음이고 할 일 칸이 다 그려졌을 때만 시작한다
-let adTourT = 0;
-function adTourMaybe(v) {
-  clearTimeout(adTourT);
-  if (D.role !== 'admin' || !AD.mode || !['admin', 'church-admin'].includes(v) || adAt() !== 'todo') return;
-  if (!window.FamilyTours || FamilyTours.seen('didako', 'admin', adWho())) return;
+let adTourT = 0, adTourF = false;   // adTourF: 사용법에서 누른 다시 보기를 기다리는 중(그사이 화면을 그려도 멈추지 않게)
+function adTourMaybe(v, force) {
+  if (adTourF && !force) return;
+  clearTimeout(adTourT); adTourF = !!force;
+  if (!force && (D.role !== 'admin' || !AD.mode || !['admin', 'church-admin'].includes(v) || adAt() !== 'todo')) return;
+  if (!window.FamilyTours || (!force && FamilyTours.seen('didako', 'admin', adWho()))) return;
   let n = 0;
   (function wait() {
-    if (!AD.mode || adAt() !== 'todo') return;
-    if (tourBusy() || !$('#view .two-col')) { if (++n < 40) adTourT = setTimeout(wait, 400); return; }
+    if (!force && (!AD.mode || adAt() !== 'todo')) return;
+    if (force && !AD.mode) { if (++n < 40) adTourT = setTimeout(wait, 400); else adTourF = false; return; }
+    if (tourBusy() || !$('#view .two-col')) { if (++n < 40) adTourT = setTimeout(wait, 400); else adTourF = false; return; }
+    adTourF = false;
     FamilyTours.markSeen('didako', 'admin', adWho());
     FamilyGuide.run(adTourSteps(), { skipLabel: '이미 알아요', onDone: () => { const t = tourVis('#tabs [data-a="todo"], #topnav [data-a="todo"]'); if (t && AD.mode) t.click(); } });   // 끝나면 할 일 칸으로
   })();
+}
+// 사용법 › 궁금한 것 찾아보기에서 다시 보기: 관리 첫 화면(할 일)으로 가서 시작한다
+function adTourAgain() {
+  AD.at = 'todo';
+  const home = '#' + (AD.base || adHomeV());
+  if (location.hash !== home) location.hash = home; else route(true);
+  adTourMaybe('', true);
 }
 // 새로 생긴 것
 function newsSteps() {
@@ -4703,6 +4719,7 @@ function newsSteps() {
   });
 }
 const newsRun = () => { if (!tourBusy()) FamilyGuide.run(newsSteps(), { skipLabel: '나중에' }); };
+function newsAgain() { location.hash = '#' + (D.role === 'admin' && (AD.mode || !adLinked()) ? (AD.base || adHomeV()) : homeV()); setTimeout(newsRun, 500); }
 function newsMaybe() {
   if (!window.FamilyTours || TUT) return;
   FamilyTours.news({
@@ -6950,6 +6967,8 @@ const acts = {
   },
   guidere() { ChGuide.goTutorial(false); },
   tipok(e, el) { const t = tipsSeen(); t[el.dataset.v] = 1; ls.set(tipsKey(), JSON.stringify(t)); const tip = el.closest('.tg-tip'); if (tip) tip.remove(); },
+  'tour-admin'() { adTourAgain(); },
+  'tour-news'() { newsAgain(); },
   faq(e, el) { const i = Number(el.dataset.i), open = !faqOpen.has(i); open ? faqOpen.add(i) : faqOpen.delete(i); el.setAttribute('aria-expanded', String(open)); $('#fa' + i).hidden = !open; $('[data-chev]', el).textContent = open ? '⌃' : '⌄'; },
   'fb-kind'(e,el) { feedbackState.kind = el.dataset.kind; route(false); },
   'fb-named'() { feedbackState.named = !feedbackState.named; route(false); },
