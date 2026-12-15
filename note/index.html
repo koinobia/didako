@@ -2184,7 +2184,7 @@ function viewGuide() {
   const faq = FAQ.map(([q, a, l], i) => `<button class="fq" type="button" data-act="faq" data-i="${i}" aria-expanded="${faqOpen.has(i)}" aria-controls="fa${i}"><span>${q}</span><span data-chev>${faqOpen.has(i) ? CHEV_UP2 : CHEV_DOWN}</span></button><div class="fa" id="fa${i}"${faqOpen.has(i) ? '' : ' hidden'}><p class="pg">${a}</p>${l ? `<div style="margin-top:6px"><a class="lk" href="${l[0]}">${l[1]}</a></div>` : ''}</div>`).join('');
   return colWrap(`${back}
     <h1 class="fsh-title" style="margin-top:14px">사용법</h1>
-    <div class="sc" style="margin-top:18px"><div class="sl">처음처럼 따라 해 보기</div><p class="pg">예시로 오늘의 질문, 탐구하기, 묵상하기, 내 기록을 직접 눌러 보며 한 걸음씩 익혀요.</p><div style="margin-top:16px"><button class="btn lg wide" type="button" data-act="guidere"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17l14-8.5z"/></svg>따라 하기 시작</button></div></div>
+    <div class="sc" style="margin-top:18px"><div class="sl">처음처럼 따라 해 보기</div><p class="pg">디다코의 핵심 기능들을 예시로 알아보아요.</p><div style="margin-top:16px"><button class="btn lg wide" type="button" data-act="guidere"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17l14-8.5z"/></svg>따라 하기 시작</button></div></div>
     <div class="sc"><div class="sl">궁금한 것 찾아보기</div>${faq}</div>
     <div class="sc"><div class="sl">만든 곳 · 의견 보내기</div><p class="pg">${LIVE && !sbMode() && ls.get('didako-church-name') ? '우리 교회(' + esc(ls.get('didako-church-name')) + ')가' : '쓰는 분들이'} 함께 만들어 가고 있어요. 불편한 점이나 바라는 점, 고마운 점을 보내 주세요.</p><div style="margin-top:6px"><a class="lk" href="#/more/feedback">의견 보내기 ›</a></div></div>
     <div class="sc"><div class="sl">쓴 것들</div><div class="ls">
@@ -6166,10 +6166,12 @@ const NoteGuide = (() => {
   const onWalkList = () => /^explore\/walk\/[^/]+$/.test(routeKey());
   const moreGroup = name => { const g = $$('.more .gl').find(x => x.textContent.trim() === name); if (!g) return null; const out = [g]; for (let n = g.nextElementSibling; n && !n.classList.contains('gl'); n = n.nextElementSibling) out.push(n); return out; };
   const toMore = () => { closeSheet(true); if (routeKey() !== 'more') go('more'); };
+  // 오늘 통독 표지 그림을 첫 걸음에서 미리 받아 둔다(탐구하기 걸음에서 그림이 늦게 떠 카드가 밀리지 않게)
+  const preCover = () => { const wn = walkNow(); if (wn && wn.w && wn.w.cover) { const im = new Image(); im.decoding = 'async'; im.src = wn.w.cover; } };
   // 2026-12-15 다섯 장으로 늘렸다(사용자: 아래 메뉴 다섯 칸과 계정 동기화까지 모두). 넘어가는 방법은 [다음] 하나라서, 누르는 걸음의 글은 "눌러 보세요" 대신 "열어 볼게요"처럼 방울이 대신 누르는 말로 쓴다
   const steps = () => [
-    { mode: 'next', title: '디다코 노트 따라 하기', before: () => { closeSheet(true); if (routeKey() !== 'today') go('today'); },
-      text: '안녕하세요. 디다코 노트를 한 바퀴 같이 둘러볼게요. 아래 다음 단추만 누르면 돼요.' },
+    { mode: 'next', title: '디다코 노트 따라 하기', before: () => { closeSheet(true); if (routeKey() !== 'today') go('today'); preCover(); },
+      text: '안녕하세요. 디다코 노트를 한 바퀴 같이 둘러볼게요. 아래 \'다음\' 버튼만 누르면 돼요.' },
     // ① 오늘: 오늘의 질문, 생각 쓰기(예시로 저장까지), 포도나무. 글 칸은 눌리지 않게 덮는다(직접 쓰지 않으니 키보드가 열리지 않는다)
     { mode: 'next', title: '1. 오늘', target: () => [$('#qText'), $('.q-card .chip')].filter(Boolean), wait: () => routeKey() === 'today' && $('#qText'), before: () => { closeSheet(true); if (routeKey() !== 'today') go('today'); },
       text: '오늘의 질문은 날마다 하나씩 와요. 하루 동안 이 질문을 마음에 품어 보세요.' },
@@ -6187,8 +6189,8 @@ const NoteGuide = (() => {
       text: '이번엔 탐구하기로 가 볼게요. 성경을 풀이와 함께 읽는 곳이에요.' },
     { mode: 'tap', target: () => $('.wk-card .btn'), skip: noWalk, wait: () => (routeKey() === 'explore' && $('.wk-card .btn')) || onWalkRead() || onWalkList(),
       before: () => { if (routeKey() !== 'explore') go('explore'); const wn = walkNow(); if (wn && wn.w) firstOpenToday(walkKey(wn.w) + '/read'); },   // 말씀을 열며 화면이 연습을 가리지 않게 미리 열었다고 적는다(연습 창에서만)
-      done: () => onWalkRead() || onWalkList(), text: '오늘 읽을 통독이에요. 읽기를 눌러 열어 볼게요.' },
-    { mode: 'next', target: () => [$('#main .xvl'), $('#main .xgq')].filter(Boolean), skip: noWalk, wait: () => onWalkRead() && $('#main .xvl'),
+      done: () => onWalkRead() || onWalkList(), text: '오늘 읽을 부분이에요. 읽기를 눌러 열어 볼게요.' },
+    { mode: 'next', target: () => [$('#main .xvl'), $('#main .xgq'), ...$$('#main .wk-p')].filter(Boolean), skip: noWalk, wait: () => onWalkRead() && $('#main .xvl'),
       before: () => { if (!onWalkRead()) { const wn = walkNow(); if (wn && wn.ep) go('explore/walk/' + wn.w.id + '/' + wn.ep.n); } },   // 목록에 닿았어도 읽는 화면으로 이어 준다
       text: '성경 본문을 펴 두고, 보기와 풀이를 차례로 읽어요.' },
     { mode: 'next', target: () => $('#main details.wk-jot'), skip: noWalk, wait: () => onWalkRead() && $('#main details.wk-jot'),
@@ -6197,7 +6199,7 @@ const NoteGuide = (() => {
       text: '다른 권을 읽고 싶으면 다른 연재 고르기에서 바꿀 수 있어요.' },
     // ③ 묵상하기: 무엇으로, 얼마나, 어떤 순서로(실제 묵상 걸음은 탐구하기 읽기와 겹쳐서 시작까지만)
     { mode: 'tap', title: '3. 묵상하기', target: () => tabBtn('med'), before: () => { if (routeKey() !== 'explore' && routeKey() !== 'med') go('explore'); }, done: () => routeKey() === 'med',
-      text: '조용히 말씀 앞에 머무는 묵상하기로 가 볼게요.' },
+      text: '조용히 말씀 앞에 머무는 묵상하기로 가 볼게요. 이 앱의 핵심이에요.' },
     { mode: 'next', target: () => [$$('.med-main .seg')[0], $('.med-src')].filter(Boolean), wait: () => routeKey() === 'med' && $('.med-main'), before: () => { if (routeKey() !== 'med') go('med'); if (MED.src !== 'today') { MED.src = 'today'; saveMed(); render(); } },
       text: '무엇으로 묵상할지 골라요. 오늘의 질문, 권별 연재, 내가 고른 말씀 가운데 하나예요.' },
     { mode: 'next', target: () => [$$('.med-main .seg')[1], ...$$('.med-main .med-sw')].filter(Boolean), wait: () => routeKey() === 'med' && $$('.med-main .seg')[1], before: () => { if (routeKey() !== 'med') go('med'); },
@@ -6220,13 +6222,13 @@ const NoteGuide = (() => {
     { mode: 'next', target: () => moreGroup('함께하는 곳'), wait: () => routeKey() === 'more' && moreGroup('함께하는 곳'), before: toMore,
       text: '함께 말씀을 읽는 공동체와 교회는 여기서 들어가요.' },
     { mode: 'next', target: () => $('.more a[href="#/more/sync"]'), wait: () => routeKey() === 'more' && $('.more a[href="#/more/sync"]'), before: toMore,
-      text: '계정과 동기화를 켜 두면 휴대폰을 바꿔도 기록이 이어져요. 기록은 내가 정한 비밀번호로 잠가서 보내서, 비밀번호는 나만 알아요.' },
+      text: '동기화를 해 두면 어느 기기에서든 기록이 이어져요. 비밀번호로 기록을 잠가 보내기 때문에 나만 보여요.' },
     { mode: 'next', target: () => $('.more [data-act="disp"]'), wait: () => routeKey() === 'more' && $('.more [data-act="disp"]'), before: toMore,
       text: '화면 설정에서 글씨를 크게 하거나 화면을 어둡게 바꿀 수 있어요.' },
     { mode: 'next', target: () => $('.more a[href="#/more/guide"]'), wait: () => routeKey() === 'more' && $('.more a[href="#/more/guide"]'), before: toMore,
-      text: '사용법에서 궁금한 것을 찾아볼 수 있어요. 이 따라 하기도 거기서 다시 할 수 있어요.' },
+      text: '사용법에서 궁금한 것을 찾아볼 수 있어요. 따라 하기도 여기서 다시 할 수 있어요.' },
     // 마무리
-    { mode: 'next', title: '마무리', nextLabel: '시작하기', before: () => { closeSheet(true); if (routeKey() !== 'today') go('today'); },
+    { mode: 'next', title: '마무리', nextLabel: '시작하기', target: () => [$('#qText'), $('.q-card .chip')].filter(Boolean), wait: () => routeKey() === 'today' && $('#qText'), before: () => { closeSheet(true); if (routeKey() !== 'today') go('today'); },   // 온 화면을 어둡게 두지 않고 오늘의 질문과 말씀을 비춘다(2026-12-15 사용자)
       text: '이제 디다코를 쓰러 가 볼까요? 오늘의 질문부터 시작해 보세요.' }
   ];
   function start() {
