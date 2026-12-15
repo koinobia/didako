@@ -4778,7 +4778,8 @@ function render(fromHash, still) {
   const tabs = ['today', 'explore', 'med', 'mine', 'more'];
   const from = tabs.indexOf(MENU_OF(lastKey)), to = tabs.indexOf(MENU_OF(key));
   let motion = '';
-  if (!still && fromHash && lastKey && key !== lastKey && !key.startsWith('start') && !lastKey.startsWith('start') &&
+  // 따라 하기 중(kg-on)에는 넘기는 움직임을 쓰지 않는다: 옛 화면 사진에 안내 판까지 찍혀 함께 움직여 탁 튀어 보였다(2026-12-15 사용자)
+  if (!still && fromHash && lastKey && key !== lastKey && !key.startsWith('start') && !lastKey.startsWith('start') && !root.classList.contains('kg-on') &&
       !(isWide() && wall(key) && wall(lastKey)) && !freeNow && !F.id &&
       !(oldFree && getEx(oldFree[1])?.mode === 'free') && !medStepKey(key) && !medStepKey(lastKey) && !matchMedia('(prefers-reduced-motion: reduce)').matches && from >= 0 && to >= 0) {
     const depth = k => k.split('/').length;   // 같은 탭 안에서는 주소 마디 수로 들어가는지 나오는지 본다(S-72)
