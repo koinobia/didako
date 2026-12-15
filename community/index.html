@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>디다코</title>
 <meta name="theme-color" content="#6B4A2E">
-<!-- 홈 화면 앱(PWA): 아이콘은 디다코 노트와 같은 종이(고동색) 세 겹 책갈피(icons/icon.svg). 두 앱은 오가는 한 앱이다 -->
+<!-- 홈 화면 앱(PWA): 아이콘은 디다코 노트와 같은 고동색 말씀의 리본(icons/icon.svg). 두 앱은 오가는 한 앱이다 -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -1318,8 +1318,8 @@ html.tutorial .demo-tag { display: none !important; }
 .pp-foot { position: absolute; left: calc(var(--mm) * 18); right: calc(var(--mm) * 18); bottom: calc(var(--mm) * 8); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; font-size: .8em; color: #5B6965; }
 .pp-foot .pf-n { letter-spacing: .04em; }
 .pp-foot .pf-d { display: flex; align-items: center; gap: .45em; justify-self: start; font-family: var(--f-body); font-weight: 700; color: #6B4A2E; letter-spacing: .02em; }
-.pp-foot .pf-d .dm { width: 1.7em; height: 1.7em; border-radius: 50%; background: #6B4A2E; display: grid; place-items: center; }
-.pp-foot .pf-d .dm svg { width: 1.45em; height: 1.45em; display: block; --s1: #FFFFFF; --s2: #EADFCD; --s3: #C4A27F; --cord-bg: #6B4A2E; }
+.pp-foot .pf-d .dm { width: 1.7em; height: 1.7em; border-radius: 24%; background: linear-gradient(140.65deg, #805837, #52341f 92%); display: grid; place-items: center; }
+.pp-foot .pf-d .dm svg { width: 1.3em; height: 1.3em; display: block; --s1: #FFF3DF; }
 .pp-foot .pf-k { display: flex; align-items: center; gap: .5em; justify-self: end; color: #33332F; }
 .pp-foot .pf-k .k { width: 1.7em; height: 1.7em; display: block; }
 .pp-foot .pf-k .wm { height: .8em; width: auto; display: block; }
@@ -1413,13 +1413,11 @@ html.tutorial .demo-tag { display: none !important; }
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V7a2 2 0 0 1 2-2h8"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l1 12h9l1-12M10.5 11v5M13.5 11v5"/></symbol>
-    <symbol id="i-cord" viewBox="0 0 16 12"><path d="M.5 8.5h3.8c1.2 0 1.7-1.5 1.7-2.8C6 3.7 7.3 2.5 9 2.5s3 1.2 3 3.1-1.8 3.1-4 3.3"/><path d="M5.6 10.1C7.6 9 9.6 8.5 15.5 8.5"/></symbol>
+    <symbol id="i-cord" viewBox="0 0 16 12"><path d="M0.5 10C2.19 10 2.34 9.5 5.22 10.16C9.72 11.19 11.56 5.19 8 0.97C4.44 5.19 6.28 11.19 10.78 10.16C13.66 9.5 13.81 10 15.5 10"/></symbol>
     <symbol id="i-chevr" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5"/></symbol>
-    <!-- 디다코 짧은 마크: 위에 작은 고리, 짧은 끈, 세 줄무늬 책갈피(아래 V 홈). 테마색 동그라미 안에 넣어 쓴다.
-         가닥 색은 --s1·--s2·--s3로 바꾼다(기본은 --accent, --accent-mid, --ink-2). 동그라미 안에서는 --on-accent 계열로 바꾼다 -->
-    <symbol id="i-didako" viewBox="0 0 16 16"><g fill="none">
-      <circle cx="8" cy="2.6" r="1.5" stroke="var(--s1, var(--accent))" stroke-width="1.4"/><path d="M8 4.2V5.8" stroke="var(--s1, var(--accent))" stroke-width="1.2"/>
-      <g stroke="none"><path d="M4.2 5.6H6.73V12.8L4.2 14.8Z" fill="var(--s1, var(--accent))"/><path d="M6.73 5.6H9.27V12.8L8 11.8L6.73 12.8Z" fill="var(--s2, var(--accent-mid))"/><path d="M9.27 5.6H11.8V14.8L9.27 12.8Z" fill="var(--s3, var(--ink-2))"/><path d="M6.73 5.6V12.6M9.27 5.6V12.6" stroke="var(--cord-bg, var(--page))" stroke-width=".5"/></g></g></symbol>
+    <!-- 디다코 짧은 마크(2026-12-16 새 로고, 말씀의 리본): 한 가닥 리본이 왼쪽 아래에서 올라가 오른쪽에서 아래로 접혀 책갈피 끝이 된다.
+         색은 --s1 하나(기본 --accent). 테마색 동그라미 안에서는 --on-accent로 바꾼다. 접힌 곳 위쪽 그늘은 검은 그러데이션(i-didako-fold)을 얹는다 -->
+    <linearGradient id="i-didako-fold" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#000" stop-opacity=".3"/><stop offset=".46" stop-color="#000" stop-opacity="0"/></linearGradient><symbol id="i-didako" viewBox="0 0 16 16"><path d="M0.5 11.9C5.48 11.97 7.56 3.02 12.81 3.02Q15.5 3.02 15.5 6.65C14.96 4.84 11.6 5.58 9.04 7.6S4.57 13.11 0.5 12.98Z" fill="var(--s1, var(--accent))"/><path d="M12.78 4.43Q15.5 3.9 15.5 6.65V11.83L14.12 10.59L12.78 11.83Z" fill="var(--s1, var(--accent))"/><path d="M12.78 4.43Q15.5 3.9 15.5 6.65V11.83L14.12 10.59L12.78 11.83Z" fill="url(#i-didako-fold)"/></symbol>
     <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></symbol>
     <!-- 책을 덮는 마지막 장의 작은 책갈피: 세 줄무늬 리본 + 아래 V 홈 (나눔하기 마친 화면의 긴 책갈피와 같은 색) -->
