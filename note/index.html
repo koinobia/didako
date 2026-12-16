@@ -2145,7 +2145,7 @@ function viewMore() {
       ${FamilySupport.giftRow({ chev: '<span class="ch" aria-hidden="true">›</span>', chevOpen: CHEV_DOWN_S, mhead: false })}
       ${HOME_APP ? '' : `<button class="gr" type="button" data-act="a2hs"><span class="gt"><b>홈 화면에 앱처럼 두기</b></span><span class="ch" aria-hidden="true">›</span></button>`}
       ${pushRow()}
-      <div class="gr" style="cursor:default"><span class="gt"><b>이용 통계 보내기</b>${DidakoTip.btn('앱을 좋게 만들기 위해 이름 없는 사용 기록을 보내요. 누른 것, 연 때와 머문 시간 같은 숫자만이고 이름과 내가 쓴 글은 보내지 않아요. 끄면 이 기기에서는 더 보내지 않아요.', '이용 통계 보내기')}</span><button type="button" class="switch${usageOff() ? '' : ' on'}" role="switch" aria-checked="${!usageOff()}" aria-label="이용 통계 보내기" data-act="usageoff"><span></span></button></div>
+      <div class="gr" style="cursor:default"><span class="gt"><b>이용 통계 보내기</b>${DidakoTip.btn('이름과 쓴 글은 빼고, 누른 횟수와 머문 시간 같은 숫자만 보내요.', '이용 통계 보내기')}</span><button type="button" class="switch${usageOff() ? '' : ' on'}" role="switch" aria-checked="${!usageOff()}" aria-label="이용 통계 보내기" data-act="usageoff"><span></span></button></div>
     </div>`;
   const app1 = `<div class="gl">디다코</div><div class="gc">
       <a class="gr" href="#/more/about"><span class="gt"><b>디다코 소개</b></span><span class="ch" aria-hidden="true">›</span></a>
@@ -2235,7 +2235,7 @@ const fb = { kind: '이랬으면', named: false, text: '' };
 function viewFeedback() {
   return colWrap(`${back}
     <div class="sm" style="margin-top:10px">디다코를 함께 만들어요</div>
-    <h1 class="fsh-title" style="margin-top:2px">의견 보내기${DidakoTip.btn('디다코를 만드는 사람이 읽어요. 답장은 따로 오지 않아요.', '의견 보내기')}</h1>
+    <h1 class="fsh-title" style="margin-top:2px">의견 보내기${DidakoTip.btn('만드는 사람이 읽어요. 답장은 오지 않아요.', '의견 보내기')}</h1>
     ${window.FamilyFlags && FamilyFlags.off('feedback') ? `<div class="sc" style="margin-top:16px"><p class="sm" style="margin:0">${esc(FamilyFlags.msg('feedback'))}</p></div>` : `<div class="sc" style="margin-top:16px;display:flex;flex-direction:column;gap:12px">
       <div class="seg" role="radiogroup" aria-label="의견 종류">${FB_KINDS.map(k => `<button type="button" class="${fb.kind === k ? 'on' : ''}" role="radio" aria-checked="${fb.kind === k}" data-act="fbkind" data-v="${k}">${k}</button>`).join('')}</div>
       <p class="sm warn">내 질문과 발견은 여기 쓰지 말아 주세요.</p>
@@ -2302,7 +2302,7 @@ function acctCard() {
   if (canLink()) {
     if (ACCT_PROV === undefined) { ACCT_PROV = null; sbProviders().then(l => { ACCT_PROV = l; if (routeKey() === 'more/sync') render(); }); }
     const more = ACCT_PROV ? ACCT_PROV.filter(k => !L.includes(k) && k !== 'apple') : null;   // 이미 있는 계정에 Apple을 더하는 일은 앱 안 Apple 로그인으로 할 수 없다
-    add = `<div class="sl" style="margin-top:14px">로그인 방법 더하기${DidakoTip.btn('로그인 방법을 더해 두면 어느 방법으로 들어와도 같은 기록을 볼 수 있어요.', '로그인 방법 더하기')}</div>`
+    add = `<div class="sl" style="margin-top:14px">로그인 방법 더하기${DidakoTip.btn('어느 방법으로 들어와도 같은 기록이 보여요.', '로그인 방법 더하기')}</div>`
       + (more === null ? '<p class="sm" style="margin:0">불러오는 중…</p>'
         : more.length ? `<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">${more.map(k => `<button class="kakao sso-${k}" type="button" data-act="acct-link" data-v="${k}"${ACCT_BUSY ? ' disabled' : ''}>${k === 'kakao' ? BUBBLE : SB_LOGO[k]}${SB_START[k]}</button>`).join('')}</div>`
         : '<p class="sm" style="margin:0">더할 수 있는 로그인 방법이 더는 없어요.</p>')
@@ -2339,7 +2339,7 @@ function viewAcctDel() {
   }
   const L = A.res.lines || [];
   return colWrap(`${head}<div class="erase-ask"><p class="erase-warn"><b>되돌릴 수 없어요.</b> 탈퇴하면 계정과 아래 기록이 모두 삭제돼요.</p>
-    <p class="sl">삭제되는 것${DidakoTip.btn('공동체의 모임장은 가장 먼저 들어온 분께 넘어가고, 마지막 사람이면 공동체도 지워져요. 관리자 화면의 변경 기록에는 탈퇴 한 줄이 남아요(기록 내용은 없어요).', '삭제되는 것')}</p>
+    <p class="sl">삭제되는 것${DidakoTip.btn('모임장 자리는 가장 먼저 들어온 분이 이어받아요. 마지막 한 사람이면 공동체도 지워져요.', '삭제되는 것')}</p>
     <ul class="erase-steps">${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
     <p class="sl"><label for="ad-why">${D2.whyLabel}</label>${DidakoTip.btn(D2.whyTip, D2.whyLabel)}</p>
     <select id="ad-why" class="field">${D2.whyOptions(A.why)}</select>
@@ -3310,7 +3310,7 @@ function viewMed() {
     <p class="med-lb">무엇으로 묵상할까요?</p>${medSeg([['today', '오늘의 질문'], ['walk', '권별 연재'], ['mine', '내가 고른 말씀']], MED.src, 'med-src', '묵상할 말씀')}${medSrcBox()}
     <p class="med-lb">묵상하는 시간</p>${medSeg(MED_DUR, MED.dur, 'med-dur', '묵상하는 시간')}
     <div class="med-sw"><span>말씀을 열며</span>${medSw(MED.open !== false, 'med-sw-open', '말씀을 열며')}</div>
-    <div class="med-sw"><span>저절로 어둡게${DidakoTip.btn('30초 동안 손대지 않으면 화면이 어두워져요. 어두운 곳에서도 눈부시지 않게 말씀, 질문, 적은 글만 남아요. 화면을 만지면 다시 밝아져요.', '저절로 어둡게')}</span>${medSw(MED.dim, 'med-sw-dim', '저절로 어둡게')}</div>
+    <div class="med-sw"><span>저절로 어둡게${DidakoTip.btn('30초 동안 손대지 않으면 어두워지고, 만지면 다시 밝아져요.', '저절로 어둡게')}</span>${medSw(MED.dim, 'med-sw-dim', '저절로 어둡게')}</div>
     <div class="med-sw"><span>잔잔한 음악 (찬송가 1~8장)</span>${medSw(MED.music, 'med-sw-music', '잔잔한 음악')}</div>
     <button class="btn wide med-go" id="medGo" type="button" data-act="med-start"${medOff() ? ' disabled' : ''}>${startLabel}</button></section>`;
   return `<div class="col more">${pageHead('book', '묵상하기')}<div class="med-two"><div class="med-c">${main}</div><div class="med-c med-s">${order}</div></div></div>`;
@@ -4257,7 +4257,7 @@ function viewVine() {
   const lap = vineLap(), done = vineTreesDone();
   const past = Array.from({ length: lap }, (_, i) => i + 1);   // 새 포도원이 시작된 뒤(다음 알이 열린 뒤)에야 지난 포도원 줄이 생긴다
   const orchard = `<div class="vine-copy"><h2 class="xlb2 vine-badge-title">${lap ? vineOrd(lap + 1) + ' ' : ''}포도원</h2><div class="vine-orchard">${Array.from({ length: VINE_PER_LAP }, (_, i) => `<img${i < done ? '' : ' class="vacant"'} src="img/vine/badges/vine.webp" alt="" width="64" height="64" decoding="async">`).join('')}</div>${past.length ? `<h2 class="xlb2 vine-badge-title">지난 포도원</h2><div class="vine-past">${past.map(i => { const d = parseYmd(vineLapDay(i)); return `<button class="card vine-past-item" type="button" data-act="vine-story" data-key="lap-${i}"><span class="sf">${vineOrd(i)} 포도원</span><span class="sm">${d ? `${d.y}년 ${d.m}월 ${d.d}일에 마쳤어요` : ''}</span></button>`; }).join('')}</div>` : ''}</div>`;
-  return `<div class="col vine-page"><div class="vine-copy"><div class="back-row">${FamilySubhead.back('오늘의 질문', '#/today')}</div><div class="vine-heading"><h1 class="fsh-title">포도나무${DidakoTip.btn('오늘의 질문에 생각 쓰기, 남기기, 연재 읽기와 묵상하기, 탐구 노트 쓰기를 그날 처음 하면 포도알이 하나씩 열려요. 열 알이 차면 성령의 열매 한 송이가 맺히고, 아홉 송이가 다 맺히면 포도원에 새 나무를 심어요. 여섯 그루가 자라면 포도원 한 바퀴를 돌고, 새 포도원에서 다시 시작해요. 쉬어도 시들지 않아요.', '포도나무')}</h1><span class="sm">요 15:1~8</span></div><p class="sm">포도알이 하나씩 열리고, 열 알이 차면 성령의 열매가 맺혀요</p></div>
+  return `<div class="col vine-page"><div class="vine-copy"><div class="back-row">${FamilySubhead.back('오늘의 질문', '#/today')}</div><div class="vine-heading"><h1 class="fsh-title">포도나무${DidakoTip.btn('그날 처음 하는 일마다 포도알이 하나씩 열려요. 열 알이면 열매 한 송이가 맺혀요. 쉬어도 시들지 않아요.', '포도나무')}</h1><span class="sm">요 15:1~8</span></div><p class="sm">포도알이 하나씩 열리고, 열 알이 차면 성령의 열매가 맺혀요</p></div>
     <div class="vine-stage">${vineScene()}</div><div class="vine-fruits">${FRUITS.map((fruit, i) => {
       const n = vineBerries(i + 1), state = n === 10 ? 'earned' : n ? 'growing' : 'waiting', tag = n === 10 ? 'button' : 'div';
       return `<${tag} class="card vine-fruit ${state}"${n === 10 ? ` type="button" data-act="vine-story" data-key="${fruit.k}"` : ''}>${vineCluster(n)}<span class="vine-fruit-name">${fruit.name}</span></${tag}>`;
@@ -4279,7 +4279,7 @@ const BADGE_GROUPS = [['처음 해 본 일', b => b.kind === 'try'], ['기념', 
 function viewBadges() {
   const days = badgeDays(), vine = vineBadgeDays(), seen = badgeSeen([...B.seen, ...BADGES.filter(b => days[b.k]).map(b => b.k), ...Object.keys(vine).filter(k => vine[k])]);
   if (seen.length !== B.seen.length) { B.seen = seen; saveBadges(); }
-  return `<div class="col"><div class="back-row">${FamilySubhead.back('내 기록', '#/mine')}</div><h1 class="fsh-title">나의 배지${DidakoTip.btn('앱을 하나씩 써 보며 받는 표시예요.', '나의 배지')}</h1>
+  return `<div class="col"><div class="back-row">${FamilySubhead.back('내 기록', '#/mine')}</div><h1 class="fsh-title">나의 배지${DidakoTip.btn('해 보는 일마다 배지에 색이 들어와요.', '나의 배지')}</h1>
     ${BADGE_GROUPS.map(([t, f]) => `<section class="card badge-group"><p class="badge-group-t">${t}</p><div class="badge-grid">${BADGES.filter(f).map(b => `<button type="button" class="badge-item${days[b.k] ? ' earned' : ''}" data-act="badge-open" data-badge="${b.k}">${badgeVisual(b.k, days[b.k], false)}<span class="sm badge-name">${esc(b.name)}</span></button>`).join('')}</div></section>`).join('')}${vineBadgeGroups(vine)}</div>`;
 }
 function openBadge(k) {
