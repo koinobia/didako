@@ -2142,11 +2142,11 @@ function viewMore() {
   const set1 = `<div class="gl">앱 설정</div><div class="gc">
       <button class="gr${dispOpen ? ' open' : ''}" type="button" data-act="disp" aria-expanded="${dispOpen}" aria-controls="dispEx"><span class="gt"><b>화면 설정</b></span>${dispOpen ? CHEV_DOWN_S : '<span class="ch" aria-hidden="true">›</span>'}</button>
       ${dispOpen ? displayEx() : ''}
-      ${FamilySupport.iconRow({ chev: '<span class="ch" aria-hidden="true">›</span>', chevOpen: CHEV_DOWN_S, mhead: false })}
       ${HOME_APP ? '' : `<button class="gr" type="button" data-act="a2hs"><span class="gt"><b>홈 화면에 앱처럼 두기</b></span><span class="ch" aria-hidden="true">›</span></button>`}
       ${pushRow()}
       <div class="gr" style="cursor:default"><span class="gt"><b>이용 통계 보내기</b>${DidakoTip.btn('앱을 좋게 만들기 위해 이름 없는 사용 기록을 보내요. 누른 것, 연 때와 머문 시간 같은 숫자만이고 이름과 내가 쓴 글은 보내지 않아요. 끄면 이 기기에서는 더 보내지 않아요.', '이용 통계 보내기')}</span><button type="button" class="switch${usageOff() ? '' : ' on'}" role="switch" aria-checked="${!usageOff()}" aria-label="이용 통계 보내기" data-act="usageoff"><span></span></button></div>
     </div>`;
+  const gift = FamilySupport.giftCard({ chev: '<span class="ch" aria-hidden="true">›</span>', chevOpen: CHEV_DOWN_S, mhead: false });   // 작은 선물(아이폰 앱에서만, 2026-12-16)
   const app1 = `<div class="gl">디다코</div><div class="gc">
       <a class="gr" href="#/more/about"><span class="gt"><b>디다코 소개</b></span><span class="ch" aria-hidden="true">›</span></a>
       <a class="gr" href="#/more/guide"><span class="gt"><b>사용법</b></span><span class="ch" aria-hidden="true">›</span></a>
@@ -2160,7 +2160,7 @@ function viewMore() {
   return `<div class="col more">${pageHead('', '더보기')}
     ${LIVE && !sbMode() && ls.get('didako-church-name') ? `<div class="sm" style="margin:-4px 0 12px">${esc((ls.get('didako-church-name') || '') + (ls.get('didako-church-kind') === 'test' ? ' · 테스트' : ''))}</div>` : ''}
     ${FamilySupport.card('디다코')}
-    <div class="more-grid fsh-more"><div>${places}${account}</div><div>${set1}${app1}<div class="legal-line"><a href="https://koinobia.com/privacy/" target="_blank" rel="noopener">개인정보 처리방침</a><a href="https://koinobia.com/terms/" target="_blank" rel="noopener">이용약관</a><a href="https://koinobia.com/credits/" target="_blank" rel="noopener">오픈소스와 자료 출처</a></div></div></div></div>`;
+    <div class="more-grid fsh-more"><div>${places}${account}</div><div>${set1}${gift}${app1}<div class="legal-line"><a href="https://koinobia.com/privacy/" target="_blank" rel="noopener">개인정보 처리방침</a><a href="https://koinobia.com/terms/" target="_blank" rel="noopener">이용약관</a><a href="https://koinobia.com/credits/" target="_blank" rel="noopener">오픈소스와 자료 출처</a></div></div></div></div>`;
 }
 const back = FamilySubhead.back('더보기', '#/more');
 // 후원 안내(더보기 › 후원 안내): 본문 글과 모양은 코이데 노트와 한 파일(family-support.js, FamilySupport)을 같이 쓴다. 여기서는 위 "‹ 더보기"와 제목만 그린다(2026-11-30)
