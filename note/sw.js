@@ -5,7 +5,7 @@
  * 아래 CACHE 번호는 남겨 둔 사본의 이름표다. 번호를 올리면 예전 사본을 지운다(AGENTS.md 서비스워커 캐시).
  * 데모에는 서버가 없다. 같은 주소의 파일만 다루고, 글꼴 같은 다른 주소의 요청은 건드리지 않는다.
  */
-const CACHE = 'didako-note-v360';
+const CACHE = 'didako-note-v361';
 const SHELL = ['./', 'index.html', 'family-word.js', 'config.js', 'family-flags.js', 'widget-bridge.js', 'splash.js', 'practice.js', 'family-tokens.css', 'design-styles.css', 'info-tip.js', 'font-warm.js', 'family-back.js', 'family-liquid.js', 'family-tap.js', 'family-push.js', 'family-vault.js', 'family-support.js', 'family-native-auth.js', 'family-accounts.js', 'family-notice.js', 'family-apps.js', 'family-care.js', 'family-subhead.js', 'family-sample.js', 'account-delete.js', 'family-guide.js', 'family-guide.css', 'family-tours.js', 'usage.js', 'demo-data.js', 'questions-data.js', 'places.js', 'walks-data.js', 'map.html', 'map-places.js', 'words-ko.js', 'vendor/tiptap-2.27.3.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-small.svg', 'icons/icon-192.png', 'icons/icon-small-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 // 나의 배지 그림은 처음 열 때 한꺼번에 받느라 늦게 떴다. 앱을 받을 때 함께 받아 둔다(S-60). 하나를 못 받아도 설치는 계속한다
 const PRE_IMG = ['a-home', 'a-style', 'a-sync', 'f-first', 'm-map', 'm-year', 'q-first', 'q-found', 't-hold', 'walk-first', 'x-first'].map(k => `img/badges/${k}.webp`)
@@ -14,9 +14,9 @@ const PRE_IMG = ['a-home', 'a-style', 'a-sync', 'f-first', 'm-map', 'm-year', 'q
   .concat(['bg-day', 'bg-night', 'trunk-0', 'trunk-1', 'leaf', 'berry', 'cluster-stem', ...Array.from({ length: 9 }, (_, i) => `branch-${i + 1}`)].map(k => `img/vine/scene/${k}.png`), ['img/vine/scene/anchors.json']);
 
 self.addEventListener('install', e => {
-  // GitHub Pages가 파일을 잠시 그대로 쓰라고 해도 새로 받도록 사본을 쓰지 않고 요청한다
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(new Request(u, { cache: 'reload' }))))
-    .then(() => Promise.all(PRE_IMG.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {}))))).then(() => self.skipWaiting()));
+  // 새 버전을 받을 때 바뀐 파일만 내려받는다: 서버에 바뀌었는지 묻고(cache: 'no-cache'), 바뀌지 않은 파일은 기기에 있던 것을 그대로 쓴다. 예전에는 늘 통째로 다시 받았다(2026-12-16)
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(new Request(u, { cache: 'no-cache' }))))
+    .then(() => Promise.all(PRE_IMG.map(u => c.add(new Request(u, { cache: 'no-cache' })).catch(() => {}))))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('didako-note-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

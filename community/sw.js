@@ -4,12 +4,12 @@
  * 아래 CACHE 번호는 남겨 둔 사본의 이름표다. 번호를 올리면 예전 사본을 지운다(AGENTS.md 서비스워커 캐시).
  * 같은 주소의 파일만 다룬다. 글꼴, Supabase 서버 같은 다른 주소의 요청은 건드리지 않는다.
  */
-const CACHE = 'didako-cm-v273';
+const CACHE = 'didako-cm-v274';
 const SHELL = ['./', 'index.html', 'family-word.js', 'config.js', 'family-flags.js', 'family-tokens.css', 'family-ui.css', 'design-styles.css', 'info-tip.js', 'koinobia-logo.js', 'font-warm.js', 'family-back.js', 'family-liquid.js', 'family-tap.js', 'family-flow.js', 'family-support.js', 'family-native-auth.js', 'family-accounts.js', 'family-notice.js', 'family-apps.js', 'family-care.js', 'family-push-account.js', 'account-delete.js', 'covers.js', 'demo-data.js', 'books-outline.js', 'walks-books.js', 'sb.js', 'cm-api.js', '../note/places.js', '../note/splash.js', '../note/family-guide.js', '../note/family-guide.css', '../note/usage.js', 'practice.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-small.svg', 'icons/icon-192.png', 'icons/icon-small-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 
 self.addEventListener('install', e => {
-  // GitHub Pages가 파일을 잠시 그대로 쓰라고 해도 새로 받도록 사본을 쓰지 않고 요청한다
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(new Request(u, { cache: 'reload' }))))).then(() => self.skipWaiting()));
+  // 새 버전을 받을 때 바뀐 파일만 내려받는다: 서버에 바뀌었는지 묻고(cache: 'no-cache'), 바뀌지 않은 파일은 기기에 있던 것을 그대로 쓴다. 예전에는 늘 통째로 다시 받았다(2026-12-16)
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(new Request(u, { cache: 'no-cache' }))))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   // 노트(/note/)와 같은 주소라 노트의 사본(didako-note-…)은 남기고, 이 앱의 예전 사본(didako-cm-v…)만 지운다
