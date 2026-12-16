@@ -740,27 +740,31 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 4px; paddi
 .toast.pill { background: var(--surface); color: var(--accent); border: 1px solid var(--line); box-shadow: 0 4px 14px var(--shadow); font-weight: 500; border-radius: 999px; padding: .5em 1.1em; }
 .toast.act { pointer-events: auto; }
 .toast button { background: none; border: 0; padding: 0 2px; min-height: 36px; color: inherit; font: 700 inherit; text-decoration: underline; text-underline-offset: 3px; }
-/* 말씀을 열며(GBS 앱 app/index.html과 같은 모양): 세 겹 끈 아래 세 줄이 한 줄씩 나타난다. 약 6초 뒤 저절로 넘어가고, 누르면 바로 넘어간다 */
+/* 말씀을 열며(통독과 묵상하기가 함께 쓴다, 코이데 기도를 열며와 같은 틀): 세 줄이 한 줄씩 나타난 뒤 테마색 동그라미 안에 말씀의 리본이 그어지고 금빛 반짝이가 켜진다(2026-12-16 새 로고).
+   아래에 날마다 바뀌는 작은 글 한 줄. 약 6초 뒤 저절로 넘어가고, 누르면 바로 넘어간다. --wo-el은 다시 그려도 움직임이 처음부터 돌지 않게 지난 시간만큼 앞당기는 값 */
 .opening { position: fixed; inset: 0; z-index: 45; background: var(--page); display: flex; align-items: center; justify-content: center; padding: 24px; cursor: pointer; overflow-y: auto; }
 .opening[hidden] { display: none !important; }
-.opening .wo { cursor: pointer; outline: none; }
+.opening .wo, .pss-open .wo { cursor: pointer; outline: none; }
 .wo { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; max-width: 30em; margin: 0 auto; }
-.wo-cord { position: relative; width: 240px; max-width: 100%; height: 64px; margin-bottom: .6em; }
-.wo-cord svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.wo-par path { stroke-dasharray: 1; stroke-width: 4; animation: wo-draw .8s ease-out both; }
-.wo-par path:nth-child(1) { animation-delay: .4s; } .wo-par path:nth-child(2) { animation-delay: 1.4s; } .wo-par path:nth-child(3) { animation-delay: 2.4s; }
-.wo-par { animation: wo-fade 1.4s linear 3.4s both; }
-.wo-braid { clip-path: inset(0 100% 0 0); animation: wo-wipe 1.4s cubic-bezier(.4, 0, .2, 1) 3.4s both; }
-@keyframes wo-draw { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
-@keyframes wo-fade { to { opacity: 0; } }
-@keyframes wo-wipe { to { clip-path: inset(0 0 0 0); } }
+.wo-mark { width: 76px; height: 76px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; margin-bottom: .4em; }
+.wo-mark svg { width: 52px; height: 52px; overflow: visible; }
+.wo-sweep { animation: wo-sweep .8s cubic-bezier(.38, .06, .28, 1) calc(3.4s + var(--wo-el, 0s)) both; }
+.wo-drop { transform-origin: 396px 136px; animation: wo-drop .45s cubic-bezier(.22, .74, .29, 1) calc(4s + var(--wo-el, 0s)) both; }
+/* 반짝이 둘레에 리본 색 테두리를 둘러, 어두운 화면의 밝은 동그라미 위에서도 금빛이 묻히지 않게 한다 */
+.wo-spark path { fill: #EBC98E; stroke: currentColor; stroke-width: 6; stroke-linejoin: round; paint-order: stroke; }
+.wo-spark { animation: wo-spark .5s cubic-bezier(.3, 1.5, .5, 1) calc(4.35s + var(--wo-el, 0s)) both; }
+@keyframes wo-sweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes wo-drop { from { clip-path: inset(0 0 100% 0); transform: scaleY(.55); } to { clip-path: inset(0); transform: none; } }
+@keyframes wo-spark { from { opacity: 0; transform: scale(0) rotate(-45deg); } to { opacity: 1; transform: none; } }
 .wo-lines { display: flex; flex-direction: column; gap: .35em; }
-.wo-lines p { margin: 0; font-family: var(--f-display); font-size: clamp(1.35em, 5.4vmin, 1.9em); line-height: 1.5; word-break: keep-all; animation: wo-in .7s ease-out calc(.4s + var(--i) * 1s) both; }
+.wo-lines p { margin: 0; font-family: var(--f-display); font-size: clamp(1.35em, 5.4vmin, 1.9em); line-height: 1.5; word-break: keep-all; animation: wo-in .7s ease-out calc(.4s + var(--i) * 1s + var(--wo-el, 0s)) both; }
 .wo-lines p:nth-child(2) { --i: 1; } .wo-lines p:nth-child(3) { --i: 2; } .wo-lines p:nth-child(1) { --i: 0; }
 .wo-eyebrow { font-size: .84em; color: var(--ink-2); margin: 0; }
-.wo-skip { font-size: .8em; color: var(--ink-2); margin: 1.4em 0 0; animation: wo-in .7s ease-out 1.5s both; }
+.wo-note { margin: .6em 0 0; max-width: 24em; color: var(--ink); font-size: 1em; line-height: 1.6; word-break: keep-all; animation: wo-in .7s ease-out calc(4.5s + var(--wo-el, 0s)) both; }
+.wo-note small { display: block; margin-top: .25em; font-size: .88em; color: var(--ink-2); }
+.wo-skip { font-size: .8em; color: var(--ink-2); margin: 1em 0 0; animation: wo-in .7s ease-out calc(1.5s + var(--wo-el, 0s)) both; }
 @keyframes wo-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .wo-par path, .wo-lines p, .wo-skip { animation: none; } .wo-par { animation: none; opacity: 0; } .wo-braid { animation: none; clip-path: none; } }
+@media (prefers-reduced-motion: reduce) { .wo-sweep, .wo-drop, .wo-spark, .wo-lines p, .wo-note, .wo-skip { animation: none; } }
 /* 탐구하기(③-1): 캔버스 보드 M7~M30, T1~T6의 모양을 옮겼다. 새 색 없이 위의 변수만 쓴다(글씨 크기는 rem, 칸 크기는 px) */
 .xlb { font-size: .8125rem; font-weight: 700; color: var(--ink-2); margin: 20px 0 8px; }
 .xlb2 { font-weight: 700; font-size: .8125rem; margin: 16px 2px 6px; color: var(--ink-2); }
@@ -2189,7 +2193,7 @@ const FAQ = [
   ['탐구하기는 어떻게 해요?', '질문 하나를 한 권의 노트로 깊이 파고들어요. 단계별로 쓰기와 자유롭게 쓰기 가운데 골라 시작해요.', ['#/explore', '탐구하기 ›']],
   ['내 기록의 칩은 뭐예요?', '질문 하나가 쪽지 한 장이에요. 칩으로 전체 · 질문만 · 질문과 발견 · 발견만을 골라 봐요.', ['#/mine', '내 기록 › 쪽지 벽 ›']],
   ['오늘의 질문에 대답하면 어떻게 돼요?', '대답은 나만 봐요. 쓰지 않아도 괜찮아요. 내년 이맘때 같은 질문이 다시 오면, 새 대답을 남긴 뒤 지난 대답을 펼쳐 볼 수 있어요. 지난 대답은 고쳐지지 않고 그대로 남아요.', ['#/mine/answers', '내 기록 › 나의 대답 ›']],
-  ['말씀을 열며는 뭐예요?', '탐구하기의 통독에서 마치지 않은 편을 그날 처음 열 때 "말씀을 열며" 한 장이 나와요. 세 겹으로 꼰 끈 아래 "아버지께서 주신 말씀을 / 말씀이 가리키는 예수님 안에서 / 성령님이 깨닫게 해 주시기를"이 한 줄씩 나타나고, 누르면 바로 넘어가요.', ['#/explore', '탐구하기 ›']],
+  ['말씀을 열며는 뭐예요?', '묵상하기에서 묵상을 시작할 때와 탐구하기의 통독을 그날 처음 열 때 "말씀을 열며" 한 장이 나와요. "아버지께서 주신 말씀을 / 말씀이 가리키는 예수님 안에서 / 성령님이 깨닫게 해 주시기를"이 한 줄씩 나타나고 말씀의 리본이 그어져요. 누르면 바로 넘어가요. 묵상하기에서는 시작 화면의 스위치로 끌 수 있어요.', ['#/med', '묵상하기 ›']],
   ['묵상한 것을 다른 사람에게 보낼 수 있나요?', '한 편의 머묾 아래 공유 표시를 누르면 묵상 질문과 장절을 글로 보낼 수 있어요. 내가 쓴 묵상과 나의 해석은 체크했을 때만 함께 가요. 내 글은 암호화되기 때문에, 링크로 내 글을 보여 주는 방법은 없어요.']
 ];
 let faqOpen = new Set();
@@ -2680,36 +2684,24 @@ function todayNote() {
   return list[demoDN() % list.length];   // 데모의 오늘 날짜로 고정(하루 수라 자정을 넘겨도 흔들리지 않는다)
 }
 
-// ── 말씀을 열며(GBS 앱 app/index.html과 같은 모양): 질문으로 묵상하기에서 한 편을 처음 시작하면 한 장 ──
-const STRAND = ['var(--accent)', 'var(--accent-mid)', 'var(--ink-2)'];
-function braidPaths(len, amp, periods, vert, sw, ol, cols, n, sub) {
-  ol = ol == null ? 3 : ol; cols = cols || STRAND; n = n || periods * 22; sub = sub || 1;
-  const ph = [0, 2 * Math.PI / 3, 4 * Math.PI / 3], out = [], f = v => v.toFixed(2);
-  for (let i = 0; i < n; i++) {
-    ph.map((p, k) => {
-      const pts = [];
-      for (let m = 0; m <= sub; m++) { const t = (i + m / sub) / n; pts.push([len * t, amp * Math.sin(t * periods * 2 * Math.PI + p)]); }
-      const tm = (i + .5) / n;
-      return { k, pts, z: Math.cos(tm * periods * 2 * Math.PI + p) };
-    }).sort((a, b) => a.z - b.z).forEach(o => {
-      const d = o.pts.map((q, m) => (m ? 'L' : 'M') + (vert ? `${f(q[1])} ${f(q[0])}` : `${f(q[0])} ${f(q[1])}`)).join('');
-      out.push(`<path d="${d}" stroke="var(--cord-bg, var(--page))" stroke-width="${sw + ol}" stroke-linecap="butt"/><path d="${d}" stroke="${cols[o.k]}" stroke-width="${sw}" stroke-linecap="round"/>`);
-    });
-  }
-  return out.join('');
+// ── 말씀을 열며: 통독(편을 그날 처음 열 때, 화면 전체를 덮는 막)과 묵상하기(묵상 시작 뒤 첫 단계 앞의 한 장)가 같은 그림을 쓴다 ──
+// 세 줄 뒤에 말씀의 리본(앱 아이콘과 같은 그림)이 그어지고 금빛 반짝이가 켜진다. 아래 작은 글은 날마다 하나(같은 날은 같은 글)
+const RIBBON_DROP = 'M351 136H420Q441 136 441 174V312Q441 329 428 318L403 298Q396 292 389 298L364 318Q351 329 351 312Z';
+function woHtml(el) {   // el: 이 장을 띄운 뒤 지난 초(다시 그려도 움직임을 이어 가게)
+  const notes = DATA.openNotes || [], n = notes.length ? notes[((demoDN() % notes.length) + notes.length) % notes.length] : null;
+  return `<div class="wo" tabindex="0" aria-label="말씀을 열며. 누르면 넘어가요" style="--wo-el:${(-(el || 0)).toFixed(2)}s">
+      <span class="wo-mark" aria-hidden="true"><svg viewBox="-12 88 465 348"><g class="wo-drop"><path d="${RIBBON_DROP}" fill="currentColor"/><path d="${RIBBON_DROP}" fill="url(#i-didako-fold)"/></g><path class="wo-sweep" d="M-5 364C143 366 205 100 361 100C414 100 441 114 441 174V195C423 163 325 176 249 236S116 400 -5 396Z" fill="currentColor"/><g transform="translate(396 384)"><g class="wo-spark"><path transform="scale(.79 .9)" d="M0 -47C5 -14 11 -6 38 0C11 6 5 14 0 47C-5 14 -11 6 -38 0C-11 -6 -5 -14 0 -47Z"/></g></g></svg></span>
+      <p class="wo-eyebrow">말씀을 열며</p>
+      <div class="wo-lines">${DATA.openLines.map(l => `<p>${esc(l)}</p>`).join('')}</div>
+      ${n ? `<p class="wo-note">${esc(n[0])}<small>${esc(n[1])}</small></p>` : ''}
+      <p class="wo-skip">화면을 누르면 바로 넘어가요</p></div>`;
 }
-const braidH = (w, h, per, sw) => `<svg viewBox="0 ${-h / 2} ${w} ${h}" aria-hidden="true">${braidPaths(w, h / 2 - sw, per, false, sw)}</svg>`;
-const parallelSvg = () => `<svg class="wo-par" viewBox="0 -32 240 64" aria-hidden="true">${[-14, 0, 14].map((y, k) => `<path pathLength="1" d="M4 ${y}Q64 ${y - 9} 120 ${y}T236 ${y}" stroke="${STRAND[k]}"/>`).join('')}</svg>`;
 const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 let openT = 0, openCb = null;
 function showOpening(next) {
   if (vtCur) vtCur.skipTransition();   // 넘기는 중인 새 화면이 말씀을 열며 위에 겹쳐 그려지지 않게(S-84)
   const o = $('#opening'); openCb = next;
-  o.innerHTML = `<div class="wo" tabindex="0" aria-label="말씀을 열며. 누르면 넘어가요">
-      <div class="wo-cord" aria-hidden="true">${parallelSvg()}<div class="wo-braid" style="position:absolute;inset:0">${braidH(240, 64, 2.5, 5)}</div></div>
-      <p class="wo-eyebrow">말씀을 열며</p>
-      <div class="wo-lines">${DATA.openLines.map(l => `<p>${esc(l)}</p>`).join('')}</div>
-      <p class="wo-skip">화면을 누르면 바로 넘어가요</p></div>`;
+  o.innerHTML = woHtml(0);
   o.hidden = false; ['#main', '#tabs', '#topbar'].forEach(s => { $(s).inert = true; }); document.body.classList.add('pop-open');
   const w = $('.wo', o); if (w) w.focus({ preventScroll: true });
   clearTimeout(openT); openT = setTimeout(() => hideOpening(), calm() ? 3000 : 6000);
@@ -3031,7 +3023,7 @@ function walkShareSheet(w, ep) {
 // 코이데 기도하기처럼 한 자리에서 한 걸음씩 가는 몰입 화면이다. 묵상할 말씀은 [오늘의 질문 | 권별 연재 | 내가 고른 말씀] 중에서 고른다.
 // 한 걸음은 예전 질문으로 묵상하기(viewWalkEp)의 여섯 단계 그대로다: 본문 읽기, 보기, 묵상, 나의 해석, 풀이, 머묾. 한 단계씩 펴고, 지나온 단계는 아래에 접어 두며(누르면 다시 펴요),
 // 가장 새 단계가 위에 온다. 머묾까지 오면 그 편을 마친 것이고(마친 날을 남긴다), 다음 편은 다음 날 열린다. 오늘의 질문과 내가 고른 말씀은 같은 틀에서 그 말씀에 있는 단계만 쓴다(결정 기록 2026-11-23).
-// 말씀을 열며는 묵상하기에서 쓰지 않는다(통독에만 있다). 묵상 글은 묵상 모아 보기로, 질문은 머묾의 [이 질문을 내 기록에 품기]를 눌렀을 때만 내 기록에 남는다.
+// 말씀을 열며(기본 켜짐, 2026-12-16 다시 넣음): 묵상 시작을 누르면 첫 단계 앞에 한 장. 단계 수에 세지 않고 시간 고리도 이 장이 끝난 뒤부터 센다. 묵상 글은 묵상 모아 보기로, 질문은 머묾의 [이 질문을 내 기록에 품기]를 눌렀을 때만 내 기록에 남는다.
 const MED_K = 'didako-note-med';   // 시작 화면에서 고른 것(이 기기에만 둔다)
 const MED = Object.assign({ src: 'today', dur: 600, dim: false, music: false, track: 0, auto: true }, readJson(MED_K));
 MED.mine = Object.assign({ ref: '', ask: '' }, MED.mine);
@@ -3042,7 +3034,7 @@ const MED_DUR_NAME = d => (d ? `${Math.round(d / 60)}분` : '시간 없이');
 const MED_KEYS = { walk: ['read', 'look', 'm1', 'm2', 'p', 'stay'], today: ['read', 'bg', 'm1', 'stay'], mine: ['read', 'm1', 'm2', 'stay'] };
 const MED_PH = '떠오르는 대로 적어 보세요. 적지 않아도 돼요.';
 const medStepKey = key => /^med\/(walk\/[\w-]+\/\d{1,2}|today|mine)$/.test(key);
-let MS = { on: false, dur: 0, left: 0, up: false, stay: false, last: 5, tm: 0, wake: null };   // 묵상하는 중(시간 고리, 시간이 다 된 알림)
+let MS = { on: false, dur: 0, left: 0, up: false, stay: false, last: 5, tm: 0, wake: null, open: false, ot: 0, o0: 0 };   // 묵상하는 중(시간 고리, 시간이 다 된 알림)
 const medFmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 // 지금 주소의 묵상 한 편을 같은 모양으로 모은다(연재의 한 편, 오늘의 질문, 내가 고른 말씀)
@@ -3101,6 +3093,9 @@ const medUpBanner = () => `<div class="pss-cd" id="psUp" role="status"><span>시
 function viewMedStep() {
   const c = medCtx(); if (!c) return viewMed();
   const key = 'med:' + c.id, last = c.keys.length - 1;
+  // 말씀을 열며: 첫 단계 앞의 한 장(코이데 기도를 열며와 같게 위에는 끝내기만). 누르면 바로 첫 단계로
+  if (MS.open) return `<div class="pss" id="pss" role="dialog" aria-modal="true" aria-label="묵상하기"><div class="pss-top"><button class="pss-x" type="button" data-act="med-close">끝내기</button><span></span></div>
+    <div class="pss-body pss-open" data-act="med-open-skip" style="justify-content:center;cursor:pointer">${woHtml((Date.now() - MS.o0) / 1000)}</div></div>`;
   if (c.k === 'walk') walkOpened(c.w, c.ep);
   if (WE.key !== key) { const st = medFirstView(c); WE = { key, max: st, view: st }; }
   MS.last = last;
@@ -3169,7 +3164,7 @@ function medFx(dir, from, to) {
 // 시간 고리: 다 돼도 저절로 넘기지 않는다. 알림과 반짝이는 단추만 보인다
 function medTick() {
   clearInterval(MS.tm); MS.tm = 0;
-  if (!MS.on || !MS.dur || WE.view >= MS.last || MS.left <= 0) return;
+  if (!MS.on || MS.open || !MS.dur || WE.view >= MS.last || MS.left <= 0) return;
   MS.tm = setInterval(() => {
     if (!medStepKey(routeKey())) return medStop();
     MS.left = Math.max(0, MS.left - 1);
@@ -3189,14 +3184,24 @@ function medStart() {
   else if (MED.src === 'mine') route = MED.mine.ref.trim() ? 'med/mine' : '';
   else { const wn = walkNow(); route = wn && wn.ep ? `med/walk/${wn.w.id}/${wn.ep.n}` : ''; }
   if (!route) return;
-  MS = Object.assign(MS, { on: true, dur: MED.dur, left: MED.dur, up: false, stay: false, mineDone: false });
+  MS = Object.assign(MS, { on: true, dur: MED.dur, left: MED.dur, up: false, stay: false, mineDone: false, open: MED.open !== false, o0: Date.now() });
   WE.key = '';
+  clearTimeout(MS.ot); MS.ot = MS.open ? setTimeout(medOpenDone, calm() ? 3000 : 6000) : 0;
   Music.unlock(); if (MED.music) Music.play(MED.track);
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { MS.wake = l; }).catch(() => {}); } catch (e) { /* 되는 기기에서만(코이데 기도하기와 같게) */ }
   setHash(route);
 }
-function medStop() {   // 묵상하는 화면을 떠났을 때: 시간 고리, 화면 켜 두기, 음악을 모두 멈춘다
+// 말씀을 열며가 끝남(누르거나 때가 됨): 첫 단계로. 시간 고리는 여기서부터 센다
+function medOpenDone() {
+  clearTimeout(MS.ot); MS.ot = 0; if (!MS.open) return;
+  MS.open = false; MS.left = MS.dur;
+  if (!medStepKey(routeKey())) return;
+  render(); const e = $('#pss'); if (e) e.scrollTop = 0;
+  const h = $('#xHead'); if (h) h.focus({ preventScroll: true });
+}
+function medStop() {   // 묵상하는 화면을 떠났을 때: 시간 고리, 말씀을 열며, 화면 켜 두기, 음악을 모두 멈춘다
   clearInterval(MS.tm); MS.tm = 0; MS.on = false; MS.up = false; MS.stay = false;
+  clearTimeout(MS.ot); MS.ot = 0; MS.open = false;
   if (MS.mineDone) { MS.mineDone = false; MED.mine = { ref: '', ask: '' }; saveMed(); }   // 내가 고른 말씀은 머묾까지 묵상한 뒤 비운다(2026-12-01). 다시 들어가도 그대로 남아 있지 않게
   try { if (MS.wake) MS.wake.release(); } catch (e) { /* 이미 풀림 */ }
   MS.wake = null;
@@ -3206,7 +3211,7 @@ function medStop() {   // 묵상하는 화면을 떠났을 때: 시간 고리, �
 // 저절로 어둡게(코이데 pray-dim.js와 같은 움직임): 가만히 30초면 어두워지고, 만지면 밝아지며 그때 만진 것은 단추를 누르지 않는다. 머묾에서는 어두워지지 않는다
 const MedDim = (() => {
   let dim = false, timer = 0, wakeAt = 0;
-  const can = () => !!(MED.dim && medStepKey(routeKey()) && WE.view < MS.last);
+  const can = () => !!(MED.dim && medStepKey(routeKey()) && !MS.open && WE.view < MS.last);
   const paint = () => { const e = $('#pss'); if (e) e.classList.toggle('dim', dim && can()); };
   function arm() { clearTimeout(timer); timer = 0; if (!can() || dim) return; timer = setTimeout(() => { timer = 0; if (can()) { dim = true; paint(); } }, 30000); }
   function sync() { if (!can()) { clearTimeout(timer); timer = 0; dim = false; } else if (!dim && !timer) arm(); paint(); }
@@ -3286,6 +3291,7 @@ function viewMed() {
   const main = `<section class="card med-main"><p class="med-plain">조용한 화면에서 한 걸음씩 말씀 앞에 머물러요. 마지막에는 기도로 옮겨 가요.</p>
     <p class="med-lb">무엇으로 묵상할까요?</p>${medSeg([['today', '오늘의 질문'], ['walk', '권별 연재'], ['mine', '내가 고른 말씀']], MED.src, 'med-src', '묵상할 말씀')}${medSrcBox()}
     <p class="med-lb">묵상하는 시간</p>${medSeg(MED_DUR, MED.dur, 'med-dur', '묵상하는 시간')}
+    <div class="med-sw"><span>말씀을 열며</span>${medSw(MED.open !== false, 'med-sw-open', '말씀을 열며')}</div>
     <div class="med-sw"><span>저절로 어둡게${DidakoTip.btn('30초 동안 손대지 않으면 화면이 어두워져요. 어두운 곳에서도 눈부시지 않게 말씀, 질문, 적은 글만 남아요. 화면을 만지면 다시 밝아져요.', '저절로 어둡게')}</span>${medSw(MED.dim, 'med-sw-dim', '저절로 어둡게')}</div>
     <div class="med-sw"><span>잔잔한 음악 (찬송가 1~8장)</span>${medSw(MED.music, 'med-sw-music', '잔잔한 음악')}</div>
     <button class="btn wide med-go" id="medGo" type="button" data-act="med-start"${medOff() ? ' disabled' : ''}>${startLabel}</button></section>`;
@@ -3296,7 +3302,7 @@ function viewMed() {
 function viewWalkRead(w, ep) {
   const wide = isWide(), i = w.eps.indexOf(ep), mine = getMine(walkMineId(w, ep));
   walkOpened(w, ep);
-  if (!walkDone(w, ep) && firstOpenToday(walkKey(w) + '/read')) setTimeout(() => showOpening(null), 0);   // 통독은 연재마다 하루 한 번만(S-71). 1일 1편은 편마다
+  if (!walkDone(w, ep) && firstOpenToday('read')) setTimeout(() => showOpening(null), 0);   // 통독은 하루에 한 번만(2026-12-16, 사용자: 다음 편으로 넘어갈 때마다 나오지 않게). 어느 연재든 그날 처음 연 마치지 않은 편에서만
   const head = `<div class="card xhead"><div class="xlb" style="margin:0 0 6px">${esc(walkName(w))} ${ep.n}편</div><div class="sf xwq">${esc(ep.title)}</div></div>`
     + (ep.img ? `<img class="q-img" src="${esc(ep.img)}" alt="${esc(ep.art || '')}" width="1200" height="675" decoding="async" style="margin-top:12px">` : '');
   const notes = ep.notes && ep.notes.length ? `<div class="wk-notes"><button class="tx wk-nt" type="button" data-act="walk-notes" aria-haspopup="dialog">원어 해설 보기</button></div>` : '';
@@ -4966,6 +4972,7 @@ const acts = {
   'med-today'() { MED.src = 'today'; saveMed(); setHash('med'); },
   'med-src'(e, el) { MED.src = el.dataset.v; saveMed(); render(); },
   'med-dur'(e, el) { MED.dur = Number(el.dataset.v); saveMed(); render(); },
+  'med-sw-open'() { MED.open = MED.open === false; saveMed(); render(); },
   'med-sw-dim'() { MED.dim = !MED.dim; saveMed(); render(); },
   'med-sw-music'() { MED.music = !MED.music; saveMed(); render(); },
   'med-start'() { medStart(); },
@@ -4976,11 +4983,12 @@ const acts = {
       <div class="med-pick">${N.qs.slice().sort((a, b) => b.touched - a.touched).map(q => `<button type="button" data-act="med-q-go" data-id="${q.id}"><b>${esc(q.text)}</b><small>${q.ref ? esc(q.ref) : '장절이 아직 없어요'}</small></button>`).join('')}</div>`);
   },
   'med-q-go'(e, el) { const q = getQ(el.dataset.id); if (q) { MED.src = 'mine'; MED.mine = { ref: q.ref || '', ask: q.text }; saveMed(); } closeSheet(true); render(); },
+  'med-open-skip'() { medOpenDone(); },
   'med-next'() { medGo(WE.view + 1); },
   'med-view'(e, el) { medGo(Number(el.dataset.i)); },
   'med-stay'() { MS.stay = true; const u = $('#psUp'); if (u) u.remove(); },
   'med-close'() {
-    if (WE.view >= MS.last) { setHash('med'); return; }
+    if (MS.open || WE.view >= MS.last) { setHash('med'); return; }   // 말씀을 열며에서는 아직 쓴 것이 없어 묻지 않고 나간다
     openSheet(`<h2>묵상을 마칠까요?</h2><p>쓴 글은 그대로 남아요. 오늘 편은 머묾까지 오면 마친 것으로 봐요.</p><div class="ra"><button class="btn ghost" type="button" data-act="sheet-x">계속하기</button><button class="btn" type="button" data-act="med-end">마치기</button></div>`);
   },
   'med-end'() { closeSheet(true); setHash('med'); },
@@ -6203,7 +6211,7 @@ const NoteGuide = (() => {
     { mode: 'tap', title: '2. 탐구하기', target: () => tabBtn('explore'), skip: noWalk, before: () => { closeSheet(true); }, done: () => routeKey() === 'explore',
       text: '이번엔 탐구하기로 가 볼게요. 성경을 풀이와 함께 읽는 곳이에요.' },
     { mode: 'tap', target: () => $('.wk-card .btn'), skip: noWalk, wait: () => (routeKey() === 'explore' && $('.wk-card .btn')) || onWalkRead() || onWalkList(),
-      before: () => { if (routeKey() !== 'explore') go('explore'); const wn = walkNow(); if (wn && wn.w) firstOpenToday(walkKey(wn.w) + '/read'); },   // 말씀을 열며 화면이 연습을 가리지 않게 미리 열었다고 적는다(연습 창에서만)
+      before: () => { if (routeKey() !== 'explore') go('explore'); firstOpenToday('read'); },   // 말씀을 열며 화면이 연습을 가리지 않게 미리 열었다고 적는다(연습 창에서만)
       done: () => onWalkRead() || onWalkList(), text: '오늘 읽을 부분이에요. 읽기를 눌러 열어 볼게요.' },
     { mode: 'next', target: () => [$('#main .xvl'), $('#main .xgq'), ...$$('#main .wk-p')].filter(Boolean), skip: noWalk, wait: () => onWalkRead() && $('#main .xvl'),
       before: () => { if (!onWalkRead()) { const wn = walkNow(); if (wn && wn.ep) go('explore/walk/' + wn.w.id + '/' + wn.ep.n); } },   // 목록에 닿았어도 읽는 화면으로 이어 준다
