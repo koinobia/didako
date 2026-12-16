@@ -307,6 +307,13 @@ html.kg-on body.tabs-off .topbar, html.kg-on body.tabs-off .tabs { transform: no
 .ob .sm.lead { margin-top: 28px; }
 .ob .btn.big { margin-top: 16px; }
 .ob-demo { margin-top: auto; padding: 24px 0 28px; text-align: center; font-size: .8125rem; color: var(--ink-2); }
+/* 앱 아이콘 타일(2026-12-16 새 로고): 공용 family-ui.css의 .app-tile과 같은 값(노트는 family-ui.css를 부르지 않아 옮겨 둔다) */
+.app-tile { display: block; flex: none; width: 88px; height: 88px; border-radius: 22.3%; overflow: hidden; box-shadow: 0 10px 24px -14px var(--shadow); }
+.app-tile img { display: block; width: 100%; height: 100%; }
+.app-tile.sm { width: 56px; height: 56px; }
+.app-tile.lg { width: clamp(120px, 16vw, 200px); height: auto; aspect-ratio: 1; }
+.ob-tile { display: flex; justify-content: center; margin-bottom: .3em; }
+.sc > .app-tile { margin: 0 auto .6em; }
 .ob-mark { width: 72px; height: 72px; border-radius: 36px; background: var(--accent); color: var(--on-accent); font: 700 2.5rem/72px var(--f-display); text-align: center; margin: 0 auto; }
 /* 첫 접속의 로고: 상단 바와 같은 디다코 로고(세 겹 책갈피)를 크게 */
 .ob-mark.logo { display: grid; place-items: center; }
@@ -1244,7 +1251,7 @@ body.med-on { overflow: hidden; }
 </head>
 <body>
 <!-- 세 겹 책갈피 로고(상단 바와 소개 화면에서 쓴다) -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="i-didako-fold" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#000" stop-opacity=".3"/><stop offset=".46" stop-color="#000" stop-opacity="0"/></linearGradient><symbol id="i-didako" viewBox="0 0 16 16"><path d="M0.5 11.9C5.48 11.97 7.56 3.02 12.81 3.02Q15.5 3.02 15.5 6.65C14.96 4.84 11.6 5.58 9.04 7.6S4.57 13.11 0.5 12.98Z" fill="var(--s1, var(--accent))"/><path d="M12.78 4.43Q15.5 3.9 15.5 6.65V11.83L14.12 10.59L12.78 11.83Z" fill="var(--s1, var(--accent))"/><path d="M12.78 4.43Q15.5 3.9 15.5 6.65V11.83L14.12 10.59L12.78 11.83Z" fill="url(#i-didako-fold)"/></symbol>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="i-didako-fold" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#000" stop-opacity=".3"/><stop offset=".46" stop-color="#000" stop-opacity="0"/></linearGradient><symbol id="i-didako" viewBox="0 0 16 16"><path d="M12.47 4.23H14.79Q15.50 4.23 15.50 5.51V10.15Q15.50 10.72 15.06 10.35L14.22 9.68Q13.99 9.48 13.75 9.68L12.91 10.35Q12.47 10.72 12.47 10.15Z" fill="var(--s1, var(--accent))"/><path d="M12.47 4.23H14.79Q15.50 4.23 15.50 5.51V10.15Q15.50 10.72 15.06 10.35L14.22 9.68Q13.99 9.48 13.75 9.68L12.91 10.35Q12.47 10.72 12.47 10.15Z" fill="url(#i-didako-fold)"/><path d="M0.50 11.90C5.48 11.97 7.56 3.02 12.81 3.02C14.59 3.02 15.50 3.49 15.50 5.51V6.22C14.90 5.14 11.60 5.58 9.04 7.59S4.57 13.11 0.50 12.98Z" fill="var(--s1, var(--accent))"/></symbol>
     <!-- 위 막대 동그라미용: 작게 보이면 지렁이처럼 가늘어 보여 리본 몸통을 조금 두껍게(2026-12-16) -->
     <symbol id="i-didako-sm" viewBox="0 0 16 16"><path d="M0.5 11.9C5.48 11.97 7.56 3.02 12.81 3.02Q15.5 3.02 15.5 6.65C14.6 5.6 11.4 6.4 9.04 8.4S4.57 14.0 0.5 13.9Z" fill="var(--s1, var(--accent))"/><path d="M12.78 5.1Q15.5 4.4 15.5 6.65V12.6L14.12 11.3L12.78 12.6Z" fill="var(--s1, var(--accent))"/><path d="M12.78 5.1Q15.5 4.4 15.5 6.65V12.6L14.12 11.3L12.78 12.6Z" fill="url(#i-didako-fold)"/></symbol></defs></svg>
 <!-- 따라 하기 연습 페이지(?tutorial)에서만 저장소를 메모리 판으로 바꾼다. 시작 화면보다 먼저 불러야 한다 -->
@@ -1757,7 +1764,7 @@ function viewStart() {
   const sb = LIVE && sbMode();   // 새 로그인(카카오·구글·애플) 첫 화면은 코이데 노트와 같은 짜임(.wl-sb). 예전 길(교회 코드)·데모는 옛 모양 그대로
   return `<div class="ob ob-start${sb ? ' wl-sb' : ''}">
     <div class="ob-start-head">
-      <div class="ob-mark logo" aria-hidden="true"><svg class="mk" viewBox="0 0 16 16"><use href="#i-didako"/></svg></div>
+      <div class="ob-tile"><span class="app-tile" aria-hidden="true"><img src="icons/icon.svg" alt=""></span></div>
       <h1 class="sf ob-start-name"${sb ? '' : ' style="font-size:2rem;font-weight:700;margin:16px 0 0"'}>디다코</h1>
       <div class="sm ob-start-tag"${sb ? '' : ' style="margin-top:8px;line-height:1.6"'}>말씀 앞에서 묻고,<br>품고, 알게 되는 곳이에요</div>
     </div>
@@ -2146,16 +2153,16 @@ function viewAbout() {
   return colWrap(`${back}
     <div class="na-film" aria-hidden="true"></div>
     <div class="sc" style="text-align:center;margin-top:6px;padding:24px 18px">
-      <span class="ab-mark" aria-hidden="true"><svg class="mk"><use href="#i-didako"/></svg></span>
+      <span class="app-tile" aria-hidden="true"><img src="icons/icon.svg" alt=""></span>
       <h1 class="fsh-title" style="margin-top:14px">디다코 노트</h1>
       <div class="sm" style="margin-top:6px;font-size:.9375rem">신앙의 질문을 품고, 답을 만날 때까지 품고 가요.</div>
       <div class="nm" style="margin-top:20px"><div class="nb"><b>디다케</b><span class="gk">διδαχή</span><span class="sm">가르침</span></div><span class="pl" aria-hidden="true">+</span><div class="nb"><b>코이노니아</b><span class="gk">κοινωνία</span><span class="sm">교제</span></div></div>
       <p class="pg" style="margin-top:18px">디다코는 '가르침'을 뜻하는 디다케(διδαχή, didachē)와 '교제'를 뜻하는 코이노니아(κοινωνία, koinōnia)에서 영감을 얻은 이름이에요.</p>
       <div class="sm" style="margin-top:10px;font-size:.84375rem">사도행전 2:42</div>
     </div>
-    <div class="sc"><div class="sl">세 겹 책갈피 이야기</div>
-      <div class="story-mark" aria-hidden="true"><svg class="mk"><use href="#i-didako"/></svg></div>
-      <p class="pg">전도서 4장의 세 겹으로 꼰 줄은 쉽게 끊어지지 않는다는 말씀을 떠올려요. 디다코의 로고는 그렇게 꼰 세 가닥이 책갈피가 된 모양이에요. 세 가닥은 성부·성자·성령이에요.</p>
+    <div class="sc"><div class="sl">말씀의 리본 이야기</div>
+      <div class="app-tile sm story-tile" aria-hidden="true"><img src="icons/icon-small.svg" alt=""></div>
+      <p class="pg">디다코의 로고는 한 가닥 리본이 말씀 위로 펼쳐지다가 끝이 책갈피로 접힌 모양이에요. 말씀을 읽다 머문 자리에 꽂아 두고, 다음에 그 자리에서 다시 펼쳐요. 책갈피 아래 금빛 반짝이는 우리 걸음을 비추는 말씀의 빛이에요(시편 119:105). 이름 didako의 i 위에도 같은 빛이 있어요.</p>
     </div>
     <div class="sc"><div class="sl">기록은 이렇게 지켜요</div>${keepRows()}</div>
     <div class="sc"><div class="sl">디다코는 말씀을 이렇게 이해해요</div>
@@ -4727,7 +4734,7 @@ function wlFilm(on) {
   wlOff();   // 폭이 바뀌어 모양이 달라졌으면 옛것을 지우고 새로 만든다
   wlEl = document.createElement('aside'); wlEl.className = m ? 'wl-film wl-film-m' : 'wl-film'; wlEl.setAttribute('aria-hidden', 'true');
   if (m) document.body.insertBefore(wlEl, $('#main'));   // #main 앞에 둬야 DOM 순서로 내용이 영상 위에 그려진다
-  else { wlEl.innerHTML = '<div class="wl-film-fb"><span class="wl-film-mark"><svg class="mk" viewBox="0 0 16 16"><use href="#i-didako"/></svg></span></div>'; document.body.appendChild(wlEl); }
+  else { wlEl.innerHTML = '<div class="wl-film-fb"><span class="app-tile lg"><img src="icons/icon.svg" alt=""></span></div>'; document.body.appendChild(wlEl); }
   if (!LOGIN_FILM) return;
   const lite = wlLite();   // 움직임 줄이기·데이터 절약: 영상은 받지 않고 포스터 한 장만(없으면 대체 화면 그대로, 움직임 없음)
   if (LOGIN_FILM.poster && (m || lite)) { const im = new Image(); im.className = 'wl-film-poster'; im.alt = ''; im.onerror = () => im.remove(); im.src = LOGIN_FILM.poster; wlEl.appendChild(im); }   // 휴대폰은 영상 밑에 늘 깔아 둔다(영상이 늦어도 빈 화면이 없다)
