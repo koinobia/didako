@@ -34,6 +34,7 @@
 <script src="family-accounts.js"></script>
 <script src="family-notice.js"></script>
 <script src="family-apps.js"></script>
+<script src="family-word.js"></script>
 <script src="account-delete.js"></script>
 <script>
 // 저장된 화면 설정을 그림이 그려지기 전에 먼저 입힌다(밝은 화면이 잠깐 번쩍이지 않게). 읽을 수 없으면 기기 설정을 따른다
@@ -161,10 +162,6 @@ body.tabs-off .stickbar { bottom: env(safe-area-inset-bottom, 0px); }
 .topbar { display: none; position: sticky; top: 0; z-index: 20; height: calc(52px + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); background: var(--surface); border-bottom: 1px solid var(--line); }   /* 아이폰 앱처럼 화면이 상태 막대(시계) 밑까지 이어질 때 위 막대가 시계와 겹치지 않게, 위 안전 여백만큼 내려 앉힌다(교회·공동체 .topbar와 같다) */
 .topbar-in { position: relative; max-width: var(--w-shell); height: 100%; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: .6em; }   /* 막대 높이 52px · 좌우 여백 16px · 칸 사이 .6em은 코이데와 같다(가족 앱 공용 규칙 48번) */
 .brand { display: inline-flex; align-items: center; gap: .45em; padding: .3em 0; min-height: 44px; font: 400 1rem var(--f-body); white-space: nowrap; color: var(--ink); text-decoration: none; }
-.brand > span:last-child { font-family: var(--f-display); font-size: 1.05em; font-weight: 700; }
-.brand-mark { width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--accent); display: grid; place-items: center; flex: none; }
-.brand-mark .mk { width: 1.3em; height: 1.3em; --s1: var(--on-accent); --s2: color-mix(in srgb, var(--on-accent) 72%, var(--accent)); --s3: color-mix(in srgb, var(--on-accent) 48%, var(--accent)); --cord-bg: var(--accent); }
-:root[data-style] .topbar .brand .brand-mark { background: var(--accent); box-shadow: none; border: 0; backdrop-filter: none; }
 .topnav { display: flex; align-items: center; gap: .2em; margin-left: 1.2em; }
 @media (min-width: 1000px) { .col.more { max-width: var(--w-shell); } }   /* 첫 화면(탭 화면) 폭 1160px: 코이데 노트와 같다. 하위 페이지는 .col의 640px(--w-page) */
 .tm { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 12px; border-radius: 10px; background: none; border: 0; font: 500 .875rem var(--f-body); color: var(--ink-2); white-space: nowrap; text-decoration: none; }
@@ -1128,7 +1125,6 @@ body.fs .xw-top { padding-right: 52px; }   /* 시안 보기 설정(톱니)이 �
 :root[data-style="skeu"] .btn:not(.ghost).lt { background-color: var(--accent-soft); }
 /* 아주 크게일 때 좁은 화면의 상단 바 공간 확보 */
 @media (max-width: 430px) {
-  :root[data-big="2"] .topbar .brand > span:last-child { display: none; }
   :root[data-big="2"] .topbar-in { gap: .4em; }
   :root[data-big="2"] .place-btn { padding-inline: .5em; gap: .3em; }
 }
@@ -1265,7 +1261,7 @@ body.med-on { overflow: hidden; }
 <!-- 모든 화면의 상단 바: 로고와 앱 이름, 넓은 화면 글자 메뉴, 함께하는 곳과 화면 설정 -->
 <header class="topbar" id="topbar" hidden>
   <div class="topbar-in">
-    <a class="brand" href="#/today" aria-label="디다코 노트 오늘의 질문"><span class="brand-mark" aria-hidden="true"><svg class="mk" viewBox="0 0 16 16"><use href="#i-didako-sm"/></svg></span><span>디다코</span></a>
+    <a class="brand" href="#/today" aria-label="디다코 노트 오늘의 질문"><family-word app="didako"></family-word></a>
     <nav class="topnav" aria-label="메뉴">
       <a class="tm" data-menu="today" href="#/today">오늘의 질문</a>
       <a class="tm" data-menu="explore" href="#/explore">탐구하기</a>
