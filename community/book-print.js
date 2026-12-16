@@ -144,7 +144,7 @@ window.DidakoBookPrint = (() => {
       });
       for (let i = 0; i <= paragraphs.length; i++) {
         if (i) out.push(md(paragraphs[i - 1]));
-        (placed.get(i) || []).forEach(img => out.push(`<figure style="--r:${(img.w / img.h).toFixed(4)}"><img src="${esc(imgBase + img.src)}" alt="${esc(img.alt || '')}">${img.cap ? `<figcaption>${esc(img.cap)}</figcaption>` : ''}</figure>`));
+        (placed.get(i) || []).forEach(img => out.push(`<figure style="--r:${(img.w / img.h).toFixed(4)}"><img src="${esc(imgBase + String(img.src).replace(/\.jpg$/, '.webp'))}" alt="${esc(img.alt || '')}">${img.cap ? `<figcaption>${esc(img.cap)}</figcaption>` : ''}</figure>`));
       }
       return out.join('');
     };
