@@ -2734,7 +2734,7 @@ function liveStartView(arg) {
       ${lvBackBtn('family')}</div>`;
   }
   // 이름: 카카오 닉네임이 아니라 실제 이름. 소그룹 초대 링크 없이 들어오면 가정 목록 대신 내 이름을 써서 찾는다(교인 명단을 보여 주지 않는다)
-  if (arg === 'name') return `<div class="col-n">${lvSteps(2)}<p class="eyebrow">${ST.staff ? esc(lvDept().name) + ' · 목사님·전도사님' : esc(lvRoom().name)}</p><h1>내 이름을 써 주세요${DidakoTip.btn(ST.staff ? '교역자 목록에 있는 이름과 같게 써요. 다른 분들의 이름은 보이지 않아요.' : `${lvGrp()} 명단에 있는 이름과 같게 써요.${lvSolo() ? '' : ' 가정이면 남편이나 아내 중 내 이름이에요.'} 다른 분들의 이름은 보이지 않아요.`, '내 이름')}</h1>
+  if (arg === 'name') return `<div class="col-n">${lvSteps(2)}<p class="eyebrow">${ST.staff ? esc(lvDept().name) + ' · 목사님·전도사님' : esc(lvRoom().name)}</p><h1>내 이름을 써 주세요${DidakoTip.btn(ST.staff ? '교역자 목록에 있는 이름과 같게 써 주세요.' : `${lvGrp()} 명단에 있는 이름과 같게 써 주세요.`, '내 이름')}</h1>
       <form data-lform="name" novalidate><input id="lvName" class="field" required maxlength="10" autocomplete="name" aria-label="내 이름" placeholder="예) 김하늘" value="${esc(ST.byName ? ST.person : '')}">
         <p class="msg" id="liveMsg" role="alert"></p>
         <button class="btn wide" type="submit">다음</button></form>
@@ -2747,7 +2747,7 @@ function liveStartView(arg) {
         <label class="f" for="lvNa">이름</label><input id="lvNa" class="field" required maxlength="10" autocomplete="name" value="${esc(N.a || (ST.byName ? ST.person : ''))}">
         <button class="btn wide" type="submit">다음</button></form>
       ${lvBackBtn(back)}</div>`
-    : `<div class="col-n">${lvSteps(2)}<p class="eyebrow">새 가정 신청</p><h1>우리 가정을 알려 주세요${DidakoTip.btn('신청하면 리더가 확인한 뒤 승인해요. 배우자는 나중에 각자 카카오로 연결하면 돼요.', '우리 가정')}</h1>
+    : `<div class="col-n">${lvSteps(2)}<p class="eyebrow">새 가정 신청</p><h1>우리 가정을 알려 주세요${DidakoTip.btn('리더가 확인한 뒤 승인해요. 배우자는 각자 카카오로 연결해요.', '우리 가정')}</h1>
       <form data-lform="new" novalidate>
         <label class="f" for="lvNa">남편 또는 본인 이름</label><input id="lvNa" class="field" required maxlength="10" autocomplete="name" value="${esc(N.a || (ST.byName ? ST.person : ''))}">
         <label class="f" for="lvNb">아내 이름 · 1인 가정이면 비워 두세요</label><input id="lvNb" class="field" maxlength="10" value="${esc(N.b || '')}">
@@ -2919,7 +2919,7 @@ function cmStartView(arg) {
       <form data-cmform="new" novalidate>
         <label class="f" for="cmName">공동체 이름</label><input id="cmName" class="field" required maxlength="20" autocomplete="off" placeholder="예) 금요 말씀 모임">
         <label class="f" for="cmMe">내 이름</label><input id="cmMe" class="field" required maxlength="10" autocomplete="name" placeholder="예) 김하늘"${myName ? ` value="${myName}"` : ''}>
-        <div class="tip-line"><label class="f" for="cmEnd">끝나는 날</label>${DidakoTip.btn(`끝나는 날을 정하지 않으면 계속 열려 있어요. 한 공동체는 ${CM_PEOPLE}명까지 함께해요.`, '끝나는 날')}</div><select id="cmEnd" class="field">${CM_ENDS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>
+        <div class="tip-line"><label class="f" for="cmEnd">끝나는 날</label>${DidakoTip.btn('비우면 계속 열려 있어요.', '끝나는 날')}</div><select id="cmEnd" class="field">${CM_ENDS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>
         <label style="display:flex;align-items:flex-start;gap:8px;margin:16px 0;text-align:left;word-break:keep-all"><input type="checkbox" data-sens style="margin-top:3px;flex:none"><span>신앙 정보(민감정보) 처리에 동의해요 (필수)<a class="quiet-link" href="https://koinobia.com/privacy/" target="_blank" rel="noopener" style="display:block;margin-top:4px;min-height:0">개인정보 처리방침 전체 보기</a></span></label>
         <p class="msg" id="cmMsg" role="alert"></p>
         <button class="btn wide" type="submit" data-sens-btn disabled>만들기</button></form>
@@ -3024,8 +3024,8 @@ function moreView() {
         <button class="gr${dispOpen ? ' open' : ''}" type="button" data-act="disp" aria-expanded="${dispOpen}" aria-controls="dispEx"><span class="gt"><b class="mhead">화면 설정</b></span>${dispOpen ? ic('chev', 'ch') : chevron}</button>
         ${dispOpen ? `<div id="dispEx" style="padding:4px 0 14px">${displayControls()}</div>` : ''}
         ${HOME_APP ? '' : `<button class="gr" type="button" data-act="a2hs"><span class="gt"><b>홈 화면에 앱처럼 두기</b></span>${chevron}</button>`}
-        <div class="gr" style="cursor:default"><span class="gt"><b>이용 통계 보내기</b>${DidakoTip.btn('앱을 좋게 만들기 위해 이름 없는 사용 기록을 보내요. 누른 것, 연 때와 머문 시간 같은 숫자만이고 이름과 내가 쓴 글은 보내지 않아요. 끄면 이 기기에서는 더 보내지 않아요.', '이용 통계 보내기')}</span><button type="button" class="switch${usageOff() ? '' : ' on'}" role="switch" aria-checked="${!usageOff()}" aria-label="이용 통계 보내기" data-act="usageoff"><span></span></button></div>
-        ${SB && FamilyPushAccount.available() && CM.list.some(c => c.role === 'leader') ? FamilyPushAccount.row(DidakoTip.btn('새 신청이 오면 폰에 알림이 와요. 알림에는 신청한 분의 이름이 보이지 않아요. 알림을 보내려고 이 폰의 알림 주소를 내 계정과 이어서 서버에 맡겨요. 끄거나 로그아웃하면 지워져요.', '새 신청 알림')) : ''}
+        <div class="gr" style="cursor:default"><span class="gt"><b>이용 통계 보내기</b>${DidakoTip.btn('이름과 쓴 글은 빼고, 누른 횟수와 머문 시간 같은 숫자만 보내요.', '이용 통계 보내기')}</span><button type="button" class="switch${usageOff() ? '' : ' on'}" role="switch" aria-checked="${!usageOff()}" aria-label="이용 통계 보내기" data-act="usageoff"><span></span></button></div>
+        ${SB && FamilyPushAccount.available() && CM.list.some(c => c.role === 'leader') ? FamilyPushAccount.row(DidakoTip.btn('알림에는 신청한 분의 이름이 나오지 않아요.', '새 신청 알림')) : ''}
         ${SB ? `<a class="gr" href="#account"><span class="gt"><b>계정과 동기화</b><span class="gd">${(() => { const i = syncInfo(); return i.on ? '연결됨' + i.at : '켜면 기기를 바꿔도 기록이 이어져요'; })()}</span></span>${chevron}</a>` : ''}
       </div>
       <div class="gl">디다코</div><div class="gc">
@@ -3152,7 +3152,7 @@ function acctDelView() {
   }
   const L = A.res.lines || [];
   return `<div class="feedback-page acct-page">${head}<div class="erase-ask"><p class="erase-warn"><b>되돌릴 수 없어요.</b> 탈퇴하면 계정과 아래 기록이 모두 삭제돼요.</p>
-    <p class="mlabel">삭제되는 것${DidakoTip.btn('공동체의 모임장은 가장 먼저 들어온 분께 넘어가고, 마지막 사람이면 공동체도 지워져요. 관리자 화면의 변경 기록에는 탈퇴 한 줄이 남아요(기록 내용은 없어요).', '삭제되는 것')}</p>
+    <p class="mlabel">삭제되는 것${DidakoTip.btn('모임장 자리는 가장 먼저 들어온 분이 이어받아요. 마지막 한 사람이면 공동체도 지워져요.', '삭제되는 것')}</p>
     <ul class="erase-steps">${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
     <p class="hint" style="margin-bottom:.2em">지우기 전에 기록을 파일로 저장해 둘 수 있어요.</p><p style="margin:0 0 1em"><a href="../note/#/more/sync">디다코 노트에서 기록 저장하기</a></p>
     <p class="mlabel"><label for="ad-why">${D2.whyLabel}</label>${DidakoTip.btn(D2.whyTip, D2.whyLabel)}</p>
@@ -3179,7 +3179,7 @@ function supportView() {
 function feedbackView() {
   const s = feedbackState, fbOff = window.FamilyFlags && FamilyFlags.off('feedback');   // 운영자 사이트 [기능]에서 끈 때는 쉰다는 글만(family-flags.js)
   return `<div class="feedback-page"><a class="back-link" href="#more">${ic('back')}<span>더보기</span></a>
-    <p class="eyebrow">디다코를 함께 만들어요</p><div class="page-top"><h1>의견 보내기${DidakoTip.btn('디다코를 만드는 사람이 읽어요. 답장은 따로 오지 않아요.', '의견 보내기')}</h1></div>
+    <p class="eyebrow">디다코를 함께 만들어요</p><div class="page-top"><h1>의견 보내기${DidakoTip.btn('만드는 사람이 읽어요. 답장은 오지 않아요.', '의견 보내기')}</h1></div>
     ${fbOff ? `<section class="card feedback-card"><p class="hint">${esc(FamilyFlags.msg('feedback'))}</p></section>` : `<section class="card feedback-card"><div class="seg" role="radiogroup" aria-label="의견 종류">
       ${['불편해요','이랬으면','고마워요'].map(k=>`<button type="button" role="radio" aria-checked="${s.kind===k}" class="${s.kind===k?'on':''}" data-act="fb-kind" data-kind="${k}">${k}</button>`).join('')}</div>
       <p class="warning">내 답변과 기록은 여기 쓰지 말아 주세요.</p>
@@ -3226,10 +3226,10 @@ const levelStars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
 const levelChip = b => levelNum(b) ? '난이도 ' + levelStars(levelNum(b)) : '';
 const levelPill = (b, cls) => levelNum(b) ? `<span class="walk-tag${cls ? ' ' + cls : ''}" role="img" aria-label="난이도 ${levelName(b)}">${esc(levelChip(b))}</span>` : '';
 const rangeRead = () => ($('#mgRange') ? { range: $('#mgRange').value.trim() } : {});
-const rangeFormHtml = b => `<div><label for="mgRange">본문 범위 <span class="hint">선택, 60자까지</span>${DidakoTip.btn('책 소개 머리에 보여요. 성경 교재는 읽는 범위(예: 요한복음 1~15장), 그 밖의 교재는 다루는 내용(예: 제2성전기 역사)을 적어요.', '본문 범위')}</label><input class="field" id="mgRange" maxlength="60" value="${esc(b ? b.range || '' : '')}" placeholder="예: 요한복음 1~15장"></div>
+const rangeFormHtml = b => `<div><label for="mgRange">본문 범위 <span class="hint">선택, 60자까지</span>${DidakoTip.btn('책 소개 머리에 보여요. 예: 요한복음 1~15장, 제2성전기 역사', '본문 범위')}</label><input class="field" id="mgRange" maxlength="60" value="${esc(b ? b.range || '' : '')}" placeholder="예: 요한복음 1~15장"></div>
     `;
 const levelRead = () => ({ level: ($('#mgLevel') || {}).value || '', levelNote: (($('#mgLevelNote') || {}).value || '').trim() });
-const levelFormHtml = b => `<div><label for="mgLevel">난이도 <span class="hint">선택</span>${DidakoTip.btn('책장과 책 소개에 별로 보여요. 별 하나는 처음 믿는 분도 부담 없이 읽는 교재, 별 다섯은 배경 지식이나 시간이 많이 필요한 교재예요. 정하지 않아도 돼요.', '난이도')}</label><select class="field" id="mgLevel">${[['', '정하지 않음'], ...LEVELS.map(([v, n]) => [v, levelStars(Number(v)) + ' ' + n])].map(([v, n]) => `<option value="${v}"${v === (levelNum(b) ? String(levelNum(b)) : '') ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
+const levelFormHtml = b => `<div><label for="mgLevel">난이도 <span class="hint">선택</span>${DidakoTip.btn('별 하나는 처음 믿는 분도 읽기 쉽고, 별 다섯은 배경 지식이 많이 필요해요.', '난이도')}</label><select class="field" id="mgLevel">${[['', '정하지 않음'], ...LEVELS.map(([v, n]) => [v, levelStars(Number(v)) + ' ' + n])].map(([v, n]) => `<option value="${v}"${v === (levelNum(b) ? String(levelNum(b)) : '') ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
     <div><label for="mgLevelNote">난이도 설명 <span class="hint">선택, 30자까지</span></label><input class="field" id="mgLevelNote" maxlength="30" value="${esc(b && b.levelNote || '')}" placeholder="예: 역사 배경을 처음 만나요"></div>
     `;
 // 책처럼 읽기(2026-11-23): 질문·내 생각·깊이 묵상하기를 숨기고 읽을 글만 이어서 읽는다. 읽을 글이나 질문이 한쪽뿐인 과에는 스위치가 없다. 이 기기에만 기억한다
@@ -3656,7 +3656,7 @@ function mgBooksView() {
 function mgBasicHtml() {
   const basic = baseManaged().filter(b => !baseHidden(b.id));
   if (!basic.length) return '';
-  return `<div class="gl">디다코 기본 교재${DidakoTip.btn('이 공동체의 교재로 복제해서 고쳐 써요. 원래 교재는 책장에 그대로 있어요.', '디다코 기본 교재')}</div><div class="gc">${basic.map(b => `<div class="gr mg-row"><span class="mg-cover">${bookCover({ ...b, id: '' }, 'list')}</span><span class="gt"><b>${esc(b.title)}</b><span class="gd mg-pills">${mgChips([b.kind, b.lessons.length + '과', levelChip(b)])}</span></span><button class="btn ghost small" type="button" data-act="mg-basic" data-v="${esc(b.id)}" aria-label="${esc(b.title)} 가져오기"${mgFull() ? ' disabled' : ''}>가져오기</button></div>`).join('')}</div>`;
+  return `<div class="gl">디다코 기본 교재${DidakoTip.btn('복제해서 고쳐 써요. 원래 교재는 그대로예요.', '디다코 기본 교재')}</div><div class="gc">${basic.map(b => `<div class="gr mg-row"><span class="mg-cover">${bookCover({ ...b, id: '' }, 'list')}</span><span class="gt"><b>${esc(b.title)}</b><span class="gd mg-pills">${mgChips([b.kind, b.lessons.length + '과', levelChip(b)])}</span></span><button class="btn ghost small" type="button" data-act="mg-basic" data-v="${esc(b.id)}" aria-label="${esc(b.title)} 가져오기"${mgFull() ? ' disabled' : ''}>가져오기</button></div>`).join('')}</div>`;
 }
 function baseBooksView() {
   // 새로 쓴 교재(db로 시작, 최근 것이 앞) → 앱에 들어 있는 교재(편집본 포함)
@@ -3671,7 +3671,7 @@ function baseBooksView() {
       <span class="base-btns">${edit}<a class="btn ghost small" href="#bind-${esc(b.id)}" aria-label="${esc(b.title)} 제본용 PDF">제본</a>${toggle}${del}</span></div>`;
   }).join('');
   return `<div class="col-n"><a class="back-link" href="#more">${ic('back')}<span>더보기</span></a>
-    <h1>디다코 교재 만들기${DidakoTip.btn('디다코가 내는 교재예요. 숨긴 교재는 공동체가 새로 고르는 곳에서 빠지고, 이미 읽고 있는 공동체는 그대로 읽어요.', '디다코 교재 만들기')}</h1>
+    <h1>디다코 교재 만들기${DidakoTip.btn('숨긴 교재도 이미 읽고 있는 공동체는 그대로 읽어요.', '디다코 교재 만들기')}</h1>
     <button class="btn wide" type="button" data-act="mg-new">새 교재 쓰기</button>
     <div class="gc" style="margin-top:14px">${rows}</div>${baseSeedHtml()}</div>`;
 }
@@ -3684,7 +3684,7 @@ function baseSeedHtml() {
   const st = BASE_SEED.status, ids = st ? Object.keys(st).sort() : [];
   const title = id => { const b = baseManaged().find(x => x.id === id); return b ? b.title : id; };
   const stRows = ids.map(id => `<li><div class="ad-main"><b>${esc(title(id))}</b><small>${esc(String(Number(st[id].lessons) || 0))}과 · ${esc(String(st[id].updatedAt || '').slice(0, 16).replace('T', ' '))}</small></div></li>`).join('');
-  return `<div class="gl">교재 본문 올리기${DidakoTip.btn('새 교재의 본문 파일(.json)을 골라 서버에 올려요. 같은 교재를 다시 올리면 새 글로 바뀌어요. 올린 뒤에 위 목록에서 [공개]를 눌러요.', '교재 본문 올리기')}</div>
+  return `<div class="gl">교재 본문 올리기${DidakoTip.btn('같은 교재를 다시 올리면 새 글로 바뀌어요. 올린 뒤 [공개]를 눌러요.', '교재 본문 올리기')}</div>
     <div class="gc"><div class="mg-steps">
       <p class="hint">받은 본문 파일(.json)을 골라 주세요. 여러 개를 한꺼번에 골라도 돼요.</p>
       <button class="btn wide" type="button" data-act="base-seed-pick"${BASE_SEED.busy ? ' disabled' : ''}>${BASE_SEED.busy ? '올리는 중이에요' : '본문 파일 고르기'}</button>
@@ -3921,7 +3921,7 @@ function mgForm(b) {
     <div><label for="mgColor">색</label><select class="field" id="mgColor">${options(COVERS.colors.concat((COVERS.basicColors || []).filter(c => c[0] === cover.color)).map(c => [c[0], c[2]]), cover.color)}</select></div>
     <span class="mg-cover big" id="mgPreview">${bookCover({ cover, coverName: b ? b.coverName : '', title: b ? b.title : '' }, 'list')}</span>
     ${LIVE ? '' : rangeFormHtml(b) + levelFormHtml(b)}<div><label for="mgStart">시작 날짜</label><input class="field" type="date" id="mgStart" value="${esc(b ? b.start || '' : LIVE ? liveWeek().sun : isoOf(new Date()))}"></div>
-    <div><label for="mgSource">출처 <span class="hint">선택, 60자까지</span>${DidakoTip.btn('교재 화면의 출처에 보여요. 바탕으로 쓴 책이나 원고를 적어요.', '출처')}</label><input class="field" id="mgSource" maxlength="60" value="${esc(b ? b.source || '' : '')}" placeholder="예: ○○ 원고를 바탕으로"${b && ppKeepSource(b, '') ? ' readonly' : ''}></div>
+    <div><label for="mgSource">출처 <span class="hint">선택, 60자까지</span>${DidakoTip.btn('바탕으로 쓴 책이나 원고를 적어요.', '출처')}</label><input class="field" id="mgSource" maxlength="60" value="${esc(b ? b.source || '' : '')}" placeholder="예: ○○ 원고를 바탕으로"${b && ppKeepSource(b, '') ? ' readonly' : ''}></div>
     <p class="hint">${mgBaseMode() ? '여기서 쓴 교재는 디다코 교재로 모든 공동체 책장에 보여요. 새 교재는 숨겨진 채로 생기니, 다 쓴 뒤 [보이기]를 눌러 주세요.' : '여기서 쓴 교재는 이 공동체 안에서만 보여요. 다른 공동체로 보내거나 함께 쓸 수 없어요.'}</p>
     </div><div class="set-btns"><button class="btn ghost" type="button" data-act="pop-close">취소</button><button class="btn" type="button" data-act="mg-save">${b ? '저장하기' : '만들기'}</button></div>`);
 }
@@ -4502,7 +4502,7 @@ function deepHtml() {
 function wrapHtml(bare) {   // bare: 책처럼 읽기에서는 한 문장·작은 실천 칸 없이 끝 단추만
   const k = readKeep();
   return (bare ? '' : `<section class="card wrapup" id="wrapup" aria-labelledby="wrapT">
-    <h2 id="wrapT">모임에 가지 못했다면${DidakoTip.btn('혼자 읽었다면 마음에 남은 말과 작은 실천을 남길 수 있어요. 둘 다 비워 두어도 괜찮아요. 모임에 함께했다면 나눔하기 끝에서 남기면 돼요.', '모임에 가지 못했다면')}</h2>
+    <h2 id="wrapT">모임에 가지 못했다면${DidakoTip.btn('모임에 함께했다면 나눔하기 끝에서 남겨요.', '모임에 가지 못했다면')}</h2>
     <div class="keep-form">
       <div><label for="kSentence">한 문장</label><textarea class="field" id="kSentence" rows="2" maxlength="200" placeholder="마음에 남은 말을 짧게">${esc(k.sentence || '')}</textarea></div>
       <div><label for="kAction">이번 주 작은 실천</label><input class="field" id="kAction" maxlength="120" placeholder="하나만 적어요" value="${esc(k.action || '')}" autocomplete="off"></div>
@@ -4576,7 +4576,7 @@ function readView() {
         <h2 class="lesson-title" id="lessonTitle">${esc(L.title)}</h2>
         <div class="read-scripture"><span class="passage-chip">${esc(L.ref)}</span>${bibleUrl(L.ref) ? `<a class="quiet-link" href="${esc(bibleUrl(L.ref))}" target="_blank" rel="noopener" aria-label="${esc(L.ref)} 성경 펴기 (새 창)">성경 펴기 ›</a>` : ''}</div>
         ${readAsMember ? '<p class="fine">회원에게 보이는 모습이에요. 해설은 보이지 않아요.</p>' : ''}
-        ${lessonHasRead() ? `<div class="read-mode"><div><p class="opt-name">책처럼 읽기${DidakoTip.btn('질문과 내 생각 칸을 숨기고, 읽을 글만 이어서 읽어요. 미리 읽어 오거나 혼자 복습할 때 좋아요. 이 기기에 기억해요.', '책처럼 읽기')}</p></div><button class="switch${bookMode() ? ' on' : ''}" type="button" role="switch" aria-checked="${bookMode()}" aria-label="책처럼 읽기" id="swBook" data-act="sw-book"><span></span></button></div>` : ''}
+        ${lessonHasRead() ? `<div class="read-mode"><div><p class="opt-name">책처럼 읽기${DidakoTip.btn('질문과 내 생각 칸을 숨기고 읽을 글만 보여요.', '책처럼 읽기')}</p></div><button class="switch${bookMode() ? ' on' : ''}" type="button" role="switch" aria-checked="${bookMode()}" aria-label="책처럼 읽기" id="swBook" data-act="sw-book"><span></span></button></div>` : ''}
       </section>
       <section class="card toc rg-toc" aria-label="단계 목록">
         <button class="toc-btn" type="button" id="tocBtn" data-act="toc" aria-expanded="false" aria-controls="tocList"><span class="l">${ic('list')}단계 목록</span>${ic('chev', 'ch')}</button>
@@ -5026,9 +5026,9 @@ function shelfGroup(b) {
 }
 // 책장의 묶음(키, 이름, 설명, 설명을 ⓘ 말풍선으로 두는지)
 const SHELF_GROUPS = [
-  ['own', '우리 공동체 교재', '모임장이 이 공동체에서 쓴 교재예요.', true],
+  ['own', '우리 공동체 교재', '', false],
   ['walk', '질문으로 묵상하기', '디다코 노트의 연재예요.', true],
-  ['didako', '디다코 교재', '디다코가 함께 읽으려고 낸 교재예요.', true]
+  ['didako', '디다코 교재', '', false]
 ];
 // 디다코 교재의 책장 분류(공방 사이트와 같은 이름·순서). 분류가 없는 책(앱 관리자가 새로 쓴 교재)은 맨 뒤 "그 밖의 교재"
 const BOOK_CATS = ['가정예배', '신앙의 기초', '성경과 역사', '교회사'];
