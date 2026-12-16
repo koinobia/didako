@@ -4,8 +4,8 @@
  * 아래 CACHE 번호는 남겨 둔 사본의 이름표다. 번호를 올리면 예전 사본을 지운다(AGENTS.md 서비스워커 캐시).
  * 같은 주소의 파일만 다룬다. 글꼴, Supabase 서버 같은 다른 주소의 요청은 건드리지 않는다.
  */
-const CACHE = 'didako-cm-v260';
-const SHELL = ['./', 'index.html', 'config.js', 'family-flags.js', 'family-tokens.css', 'family-ui.css', 'design-styles.css', 'info-tip.js', 'koinobia-logo.js', 'font-warm.js', 'family-back.js', 'family-liquid.js', 'family-tap.js', 'family-flow.js', 'family-support.js', 'family-native-auth.js', 'family-accounts.js', 'family-notice.js', 'family-apps.js', 'family-care.js', 'family-push-account.js', 'account-delete.js', 'covers.js', 'demo-data.js', 'books-outline.js', 'walks-books.js', 'sb.js', 'cm-api.js', '../note/places.js', '../note/splash.js', '../note/family-guide.js', '../note/family-guide.css', '../note/usage.js', 'practice.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
+const CACHE = 'didako-cm-v261';
+const SHELL = ['./', 'index.html', 'config.js', 'family-flags.js', 'family-tokens.css', 'family-ui.css', 'design-styles.css', 'info-tip.js', 'koinobia-logo.js', 'font-warm.js', 'family-back.js', 'family-liquid.js', 'family-tap.js', 'family-flow.js', 'family-support.js', 'family-native-auth.js', 'family-accounts.js', 'family-notice.js', 'family-apps.js', 'family-care.js', 'family-push-account.js', 'account-delete.js', 'covers.js', 'demo-data.js', 'books-outline.js', 'walks-books.js', 'sb.js', 'cm-api.js', '../note/places.js', '../note/splash.js', '../note/family-guide.js', '../note/family-guide.css', '../note/usage.js', 'practice.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-small-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 
 self.addEventListener('install', e => {
   // GitHub Pages가 파일을 잠시 그대로 쓰라고 해도 새로 받도록 사본을 쓰지 않고 요청한다
@@ -45,7 +45,7 @@ self.addEventListener('fetch', e => {
 // 신청 알림(웹 푸시): 서버(supabase/functions/didako-push)가 보낸다. 글은 고정 문장이라 신청한 분의 이름이 없다. 누르면 해당 화면을 연다(family-push-account.js, 2026-12-03)
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (err) { d = {}; }
-  e.waitUntil(self.registration.showNotification(d.t || '디다코', { body: d.b || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: d.k || 'didako-request', data: { u: d.u || './' } }));
+  e.waitUntil(self.registration.showNotification(d.t || '디다코', { body: d.b || '', icon: 'icons/icon-small-192.png', badge: 'icons/icon-192.png', tag: d.k || 'didako-request', data: { u: d.u || './' } }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
