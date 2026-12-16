@@ -1034,7 +1034,7 @@ body.sharing { overflow: hidden; }
 .center { text-align: center; }
 .cover-name { font-family: var(--f-display); font-weight: 700; font-size: clamp(2em, 8.5vmin, 3.2em); line-height: 1.35; text-align: center; margin: 0; }
 .cover-sub { text-align: center; color: var(--ink-2); margin: .6em 0 0; font-size: 1.05em; }
-.cover-mark { display: block; margin: 0 auto 1.2em; width: 120px; height: 30px; opacity: .9; }
+.cover-mark { display: block; margin: 0 auto 1.2em; width: 96px; height: auto; aspect-ratio: 465 / 348; overflow: visible; }
 .triple { display: flex; flex-direction: column; gap: 0; padding: .4em 1.1em; }
 .tri { padding: 1em 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: auto 1fr; gap: .4em 1em; align-items: baseline; }
 .tri:first-child { border-top: 0; }
@@ -1049,7 +1049,16 @@ body.sharing { overflow: hidden; }
 .bless p.lastline { margin-top: .3em; color: var(--accent); }
 .bless .bl-lead { margin: 0 0 .6em; }
 .bless .bl-ref { margin-top: 1em; animation: wo-in .8s ease-out 4.3s both; }
-.done-mark { display: block; margin: .6em auto 1em; height: 170px; width: 52px; max-width: 100%; }
+.done-mark { display: block; margin: .6em auto 1em; width: 150px; height: auto; aspect-ratio: 465 / 348; max-width: 100%; overflow: visible; }
+/* 말씀의 리본 움직임(2026-12-16): 리본이 왼쪽부터 펼쳐지고, 책갈피가 내려오고, 금빛 반짝이가 켜진다 */
+@media (prefers-reduced-motion: no-preference) {
+  .rd-sweep { animation: rd-sweep .8s cubic-bezier(.38, .06, .28, 1) .1s both; }
+  .rd-drop { transform-origin: 396px 136px; animation: rd-drop .45s cubic-bezier(.22, .74, .29, 1) .7s both; }
+  .rd-spark { animation: rd-spark .5s cubic-bezier(.3, 1.5, .5, 1) 1.05s both; }
+}
+@keyframes rd-sweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes rd-drop { from { clip-path: inset(0 0 100% 0); transform: scaleY(.55); } to { clip-path: inset(0); transform: none; } }
+@keyframes rd-spark { from { opacity: 0; transform: scale(0) rotate(-45deg); } to { opacity: 1; transform: none; } }
 .done-btns { display: flex; flex-direction: column; gap: 10px; max-width: 420px; margin: 1.4em auto 0; }
 .done-btns .btn { min-height: 52px; }
 /* 화면 내려놓기: 카드 전체 위에 어두운 한 겹(.dimmer)을 얹고 그 한 겹만 바뀐다. 질문(.q-text)은 이 겹 위로 올라와 같은 때에 흰색이 된다.
@@ -1212,7 +1221,7 @@ body.sharing { overflow: hidden; }
 
 /* 책을 덮는 마지막 장: 남긴 한 문장들이 한 장에 모인다. 숫자도 순위도 없다 */
 .last-page { text-align: center; }
-.last-page .done-mark { width: 26px; height: 72px; display: block; margin: 0 auto .4em; }
+.last-page .done-mark { width: 80px; margin: 0 auto .4em; }
 .last-page h2 { font-family: var(--f-display); font-size: 1.25em; }
 .last-page .ls { list-style: none; margin: 1em 0 0; padding: 0; text-align: left; }
 .last-page .ls li { padding: .8em 0; border-top: 1px solid var(--line); }
@@ -1548,15 +1557,14 @@ html.tutorial .demo-tag { display: none !important; }
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l1 12h9l1-12M10.5 11v5M13.5 11v5"/></symbol>
     <symbol id="i-cord" viewBox="0 0 16 12"><path d="M0.5 10C2.19 10 2.34 9.5 5.22 10.16C9.72 11.19 11.56 5.19 8 0.97C4.44 5.19 6.28 11.19 10.78 10.16C13.66 9.5 13.81 10 15.5 10"/></symbol>
     <symbol id="i-chevr" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5"/></symbol>
-    <!-- 디다코 짧은 마크(2026-12-16 새 로고, 말씀의 리본): 한 가닥 리본이 왼쪽 아래에서 올라가 오른쪽에서 아래로 접혀 책갈피 끝이 된다.
+    <!-- 디다코 짧은 마크(2026-12-16 새 로고, 말씀의 리본): 한 가닥 리본이 왼쪽 아래에서 올라가 오른쪽에서 아래로 접혀 짧은 책갈피 끝(아래 홈)이 된다(2026-12-16 앱 아이콘과 같은 짧은 B 모양).
          색은 --s1 하나(기본 --accent). 테마색 동그라미 안에서는 --on-accent로 바꾼다. 접힌 곳 위쪽 그늘은 검은 그러데이션(i-didako-fold)을 얹는다 -->
-    <linearGradient id="i-didako-fold" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#000" stop-opacity=".3"/><stop offset=".46" stop-color="#000" stop-opacity="0"/></linearGradient><symbol id="i-didako" viewBox="0 0 16 16"><path d="M0.5 11.9C5.48 11.97 7.56 3.02 12.81 3.02Q15.5 3.02 15.5 6.65C14.96 4.84 11.6 5.58 9.04 7.6S4.57 13.11 0.5 12.98Z" fill="var(--s1, var(--accent))"/><path d="M12.78 4.43Q15.5 3.9 15.5 6.65V11.83L14.12 10.59L12.78 11.83Z" fill="var(--s1, var(--accent))"/><path d="M12.78 4.43Q15.5 3.9 15.5 6.65V11.83L14.12 10.59L12.78 11.83Z" fill="url(#i-didako-fold)"/></symbol>
+    <linearGradient id="i-didako-fold" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#000" stop-opacity=".3"/><stop offset=".46" stop-color="#000" stop-opacity="0"/></linearGradient><symbol id="i-didako" viewBox="0 0 16 16"><path d="M12.47 4.23H14.79Q15.50 4.23 15.50 5.51V10.15Q15.50 10.72 15.06 10.35L14.22 9.68Q13.99 9.48 13.75 9.68L12.91 10.35Q12.47 10.72 12.47 10.15Z" fill="var(--s1, var(--accent))"/><path d="M12.47 4.23H14.79Q15.50 4.23 15.50 5.51V10.15Q15.50 10.72 15.06 10.35L14.22 9.68Q13.99 9.48 13.75 9.68L12.91 10.35Q12.47 10.72 12.47 10.15Z" fill="url(#i-didako-fold)"/><path d="M0.50 11.90C5.48 11.97 7.56 3.02 12.81 3.02C14.59 3.02 15.50 3.49 15.50 5.51V6.22C14.90 5.14 11.60 5.58 9.04 7.59S4.57 13.11 0.50 12.98Z" fill="var(--s1, var(--accent))"/></symbol>
     <!-- 위 막대 동그라미용: 작게 보이면 지렁이처럼 가늘어 보여 리본 몸통을 조금 두껍게(2026-12-16) -->
     <symbol id="i-didako-sm" viewBox="0 0 16 16"><path d="M0.5 11.9C5.48 11.97 7.56 3.02 12.81 3.02Q15.5 3.02 15.5 6.65C14.6 5.6 11.4 6.4 9.04 8.4S4.57 14.0 0.5 13.9Z" fill="var(--s1, var(--accent))"/><path d="M12.78 5.1Q15.5 4.4 15.5 6.65V12.6L14.12 11.3L12.78 12.6Z" fill="var(--s1, var(--accent))"/><path d="M12.78 5.1Q15.5 4.4 15.5 6.65V12.6L14.12 11.3L12.78 12.6Z" fill="url(#i-didako-fold)"/></symbol>
     <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></symbol>
     <!-- 책을 덮는 마지막 장의 작은 책갈피: 세 줄무늬 리본 + 아래 V 홈 (나눔하기 마친 화면의 긴 책갈피와 같은 색) -->
-    <symbol id="i-ribbon" viewBox="0 0 26 72"><clipPath id="rib-clip"><path d="M0 0H26V72L13 62L0 72Z"/></clipPath><g clip-path="url(#rib-clip)"><rect x="0" y="0" width="8.67" height="72" fill="var(--accent)"/><rect x="8.67" y="0" width="8.66" height="72" fill="var(--accent-mid)"/><rect x="17.33" y="0" width="8.67" height="72" fill="var(--ink-2)"/></g></symbol>
     <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 20v-8M12 12c0-3.5-2.5-5.5-6-5.5 0 3.5 2.5 5.5 6 5.5zM12 14c0-3 2-5 5.5-5 0 3-2 5-5.5 5z"/></symbol>
   </defs>
 </svg>
@@ -3120,7 +3128,7 @@ function liveWelcome() {
   const busy = LV.authBusy;
   return `<div class="welcome">
       <section class="wl-hero">
-        <span class="ab-mark wl-mark" aria-hidden="true"><svg class="mk"><use href="#i-didako"/></svg></span>
+        <span class="app-tile" aria-hidden="true"><img src="icons/icon.svg" alt=""></span>
         <h1 class="wl-name">디다코</h1>
         <p class="wl-tag">말씀을 함께 읽고<br>나누고 간직해요</p>
       </section>
@@ -3205,7 +3213,7 @@ function startView(arg) { return LIVE ? liveStartView(arg) : demoStartView(); }
 function demoStartView() {
   return `<div class="welcome">
       <section class="wl-hero">
-        <span class="ab-mark wl-mark" aria-hidden="true"><svg class="mk"><use href="#i-didako"/></svg></span>
+        <span class="app-tile" aria-hidden="true"><img src="icons/icon.svg" alt=""></span>
         <h1 class="wl-name">디다코</h1>
         <p class="wl-tag">말씀을 함께 읽고<br>나누고 간직해요</p>
       </section>
@@ -3390,12 +3398,12 @@ function aboutView() {
   ];
   return `<div class="about-page"><a class="back-link" href="#more">${ic('back')}<span>더보기</span></a>
     <div class="na-film" aria-hidden="true"></div>
-    <div class="card about-head"><span class="ab-mark" aria-hidden="true"><svg class="mk"><use href="#i-didako"/></svg></span>
+    <div class="card about-head"><span class="app-tile" aria-hidden="true"><img src="icons/icon.svg" alt=""></span>
       <h1>디다코</h1><p class="soft">말씀을 함께 읽고 나누고 간직해요</p></div>
     <section class="card about-card"><h2>이름의 뜻</h2>
       <div class="about-names"><div class="about-name"><b>디다케</b><span class="greek">διδαχή</span><span class="soft">가르침</span></div><span aria-hidden="true">+</span><div class="about-name"><b>코이노니아</b><span class="greek">κοινωνία</span><span class="soft">교제</span></div></div>
       <p>디다코는 '가르침'을 뜻하는 디다케(διδαχή, didachē)와 '교제'를 뜻하는 코이노니아(κοινωνία, koinōnia)에서 영감을 얻은 이름이에요.</p><p class="hint" style="margin-top:10px">사도행전 2:42</p></section>
-    <section class="card about-card"><h2>세 겹 책갈피 이야기</h2><p>전도서 4장의 세 겹으로 꼰 줄은 쉽게 끊어지지 않는다는 말씀을 떠올려요. 디다코의 로고는 그렇게 꼰 세 가닥이 책갈피가 된 모양이에요. 세 가닥은 성부·성자·성령이에요.</p></section>
+    <section class="card about-card"><h2>말씀의 리본 이야기</h2><p>디다코의 로고는 한 가닥 리본이 말씀 위로 펼쳐지다가 끝이 책갈피로 접힌 모양이에요. 말씀을 읽다 머문 자리에 꽂아 두고, 다음에 그 자리에서 다시 펼쳐요. 책갈피 아래 금빛 반짝이는 우리 걸음을 비추는 말씀의 빛이에요(시편 119:105). 이름 didako의 i 위에도 같은 빛이 있어요.</p></section>
     <section class="card about-card"><h2>보상 대신 흔적</h2><p>디다코에는 점수나 상이 없어요. 대신 흔적이 남아요. 다 읽은 교재는 교재 목록에 남고, 교재가 끝나면 그동안 남긴 한 문장이 한 장에 모여요. 몇 개인지는 세지 않아요.</p></section>
     <section class="card about-card"><h2>디다코는 말씀을 이렇게 이해해요</h2>
       ${steps.map(([title,desc,label,target],i)=>`<div class="about-step"><span class="step-no">${i+1}.</span><div><b>${title}</b><p>${desc}</p><a href="${target}">${label}</a></div></div>`).join('')}
@@ -5520,8 +5528,6 @@ const braidH = (w, h, per, sw) => `<svg viewBox="0 ${-h / 2} ${w} ${h}" aria-hid
 function parallelSvg() {
   return `<svg class="wo-par" viewBox="0 -32 240 64" aria-hidden="true">${[-14, 0, 14].map((y, k) => `<path pathLength="1" d="M4 ${y}Q64 ${y - 9} 120 ${y}T236 ${y}" stroke="${STRAND[k]}"/>`).join('')}</svg>`;
 }
-// 마친 화면의 큰 세 겹 책갈피(짧은 마크 #i-didako의 식구). 끈을 엮는 그림이라 코드로 그려서 그림 모음에 더한다
-$('#spriteDefs').insertAdjacentHTML('beforeend', `<symbol id="i-didako-tall" viewBox="-30 -8 60 190"><circle cx="0" cy="4" r="6" fill="none" stroke="var(--accent)" stroke-width="3.2"/><g transform="translate(0 10)">${braidPaths(138, 10, 3, true, 6.6)}</g><g stroke-linecap="round" stroke-width="6.6" fill="none"><path d="M-9 150l-4 22" stroke="var(--accent)"/><path d="M0 150v26" stroke="var(--accent-mid)"/><path d="M9 150l4 22" stroke="var(--ink-2)"/></g></symbol>`);
 
 // ── 말씀을 열며(펼치기 첫 장) ──
 let openT = 0;
@@ -6101,7 +6107,10 @@ function shareOpenSheet(html) {
   clearTimeout(dimT); shareSheet = true; openSheet(html); $('#popSheet').classList.add('sh');
 }
 const sheetHead = title => `<div class="sheet-h"><h3 id="popT">${title}</h3><button class="sheet-x" type="button" data-act="pop-close" data-focus aria-label="닫기">${ic('x')}</button></div>`;
-const bookmarkSvg = () => '<svg class="done-mark" role="img" aria-label="세 겹 책갈피"><use href="#i-didako-tall"/></svg>';
+// 말씀의 리본(2026-12-16 새 로고, 앱 아이콘과 같은 짧은 B 리본 + 책갈피 아래 금빛 반짝이). 나눔하기 단계 표지·마친 화면·책을 덮는 마지막 장에 쓴다.
+//  리본이 펼쳐지고 책갈피가 내려온 뒤 반짝이가 켜진다(CSS rd-). 색은 테마색(--accent). 예전 세 겹 책갈피를 대신한다
+const ribbonMark = (cls, label) => `<svg class="${cls}" viewBox="-12 88 465 348" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><g class="rd-drop"><path d="M351 136H420Q441 136 441 174V312Q441 329 428 318L403 298Q396 292 389 298L364 318Q351 329 351 312Z" fill="var(--accent)"/><path d="M351 136H420Q441 136 441 174V312Q441 329 428 318L403 298Q396 292 389 298L364 318Q351 329 351 312Z" fill="url(#i-didako-fold)"/></g><path class="rd-sweep" d="M-5 364C143 366 205 100 361 100C414 100 441 114 441 174V195C423 163 325 176 249 236S116 400 -5 396Z" fill="var(--accent)"/><g transform="translate(396 384)"><g class="rd-spark"><path transform="scale(.79 .9)" d="M0 -47C5 -14 11 -6 38 0C11 6 5 14 0 47C-5 14 -11 6 -38 0C-11 -6 -5 -14 0 -47Z" fill="#EBC98E"/></g></g></svg>`;
+const bookmarkSvg = () => ribbonMark('done-mark', '말씀의 리본');
 function topHtml(s) {
   if (s.t === 'open' || s.t === 'done') return '';
   const x = `<button class="st-pill" type="button" data-act="ask-close">${ic('x')}닫기</button>`;
@@ -6129,7 +6138,7 @@ function renderStep() {
     nav = prev + next();
   } else if (s.t === 'cover') {
     const sg = G.stages[s.si];
-    html = `<div class="st-in" data-act="next" style="cursor:pointer"><svg class="cover-mark" viewBox="0 -20 240 40" aria-hidden="true">${braidPaths(240, 8, 5, false, 4)}</svg><h2 class="cover-name">${esc(sg.name)}</h2><p class="cover-sub">${stageCaption(sg)}</p></div>`;
+    html = `<div class="st-in" data-act="next" style="cursor:pointer">${ribbonMark('cover-mark')}<h2 class="cover-name">${esc(sg.name)}</h2><p class="cover-sub">${stageCaption(sg)}</p></div>`;
     nav = prev + next();
   } else if (s.t === 'read') {
     const st = G.stages[s.si], q = st.qs[s.qi];
@@ -6353,7 +6362,7 @@ function lessonLi(b, l) {
 function lastPageHtml(b) {
   const items = b.lessons.filter(l => l.mine);
   return `<section class="card last-page" aria-labelledby="lpT">
-    <svg class="done-mark" role="img" aria-label="세 겹 책갈피"><use href="#i-ribbon"/></svg>
+    ${ribbonMark('done-mark', '말씀의 리본')}
     <h2 id="lpT">책을 덮는 마지막 장</h2>
     <p class="soft" style="margin:.3em 0 0">${esc(bTitle(b))} · ${esc(b.period)} — 그동안 남긴 한 문장들이에요.</p>
     <ul class="ls">${items.map(l => `<li><p>${esc(l.mine)}</p><small>제${l.no}과 · ${esc(l.ref)}</small></li>`).join('')}</ul>
@@ -6645,7 +6654,7 @@ function wlFilm(on) {
   wlOff(); // 폭이 바뀌어 모양이 달라졌으면 옛것을 지우고 새로 만든다
   wlEl = document.createElement('aside'); wlEl.className = m ? 'wl-film wl-film-m' : 'wl-film'; wlEl.setAttribute('aria-hidden', 'true');
   if (m) document.body.insertBefore(wlEl, $('#view')); // #view 앞에 둬야 DOM 순서로 내용이 영상 위에 그려진다
-  else { wlEl.innerHTML = '<div class="wl-film-fb"><span class="wl-film-mark"><svg class="mk"><use href="#i-didako"/></svg></span></div>'; document.body.appendChild(wlEl); }
+  else { wlEl.innerHTML = '<div class="wl-film-fb"><span class="app-tile lg"><img src="icons/icon.svg" alt=""></span></div>'; document.body.appendChild(wlEl); }
   if (!LOGIN_FILM) return;
   const lite = wlLite(); // 움직임 줄이기·데이터 절약: 영상은 받지 않고 포스터 한 장만(없으면 대체 화면 그대로, 움직임 없음)
   if (LOGIN_FILM.poster && (m || lite)) { const im = new Image(); im.className = 'wl-film-poster'; im.alt = ''; im.onerror = () => im.remove(); im.src = LOGIN_FILM.poster; wlEl.appendChild(im); } // 휴대폰은 영상 밑에 늘 깔아 둔다(영상이 늦어도 빈 화면이 없다)
