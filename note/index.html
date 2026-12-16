@@ -163,7 +163,7 @@ body.tabs-off .stickbar { bottom: env(safe-area-inset-bottom, 0px); }
 .brand { display: inline-flex; align-items: center; gap: .45em; padding: .3em 0; min-height: 44px; font: 400 1rem var(--f-body); white-space: nowrap; color: var(--ink); text-decoration: none; }
 .brand > span:last-child { font-family: var(--f-display); font-size: 1.05em; font-weight: 700; }
 .brand-mark { width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--accent); display: grid; place-items: center; flex: none; }
-.brand-mark .mk { width: .95em; height: .95em; --s1: var(--on-accent); --s2: color-mix(in srgb, var(--on-accent) 72%, var(--accent)); --s3: color-mix(in srgb, var(--on-accent) 48%, var(--accent)); --cord-bg: var(--accent); }
+.brand-mark .mk { width: 1.3em; height: 1.3em; --s1: var(--on-accent); --s2: color-mix(in srgb, var(--on-accent) 72%, var(--accent)); --s3: color-mix(in srgb, var(--on-accent) 48%, var(--accent)); --cord-bg: var(--accent); }
 :root[data-style] .topbar .brand .brand-mark { background: var(--accent); box-shadow: none; border: 0; backdrop-filter: none; }
 .topnav { display: flex; align-items: center; gap: .2em; margin-left: 1.2em; }
 @media (min-width: 1000px) { .col.more { max-width: var(--w-shell); } }   /* 첫 화면(탭 화면) 폭 1160px: 코이데 노트와 같다. 하위 페이지는 .col의 640px(--w-page) */
@@ -1244,7 +1244,9 @@ body.med-on { overflow: hidden; }
 </head>
 <body>
 <!-- 세 겹 책갈피 로고(상단 바와 소개 화면에서 쓴다) -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="i-didako-fold" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#000" stop-opacity=".3"/><stop offset=".46" stop-color="#000" stop-opacity="0"/></linearGradient><symbol id="i-didako" viewBox="0 0 16 16"><path d="M0.5 11.9C5.48 11.97 7.56 3.02 12.81 3.02Q15.5 3.02 15.5 6.65C14.96 4.84 11.6 5.58 9.04 7.6S4.57 13.11 0.5 12.98Z" fill="var(--s1, var(--accent))"/><path d="M12.78 4.43Q15.5 3.9 15.5 6.65V11.83L14.12 10.59L12.78 11.83Z" fill="var(--s1, var(--accent))"/><path d="M12.78 4.43Q15.5 3.9 15.5 6.65V11.83L14.12 10.59L12.78 11.83Z" fill="url(#i-didako-fold)"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="i-didako-fold" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#000" stop-opacity=".3"/><stop offset=".46" stop-color="#000" stop-opacity="0"/></linearGradient><symbol id="i-didako" viewBox="0 0 16 16"><path d="M0.5 11.9C5.48 11.97 7.56 3.02 12.81 3.02Q15.5 3.02 15.5 6.65C14.96 4.84 11.6 5.58 9.04 7.6S4.57 13.11 0.5 12.98Z" fill="var(--s1, var(--accent))"/><path d="M12.78 4.43Q15.5 3.9 15.5 6.65V11.83L14.12 10.59L12.78 11.83Z" fill="var(--s1, var(--accent))"/><path d="M12.78 4.43Q15.5 3.9 15.5 6.65V11.83L14.12 10.59L12.78 11.83Z" fill="url(#i-didako-fold)"/></symbol>
+    <!-- 위 막대 동그라미용: 작게 보이면 지렁이처럼 가늘어 보여 리본 몸통을 조금 두껍게(2026-12-16) -->
+    <symbol id="i-didako-sm" viewBox="0 0 16 16"><path d="M0.5 11.9C5.48 11.97 7.56 3.02 12.81 3.02Q15.5 3.02 15.5 6.65C14.6 5.6 11.4 6.4 9.04 8.4S4.57 14.0 0.5 13.9Z" fill="var(--s1, var(--accent))"/><path d="M12.78 5.1Q15.5 4.4 15.5 6.65V12.6L14.12 11.3L12.78 12.6Z" fill="var(--s1, var(--accent))"/><path d="M12.78 5.1Q15.5 4.4 15.5 6.65V12.6L14.12 11.3L12.78 12.6Z" fill="url(#i-didako-fold)"/></symbol></defs></svg>
 <!-- 따라 하기 연습 페이지(?tutorial)에서만 저장소를 메모리 판으로 바꾼다. 시작 화면보다 먼저 불러야 한다 -->
 <script src="practice.js"></script>
 <script src="splash.js" data-place="note"></script>
@@ -1252,7 +1254,7 @@ body.med-on { overflow: hidden; }
 <!-- 모든 화면의 상단 바: 로고와 앱 이름, 넓은 화면 글자 메뉴, 함께하는 곳과 화면 설정 -->
 <header class="topbar" id="topbar" hidden>
   <div class="topbar-in">
-    <a class="brand" href="#/today" aria-label="디다코 노트 오늘의 질문"><span class="brand-mark" aria-hidden="true"><svg class="mk" viewBox="0 0 16 16"><use href="#i-didako"/></svg></span><span>디다코</span></a>
+    <a class="brand" href="#/today" aria-label="디다코 노트 오늘의 질문"><span class="brand-mark" aria-hidden="true"><svg class="mk" viewBox="0 0 16 16"><use href="#i-didako-sm"/></svg></span><span>디다코</span></a>
     <nav class="topnav" aria-label="메뉴">
       <a class="tm" data-menu="today" href="#/today">오늘의 질문</a>
       <a class="tm" data-menu="explore" href="#/explore">탐구하기</a>
