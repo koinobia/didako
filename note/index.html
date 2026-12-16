@@ -286,6 +286,19 @@ html.kg-on body.tabs-off .topbar, html.kg-on body.tabs-off .tabs { transform: no
 .vine-story-tree .vine-scene { --vine-scale: 1; }
 .pop-sheet .vine-story-text { font-size: 1rem; line-height: 1.7; }
 .vine-story .sm { font-size: .875rem; line-height: 1.6; }
+/* 열매·포도원 장면이 저절로 뜰 때(2026-12-16, ux-common 113): 갑자기 튀어나오지 않게 어두운 막이 천천히 깔리고 창이 떠오르며,
+   그림, 제목, 글 순서로 나타나고 단추는 맨 나중(0.9초)에 나온다. 1초 동안은 막이나 단추를 눌러도 닫히지 않는다(코이데 팔복 매듭과 같은 값) */
+.pop.reward .pop-scrim { animation: rw-fade .5s ease-out both; }
+.pop.reward .pop-sheet { animation: rw-rise .6s cubic-bezier(.2, .7, .3, 1) both; }
+.pop.reward .vine-story > * { animation: rw-item .5s ease-out both; animation-delay: .5s; }
+.pop.reward .vine-story > :first-child { animation-delay: .2s; }
+.pop.reward .vine-story > :nth-child(2) { animation-delay: .35s; }
+.pop.reward .vine-story > .rb2 { animation-delay: .9s; }
+.pop.rw-wait .pop-sheet { pointer-events: none; }
+@keyframes rw-fade { from { opacity: 0; } }
+@keyframes rw-rise { from { opacity: 0; transform: translateY(28px) scale(.97); } }
+@keyframes rw-item { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .pop.reward .pop-scrim, .pop.reward .pop-sheet, .pop.reward .vine-story > * { animation: none; } }
 .vine-fruit { font: inherit; color: var(--ink); }
 .vine-badge-title { margin: 28px 0 4px; }
 .mdiv { flex: none; height: 1px; background: var(--line); margin: .35em .3em; }
@@ -1658,7 +1671,7 @@ function fillVineDemo(grapes) {
 function clearVineMoments() { clearTimeout(vineMomentTimer); vineMomentTimer = 0; vineMoment = null; vineStoryFollow = false; }
 function scheduleVineMoment() {
   if (!vineMoment || vineMomentTimer) return;
-  vineMomentTimer = setTimeout(() => { vineMomentTimer = 0; flushVineMoment(); }, 0);
+  vineMomentTimer = setTimeout(() => { vineMomentTimer = 0; flushVineMoment(); }, 700);   // 저장을 누른 손이 그대로 장면을 누르지 않게 잠깐 쉬었다가 뜬다(2026-12-16)
 }
 function flushVineMoment() {
   if (!vineMoment || !me) return;
@@ -1740,9 +1753,17 @@ function openSheet(html, lock) {
   const f = $('#popSheet input, #popSheet textarea') || $('#popSheet .gs, #popSheet .btn:not(.ghost)') || $('#popSheet button');
   if (f && !(TUT && /^(INPUT|TEXTAREA)$/.test(f.tagName))) f.focus({ preventScroll: true });   // 따라 하기(?tutorial)에서는 글 칸에 커서를 두지 않는다: 키보드가 열리지 않게
 }
+// 저절로 뜬 열매 장면(rewardIn): 천천히 떠오르고, 1초 동안은 막·단추를 눌러도 닫히지 않는다(나도 모르게 눌러 꺼 버리지 않게)
+let rewardT = 0, rewardUntil = 0;
+function rewardIn() {
+  const p = $('#pop'); p.classList.add('reward', 'rw-wait'); rewardUntil = Date.now() + 1000;
+  clearTimeout(rewardT); rewardT = setTimeout(() => { p.classList.remove('rw-wait'); rewardUntil = 0; }, 1000);
+}
+const rewardWait = () => rewardUntil > Date.now();
 function closeSheet(quiet) {
   if ($('#pop').hidden) return;
   $('#pop').hidden = true; $('#popSheet').innerHTML = ''; document.body.classList.remove('pop-open'); sheetLock = false;
+  $('#pop').classList.remove('reward', 'rw-wait'); clearTimeout(rewardT); rewardUntil = 0;
   if (!quiet) {
     const f = sheetFrom && document.contains(sheetFrom) ? sheetFrom : $('#main');
     if (f && f.focus) f.focus({ preventScroll: true });
@@ -2826,7 +2847,7 @@ function openStartSheet(qid) {
     <button class="btn lt wide-only" type="button" data-act="sheet-x" style="margin-top:2px">닫기</button>`);
 }
 function dismissSheet() {
-  if (sheetLock) return;
+  if (sheetLock || rewardWait()) return;
   if ($('#popSheet .vine-story')) { closeFruitScene(false); return; }
   if (routeKey().startsWith('explore/start/')) { closeSheet(true); setHash(startBack); } else closeSheet();
 }
@@ -4209,6 +4230,7 @@ function openFruitScene(k, earned = false) {
   const image = isVine ? `<div class="vine-story-tree">${vineScene({ full: true })}</div>` : `<img class="vine-story-img" src="img/vine/stories/${k}.webp" width="1200" height="675" alt="${esc(fruit.name)}의 열매 이야기">`;
   openSheet(`<div class="vine-story" data-key="${k}">${image}<h2 class="sf">${title}</h2>${fruit.meaning ? `<p class="sm">${esc(fruit.meaning)}</p>` : ''}<p class="vine-story-text">${esc(fruit.story)}</p><p class="sm">${esc(fruit.ref)} · 나의 배지에 ‘${vineBadgeName(fruit)}’가 생겼어요</p><div class="rb2"><button class="btn" type="button" data-act="vine-story-go">포도나무 보기</button><button class="btn lt" type="button" data-act="vine-story-close">닫기</button></div></div>`);
   $('#popSheet').scrollTop = 0;
+  if (earned) rewardIn();
   vineStoryFollow = earned && k === 'fruit-09' && !VN.seen.includes('vine');
   if (!VN.seen.includes(k)) { VN.seen.push(k); VN.seen.sort(); saveVine(); }
 }
@@ -4218,6 +4240,7 @@ function openLapScene(no, earned) {
   const trees = Array.from({ length: VINE_PER_LAP }, () => '<img src="img/vine/badges/vine.webp" alt="" width="64" height="64" decoding="async">').join('');
   openSheet(`<div class="vine-story" data-key="lap-${no}"><div class="vine-orchard vine-story-orchard">${trees}</div><h2 class="sf">포도원 한 바퀴를 돌았어요</h2><p class="vine-story-text">${esc(VINE_LAP_FRUIT.story)}</p><p class="sm">${esc(VINE_LAP_FRUIT.ref)}${no === 1 && earned ? '. 나의 배지에 ‘포도원 한 바퀴’가 생겼어요' : `. ${vineOrd(no)} 포도원, ${date.y}년 ${date.m}월 ${date.d}일에 마쳤어요`}</p><div class="rb2"><button class="btn" type="button" data-act="vine-story-go">포도나무 보기</button><button class="btn lt" type="button" data-act="vine-story-close">닫기</button></div></div>`);
   $('#popSheet').scrollTop = 0;
+  if (earned) rewardIn();
   vineStoryFollow = false;
   const key = 'lap-' + no;
   if (!VN.seen.includes(key)) { VN.seen.push(key); VN.seen.sort(); saveVine(); }
@@ -4881,8 +4904,8 @@ const acts = {
   'today-answer'(e, el) { openTodayAnswer(el.dataset.key); },
   'today-answer-save'(e, el) { saveTodayAnswer(el.dataset.key); },
   'vine-story'(e, el) { openFruitScene(el.dataset.key); },
-  'vine-story-close'() { closeFruitScene(false); },
-  'vine-story-go'() { closeFruitScene(true); },
+  'vine-story-close'() { if (!rewardWait()) closeFruitScene(false); },
+  'vine-story-go'() { if (!rewardWait()) closeFruitScene(true); },
   'vine-demo'(e, el) { fillVineDemo(Number(el.dataset.days)); },
   'badge-open'(e, el) { openBadge(el.dataset.badge); },
   'badge-go'() { closeSheet(true); },
