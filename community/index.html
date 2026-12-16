@@ -1494,7 +1494,8 @@ html.tutorial .demo-tag { display: none !important; }
 <script src="../note/family-guide.js"></script>
 <script src="../note/places.js"></script>
 <script src="../note/usage.js"></script>
-<script src="../note/walks-data.js"></script>
+<script src="../note/walks-index.js"></script>
+<script src="../note/walks-load.js"></script>
 <script src="walks-books.js"></script>
 <script src="sb.js"></script>
 <script src="cm-api.js"></script>
@@ -5500,6 +5501,11 @@ function route(moved, anim) {
   drawRoute(moved);
   if (motion) $('#view').classList.add(motion);
 }
+// 지금 열린 과가 연재(질문으로 묵상하기)의 과인데 연재 글이 아직 안 채워졌나
+function walkBodyPending() {
+  if (!window.DidakoWalks || window.DidakoWalks.full()) return false;
+  try { const id = thisLesson().id; return (window.WALKS || []).some(w => id.startsWith(w.id + ':')); } catch (e) { return false; }
+}
 function drawRoute(moved) {
   $('#view').classList.remove(...VT_CLASSES);
   teardown();
@@ -5530,6 +5536,13 @@ function drawRoute(moved) {
   if (LIVE && v !== 'start' && D.entered && !LV.booksOk) { if (!LV.want) LV.want = location.hash; v = 'start'; arg = ''; }
   // 실제 모드: 첫 접속의 어느 걸음을 보일지는 서버에서 받은 나의 정보와 고른 것으로 정한다. 이미 들어와 있으면 이번 주로
   if (LIVE && v === 'start') { arg = liveStep(arg); if (arg === 'enter') { v = 'week'; arg = ''; } }
+  // 연재 글은 첫 화면 뒤에 받는다(../note/walks-load.js). 연재의 본문을 읽거나 나누는 화면은 글이 채워질 때까지 기다렸다가 그린다
+  if ((v === 'read' || v === 'share') && walkBodyPending()) {
+    document.body.dataset.view = v; $('#topbar').classList.remove('bare'); $('#topnav').hidden = false; $('#tabs').hidden = false;
+    $('#view').innerHTML = '<div class="card" id="walkWait" role="status" style="text-align:center;margin-top:24px"><p class="soft" style="margin:0">연재를 불러오고 있어요…</p></div>';
+    window.DidakoWalks.load().then(() => { if (currentView() === v) route(false); }, () => { const m = $('#walkWait'); if (m) m.innerHTML = '<p class="soft" style="margin:0">연재를 불러오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.</p><button class="btn" type="button" data-act="walk-wait-retry" style="margin-top:12px">다시 불러오기</button>'; });
+    return;
+  }
   if (v !== 'read') { readFrom = ''; readAsMember = false; }
   const entering = v !== lastV;
   if (v !== lastV) lastV = v;
@@ -5577,6 +5590,7 @@ function rerender() {
 // ── 눌림 처리 ──
 const acts = {
   'img-zoom'(e, el) { if (!el.closest('.paper')) openZoom(el); },   // 종이 미리보기 안의 그림은 열지 않는다
+  'walk-wait-retry'() { route(false); },
   'wq-open'() { WQ = { max: 0, view: 0 }; wqOpenPending = true; location.hash = '#wq'; },
   'wq-next'() { const w = walkWeek(), ta = $('#wqTa'), md = $('#wqMed'); if (ta) { const thoughts = readJson(K.walkThought); thoughts[w.n] = ta.value; ls.set(K.walkThought, JSON.stringify(thoughts)); } if (md) { const meds = readJson(K.walkMeditate); meds[w.n] = md.value; ls.set(K.walkMeditate, JSON.stringify(meds)); } WQ.view = Math.min(4, WQ.view + 1); WQ.max = Math.max(WQ.max, WQ.view); if (WQ.view === 4) { const done = readJson(K.walkDone); if (done[w.n] !== true) { const h = HIDDEN.find(x => w.n >= x.from && w.n <= x.to); if (h && hiddenOpen(h) < HIDDEN_CELLS) hiddenNow = h.from + ':' + hiddenOrder[hiddenOpen(h)]; } done[w.n] = true; ls.set(K.walkDone, JSON.stringify(done)); } route(false); window.scrollTo(0, 0); const head = $('#xHead'); if (head) head.focus({ preventScroll: true }); },
   'wq-view'(e, el) { WQ.view = Math.min(WQ.max, Math.max(0, Number(el.dataset.i))); route(false); window.scrollTo(0, 0); const head = $('#xHead'); if (head) head.focus({ preventScroll: true }); },

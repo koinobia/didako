@@ -1324,7 +1324,8 @@ body.med-on { overflow: hidden; }
 <script src="words-ko.js"></script>
 <script src="questions-data.js"></script>
 <script src="places.js"></script>
-<script src="walks-data.js"></script>
+<script src="walks-index.js"></script>
+<script src="walks-load.js"></script>
 <script src="map-places.js"></script>
 <script src="demo-data.js"></script>
 <script src="family-guide.js"></script>
@@ -3935,6 +3936,8 @@ function walkEpOfRoute() {
   return ep && walkIsOpen(w, ep) ? { w, ep } : null;
 }
 const WALK_WRITE = /^write\/walk\/([\w-]+)\/(\d{1,2})$/;
+const WALK_BODY = /^(?:explore|med)\/walk\/[\w-]+\/\d{1,2}$/;   // 본문 글(풀이·원어 해설 등)을 보이는 주소. 연재 글 전체가 채워져야 그린다
+const viewWalkWait = () => `<div class="card" id="walkWait" role="status" style="text-align:center;margin-top:24px"><p class="sm" style="margin:0">연재를 불러오고 있어요…</p></div>`;
 function walkContext(key) {
   const m = WALK_WRITE.exec(key); if (!m) return null;
   const w = walkById(m[1]), ep = w && w.eps.find(e => e.n === Number(m[2]));
@@ -4846,7 +4849,10 @@ function render(fromHash, still) {
   $('#topbar').hidden = !app; $('#tabs').hidden = !app; $('#gearBtn').hidden = LIVE || app;
   if (fromHash) { closeMenus(); closeSheet(true); hideOpening(true); clearTimeout(toastT); $('#toast').hidden = true; }   // 화면을 옮기면 떠 있던 알림은 바로 숨긴다
   const oldList = $('.t8-list'), listTop = oldList ? oldList.scrollTop : 0;   // 넓은 화면 지난 질문 목록의 스크롤은 같은 목록 화면끼리 옮길 때 그대로 둔다
-  keepImgs($('#main'), viewOf(key)());
+  // 연재 글 전체는 첫 화면 뒤에 받는다(walks-load.js). 본문을 읽는 화면은 글이 채워질 때까지 기다렸다가 그린다
+  const walkWait = !window.DidakoWalks.full() && WALK_BODY.test(key);
+  keepImgs($('#main'), walkWait ? viewWalkWait() : viewOf(key)());
+  if (walkWait) window.DidakoWalks.load().then(() => { if (routeKey() === key) render(false, true); }, () => { const m = $('#walkWait'); if (m) m.innerHTML = '연재를 불러오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.<br><button class="btn" type="button" data-act="walk-wait-retry" style="margin-top:12px">다시 불러오기</button>'; });
   usageNote(key);
   const film = key === 'start' && !!$('#main .ob-start');   // 첫 화면(로그인 전)일 때만 영상. 교회 코드·이름·동의 걸음에는 없다
   document.body.classList.toggle('wl-on', film); wlFilm(film);
@@ -5246,6 +5252,7 @@ const acts = {
   gear() { const p = $('#gearPanel'), open = p.hidden; closeMenus(); p.hidden = !open; $('#gearBtn').setAttribute('aria-expanded', String(open)); },
   'demo-reset'() { resetAll(); },
   'demo-fill'() { N = sampleNotes(); saveNotes(); closeMenus(); if (me) render(); toast('예시 기록을 채웠어요'); },   // 첫 접속을 마치기 전이면 저장만 한다
+  'walk-wait-retry'() { render(false, true); },
   'sheet-x'() { dismissSheet(); }
 };
 // 폼 보내기(Enter 포함)

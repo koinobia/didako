@@ -1,5 +1,7 @@
 // 디다코 공동체의 데모 자료를 맞추고 책장을 채운다. 디다코 교회(app/)의 데모 자료(demo-data.js)에서 예시 교재를 빼고,
-// 질문으로 묵상하기 연재(../note/walks-data.js의 window.WALKS)를 교회 앱의 교재 모양으로 바꿔 꽂는다.
+// 질문으로 묵상하기 연재(../note/walks-index.js의 window.WALKS)를 교회 앱의 교재 모양으로 바꿔 꽂는다.
+// 연재 글(본문·풀이·머묾)은 첫 화면 뒤에 받는다(../note/walks-load.js, 2026-12-16). 그 전에는 과의 질문 자료(D.guides)의 글 칸이 비어 있고,
+// 받으면 같은 질문 자료 객체의 칸을 채운다(책장·기본 교재 목록이 이 객체를 그대로 가리키므로 따로 갱신할 곳이 없다). 글이 필요한 화면은 index.html이 채워질 때까지 기다린다.
 // 디다코 기본 교재(books-outline.js의 17권)는 그대로 둔다. 이 파일은 그 파일 다음에 읽는다.
 // 표지는 노트 서가와 같은 연재 표지 그림(w.cover)을 쓴다(2026-11-22: 예전에는 무늬+색만 써서 연재 70여 권이 모두 세 겹 끈으로 똑같이 보였다).
 // 그림 바탕색과 책등·책 안 색은 그림에서 뽑아 아래 표에 둔다. 표에 없는 새 연재는 표를 채우기 전까지 무늬+색 표지로 보인다.
@@ -127,6 +129,12 @@
     };
   });
   D.books = walks.concat(D.books);
+  // 연재 글이 채워지면(walks-load.js) 질문 자료의 글 칸을 채운다. 객체는 그대로 두고 칸만 바꾼다
+  const fill = () => W.forEach(w => w.eps.forEach(ep => {
+    const g = D.guides[w.id + ':' + ep.n]; if (!g) return;
+    g.stages[0].qs[0].t = ep.read; g.stages[1].qs[0].t = ep.look; g.stages[2].qs[0].t = ep.ask; g.stages[3].qs[0].t = (ep.p || []).join('\n\n'); g.stages[4].qs[0].t = ep.stay;
+  }));
+  if (window.DidakoWalks) window.DidakoWalks.onFull(fill);
 
   const book = walks.find(b => b.id === ROOM_BOOK) || walks[0];
   if (!book) return;

@@ -4,8 +4,8 @@
  * 아래 CACHE 번호는 남겨 둔 사본의 이름표다. 번호를 올리면 예전 사본을 지운다(AGENTS.md 서비스워커 캐시).
  * 같은 주소의 파일만 다룬다. 글꼴, Supabase 서버 같은 다른 주소의 요청은 건드리지 않는다.
  */
-const CACHE = 'didako-cm-v274';
-const SHELL = ['./', 'index.html', 'family-word.js', 'config.js', 'family-flags.js', 'family-tokens.css', 'family-ui.css', 'design-styles.css', 'info-tip.js', 'koinobia-logo.js', 'font-warm.js', 'family-back.js', 'family-liquid.js', 'family-tap.js', 'family-flow.js', 'family-support.js', 'family-native-auth.js', 'family-accounts.js', 'family-notice.js', 'family-apps.js', 'family-care.js', 'family-push-account.js', 'account-delete.js', 'covers.js', 'demo-data.js', 'books-outline.js', 'walks-books.js', 'sb.js', 'cm-api.js', '../note/places.js', '../note/splash.js', '../note/family-guide.js', '../note/family-guide.css', '../note/usage.js', 'practice.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-small.svg', 'icons/icon-192.png', 'icons/icon-small-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
+const CACHE = 'didako-cm-v275';
+const SHELL = ['./', 'index.html', 'family-word.js', 'config.js', 'family-flags.js', 'family-tokens.css', 'family-ui.css', 'design-styles.css', 'info-tip.js', 'koinobia-logo.js', 'font-warm.js', 'family-back.js', 'family-liquid.js', 'family-tap.js', 'family-flow.js', 'family-support.js', 'family-native-auth.js', 'family-accounts.js', 'family-notice.js', 'family-apps.js', 'family-care.js', 'family-push-account.js', 'account-delete.js', 'covers.js', 'demo-data.js', 'books-outline.js', 'walks-books.js', 'sb.js', 'cm-api.js', '../note/places.js', '../note/splash.js', '../note/family-guide.js', '../note/family-guide.css', '../note/usage.js', '../note/walks-index.js', '../note/walks-load.js', '../note/walks-data.js', 'practice.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-small.svg', 'icons/icon-192.png', 'icons/icon-small-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 
 self.addEventListener('install', e => {
   // 새 버전을 받을 때 바뀐 파일만 내려받는다: 서버에 바뀌었는지 묻고(cache: 'no-cache'), 바뀌지 않은 파일은 기기에 있던 것을 그대로 쓴다. 예전에는 늘 통째로 다시 받았다(2026-12-16)
@@ -31,7 +31,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   // 세 앱이 함께 쓰는 메뉴·시작 화면·따라 하기 파일은 note/에 있어도 이 앱의 사본으로 열 수 있게 한다.
-  const sharedPlaces = (req.destination === 'script' || req.destination === 'style') && ['../note/places.js', '../note/splash.js', '../note/family-guide.js', '../note/family-guide.css', '../note/usage.js'].some(p => url.pathname === new URL(p, location).pathname);
+  const sharedPlaces = (req.destination === 'script' || req.destination === 'style') && ['../note/places.js', '../note/splash.js', '../note/family-guide.js', '../note/family-guide.css', '../note/usage.js', '../note/walks-index.js', '../note/walks-load.js', '../note/walks-data.js'].some(p => url.pathname === new URL(p, location).pathname);
   if (!sharedPlaces && !url.pathname.startsWith(new URL('./', location).pathname)) return;
   // GitHub Pages가 파일을 10분 동안 그대로 쓰라고 해도, 서버에 바뀌었는지 늘 물어본다(바뀌지 않았으면 확인만 하고 끝난다).
   //  화면 주소 요청(navigate)에는 옵션을 붙일 수 없어서 주소로 새 요청을 만든다 (코이데와 같다)
