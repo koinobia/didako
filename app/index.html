@@ -7018,8 +7018,7 @@ const acts = {
     const k = el.dataset.a, v = currentView(), list = FamilyAdminNav.tabs('didako').map(x => x[0]);
     if (k === 'book') { if (location.hash !== '#manage') location.hash = '#manage'; else route(false); return; }
     const inBase = v === 'admin' || v === 'church-admin';
-    // 교회 관리자가 부서 안에서 지금 칸을 다시 누르면 교회 전체로 돌아간다(코이데와 같다)
-    if (inBase && v === 'admin' && adAll() && AD.at === k) { location.hash = '#church-admin'; return; }
+    // 지금 칸을 다시 눌러도 보는 곳(교회 전체·부서)은 그대로다. 교회 전체로는 맨 위 "‹ 교회 전체"로만 올라간다(2026-12-17, 코이데와 같다)
     const from = list.indexOf(adNavCur(v)), to = list.indexOf(k);
     if (k === 'stats') { AD.tab = 'analysis'; AD.ctab = 'analysis'; }
     AD.at = k; AD.apAsk = false;
