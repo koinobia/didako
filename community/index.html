@@ -3114,7 +3114,7 @@ function guideView() {
   const faq = faqItems.map(([q, label, url], i) => `<button class="fq" type="button" data-act="faq" data-i="${i}" aria-expanded="${faqOpen.has(i)}" aria-controls="fa${i}"><span>${q}</span><span data-chev aria-hidden="true">${faqOpen.has(i) ? '⌃' : '⌄'}</span></button><div class="fa" id="fa${i}"${faqOpen.has(i) ? '' : ' hidden'}><p class="pg">${esc(GUIDE_CARDS[i][2])}</p><a class="lk" href="${url}">${label}</a></div>`).join('');
   return `<div class="feedback-page guide-page"><a class="back-link" href="#more">${ic('back')}<span>더보기</span></a>
     <div class="page-top" style="margin-top:8px"><h1>사용법</h1></div>
-    <section class="card" style="margin-top:18px"><h2>처음처럼 따라 해 보기</h2><p class="pg">예시 화면에서 이번 주, 책장, 나눔하기, 내 기록을 한 걸음씩 눌러 보며 익혀요. 연습한 것은 저장되지 않아요.</p>
+    <section class="card" style="margin-top:18px"><h2>처음처럼 따라 해 보기</h2><p class="pg">디다코의 핵심 기능들을 예시로 알아보아요.</p>
       <button class="btn wide" type="button" data-act="guidere" style="margin-top:16px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17l14-8.5z"/></svg>따라 하기 시작</button></section>
     <section class="card"><h2>궁금한 것 찾아보기</h2>${faq}</section>
     <section class="card"><h2>만든 곳 · 의견 보내기</h2><p class="pg">쓰는 분들이 함께 만들어 가고 있어요. 불편한 점이나 바라는 점, 고마운 점을 보내 주세요.</p><a class="lk" href="#feedback">의견 보내기 ›</a></section>

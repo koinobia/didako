@@ -3442,7 +3442,7 @@ function guideView() {
   const faq = GUIDE_FAQ.concat(tourFaq()).map(([q, text, label, url], i) => `<button class="fq" type="button" data-act="faq" data-i="${i}" aria-expanded="${faqOpen.has(i)}" aria-controls="fa${i}"><span>${q}</span><span data-chev aria-hidden="true">${faqOpen.has(i) ? '⌃' : '⌄'}</span></button><div class="fa" id="fa${i}"${faqOpen.has(i) ? '' : ' hidden'}><p class="pg">${esc(text)}</p>${url.startsWith('act:') ? `<button class="lk" type="button" data-act="${url.slice(4)}">${label} ›</button>` : `<a class="lk" href="${url}">${label} ›</a>`}</div>`).join('');
   return `<div class="feedback-page guide-page"><a class="back-link" href="#more">${ic('back')}<span>더보기</span></a>
     <div class="page-top" style="margin-top:8px"><h1>사용법</h1></div>
-    <section class="card" style="margin-top:18px"><h2>처음처럼 따라 해 보기</h2><p class="pg">예시 화면에서 이번 주, 책장, 나눔하기, 내 기록을 한 걸음씩 눌러 보며 익혀요. 연습한 것은 저장되지 않아요.</p>
+    <section class="card" style="margin-top:18px"><h2>처음처럼 따라 해 보기</h2><p class="pg">디다코의 핵심 기능들을 예시로 알아보아요.</p>
       <button class="btn wide" type="button" data-act="guidere" style="margin-top:16px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17l14-8.5z"/></svg>따라 하기 시작</button></section>
     <section class="card"><h2>궁금한 것 찾아보기</h2>${faq}</section>
     ${true ? `<section class="card"><h2>만든 곳 · 의견 보내기</h2><p class="pg">${LIVE && ls.get(LK.name) ? '우리 교회(' + esc(ls.get(LK.name)) + ')가' : '쓰는 분들이'} 함께 만들어 가고 있어요. 불편한 점이나 바라는 점, 고마운 점을 보내 주세요.</p><a class="lk" href="#feedback">의견 보내기 ›</a></section>` : ''}
@@ -6790,7 +6790,7 @@ function drawRoute(moved) {
   const entering = v !== lastV;
   if (v !== lastV) { prevV = lastV; lastV = v; }
   const adv = (v === 'admin' || v === 'admin-reorg' || v === 'church-admin' || (v === 'survey' && SV_ON)) && D.role === 'admin' ? (v === 'church-admin' || (v === 'survey' && svIsChurch()) ? 'church-admin' : 'admin') : '';   // 설문은 관리·분석과 같은 탭 줄이라 같은 관리 화면으로 친다(설문 → 분석을 눌러도 전환 화면이 다시 뜨지 않는다)   // 연도 개편 마법사(#admin-reorg)는 부서 관리 안이라 전환 화면을 다시 띄우지 않는다
-  if (adShown !== adv && !(AD.mode && v === 'manage')) { adShown = ''; killAdSplash(); }   // 관리 모드의 교재 칸(교재 관리)을 오갈 때는 전환 화면을 다시 띄우지 않는다   // 관리 화면(부서 관리, 교회 전체)을 떠났다 다시 들어오거나 둘 사이를 오가면 전환 화면을 다시 띄운다
+  if (adShown !== adv && !(AD.mode && (v === 'manage' || !adv))) { adShown = ''; killAdSplash(); }   // 관리 모드의 교재 칸(교재 관리)과 가운데 화면(사용법·소개·계정과 동기화 등)을 오갈 때는 전환 화면을 다시 띄우지 않는다(2026-12-22, 사용법의 "‹ 더보기"로 돌아오면 전환 화면이 뜨던 것)   // 관리 화면(부서 관리, 교회 전체)을 떠났다 다시 들어오거나 둘 사이를 오가면 전환 화면을 다시 띄운다
   if (v !== 'share') shareAuto = false;
   // 없는 책, 없는 기록이면 목록으로(책이 하나도 없게 한 상태에서도)
   if (v === 'shelf' && arg && (noShelf() || !bookById(arg))) arg = '';
