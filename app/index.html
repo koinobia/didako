@@ -3445,7 +3445,7 @@ function guideView() {
     <section class="card" style="margin-top:18px"><h2>처음처럼 따라 해 보기</h2><p class="pg">디다코의 핵심 기능들을 예시로 알아보아요.</p>
       <button class="btn wide" type="button" data-act="guidere" style="margin-top:16px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17l14-8.5z"/></svg>따라 하기 시작</button></section>
     <section class="card"><h2>궁금한 것 찾아보기</h2>${faq}</section>
-    ${true ? `<section class="card"><h2>만든 곳 · 의견 보내기</h2><p class="pg">${LIVE && ls.get(LK.name) ? '우리 교회(' + esc(ls.get(LK.name)) + ')가' : '쓰는 분들이'} 함께 만들어 가고 있어요. 불편한 점이나 바라는 점, 고마운 점을 보내 주세요.</p><a class="lk" href="#feedback">의견 보내기 ›</a></section>` : ''}
+    ${true ? `<section class="card"><h2>의견 보내기</h2><p class="pg">${LIVE && ls.get(LK.name) ? '우리 교회(' + esc(ls.get(LK.name)) + ')가' : '쓰는 분들이'} 함께 만들어 가고 있어요. 불편한 점이나 바라는 점, 고마운 점을 보내 주세요.</p><a class="lk" href="#feedback">의견 보내기 ›</a></section>` : ''}
   </div>`;
 }
 // ── 처음이세요? 띠(2026-11-20): 교역자·리더·관리자 화면을 처음 열면 제목 아래에 한 번 나오고 "알겠어요"로 닫는다. 코이데와 같은 방식 ──
@@ -3488,7 +3488,7 @@ function feedbackView() {
       <p class="warning">내 답변과 기록은 여기 쓰지 말아 주세요.</p>
       <textarea class="field" id="feedbackText" rows="6" maxlength="500" aria-label="의견" placeholder="불편한 점, 바라는 점, 고마운 점 무엇이든 좋아요.">${esc(s.text)}</textarea>
       <p class="feedback-count"><span id="feedbackCount">${s.text.length}</span>/500</p>
-      <div class="set-row"><span><b>이름 밝히기</b><small class="hint">${s.named ? '관리자가 보낸 사람(이름)을 봐요.' : '끄면 누가 보냈는지 남기지 않아요.'}</small></span>
+      <div class="set-row"><span><b>이름 밝히기${DidakoTip.btn('끄면 누가 보냈는지 남기지 않아요.', '이름 밝히기')}</b>${s.named ? '<small class="hint">관리자가 보낸 사람(이름)을 봐요.</small>' : ''}</span>
         <button class="switch${s.named?' on':''}" type="button" role="switch" aria-label="이름 밝히기" aria-checked="${s.named}" data-act="fb-named"><span></span></button></div>
       <button class="btn wide" id="feedbackSend" type="button" data-act="fb-send" ${s.text.trim()?'':'disabled'}>보내기</button>
       <p class="hint">답장은 따로 오지 않아요.</p></section>`}</div>`;
