@@ -12,5 +12,7 @@ window.DIDAKO_CONFIG = {
   // gbs 저장소에서는 늘 비워 둔다. 값은 didako 저장소의 app/config.js에만 넣는다(노트·공동체와 같은 주소·키).
   SUPABASE_URL: 'https://knzibzjnpkcpelwfqdvx.supabase.co',   // https://<프로젝트ref>.supabase.co (공개 값)
   SUPABASE_KEY: 'sb_publishable_zWrybkJVwpzQ04XnUoxnSA_keakooJI',   // publishable 키만. secret(service_role) 키는 절대 넣지 않는다
-  CHURCH_BACKEND: 'supabase'  // 'supabase'면 디다코 교회를 Supabase로 돌린다. 비우면 지금 그대로(Apps Script 또는 데모)
+  CHURCH_BACKEND: 'supabase',  // 'supabase'면 디다코 교회를 Supabase로 돌린다. 비우면 지금 그대로(Apps Script 또는 데모)
+  // 신청과 승인 알림(웹 푸시) 공개 열쇠. 노트의 note/config.js PUSH_KEY와 같은 값이다. 비우면 알림 줄이 안 보인다(비밀 열쇠는 Supabase에만 있다)
+  PUSH_KEY: 'BGqC5a_zTqB3EzsEKyRME1KPPy6uGXiUN7XaNKwXv9jw-MS3aj01IR8sLI8m8_fDFX9KdLv1wUJa7fz_PGTCkIs'
 };

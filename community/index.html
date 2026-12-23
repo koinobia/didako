@@ -2307,7 +2307,7 @@ const LV = { me: null, depts: null, join: null, epoch: 0, booting: false, authBu
 //  보내는 때는 셋이 모두 맞을 때뿐이다: 새 길로 로그인해 있고(ok) · 데모·따라 하기(?tutorial)·?demo가 아니고(SB) · 앱 설정 "이용 통계 보내기"가 켜져 있다. 글·이름·교회·사랑방·교재 이름은 어디에도 넣지 않는다.
 const UZ = window.DidakoUsage || { init() {}, track() {}, open() {}, timed() {}, dayDiff() { return null; }, flush() {}, clear() {} };
 UZ.init({ prefix: 'cm', cache: 'didako-cm-v', ok: () => SB && D.entered === true, who: () => ls.get(SBH) || '', rpc: (name, args) => window.DidakoSb.rpc(name, args) });
-// 신청 알림(서버 푸시): 모임장에게 새 신청이 오면 폰에 알린다. 아이폰 앱이거나 웹 푸시가 되는 브라우저에서만 설정 줄이 보인다(family-push-account.js, 2026-12-03)
+// 신청과 승인 알림(서버 푸시): 모임장에게 새 신청이 오면, 신청한 사람에게 승인되면 폰에 알린다. 아이폰 앱이거나 웹 푸시가 되는 브라우저에서만 설정 줄이 보인다(family-push-account.js, 2026-12-03)
 if (SB) FamilyPushAccount.init({ area: 'community', url: CFG.SUPABASE_URL, key: CFG.SUPABASE_KEY, vapid: CFG.PUSH_KEY || '', rpc: (name, args) => window.DidakoSb.rpc(name, args), session: () => window.DidakoSb.session() });
 // 첫 접속에서 고르는 중인 것. byName은 이름을 써서 찾는 길, newFamily는 새로 왔어요
 const lvFresh = () => ({ deptId: '', roomId: '', staff: false, familyId: '', person: '', byName: false, newFamily: null });
@@ -2957,7 +2957,7 @@ function cmStartView(arg) {
       ${back}</div>`;
   if (arg === 'wait') return `<div class="col-n"><section class="card calm"><p class="calm-t">신청을 보냈어요</p>
       <p class="soft" style="margin:0">모임장이 승인하면 열려요.${SB ? '' : ' 데모에서는 신청이 실제로 전해지지 않아요.'}</p>
-      <a class="btn" href="#start/list">내 공동체로</a></section></div>`;
+      <a class="btn" href="#start/list">내 공동체로</a></section>${FamilyPushAccount.waitRow()}</div>`;
   const cur = cmCur();
   // 문이 닫혀 있고(서버가 알려 준 값) 함께하는 곳도 없으면 목록·"지금 0곳" 대신 한 장으로 알린다(2026-12-01, 아이폰 앱 확인)
   if (SB && CM.open === false && !CM.list.length) return `<div class="col-n"><p class="eyebrow">디다코 공동체</p><h1>아직 열리지 않았어요</h1>
@@ -2967,6 +2967,7 @@ function cmStartView(arg) {
   return `<div class="col-n"><p class="eyebrow">디다코 공동체</p><h1>내 공동체</h1>
       <div class="choices">${CM.list.map(g => `<button class="choice" type="button" data-act="cm-open" data-v="${esc(g.id)}">${esc(g.name)} <span class="role-tag${g.role === 'leader' ? ' leader' : ''}">${cmTagText(g)}</span></button>`).join('')}
         ${cmFull() ? '' : SB && CM.open === false ? '<p class="hint">디다코 공동체는 아직 열리지 않았어요.</p>' : '<a class="choice new" href="#start/new" style="display:flex;align-items:center;text-decoration:none">공동체 만들기</a>'}</div>
+      ${CM.list.some(g => g.wait) ? FamilyPushAccount.waitRow() : ''}
       <p class="hint">${cmFull() ? `한 사람은 ${CM_MAX}곳까지 함께할 수 있어요.` : `한 사람은 ${CM_MAX}곳까지 함께할 수 있어요. 지금 ${SB ? CM_MAX - CM.places : CM.list.length}곳이에요.`}</p>
       <p class="hint">다른 공동체에는 모임장이 보낸 초대 링크로 들어와요. 찾아서 들어가는 검색은 없어요.</p>
       ${cmFull() || SB ? '' : '<div class="choices"><button class="choice new" type="button" data-act="cm-join-demo">초대 링크로 들어오기 (데모 예시)</button></div>'}
@@ -3040,7 +3041,7 @@ function moreView() {
         ${dispOpen ? `<div id="dispEx" style="padding:4px 0 14px">${displayControls()}</div>` : ''}
         ${HOME_APP ? '' : `<button class="gr" type="button" data-act="a2hs"><span class="gt"><b>홈 화면에 앱처럼 두기</b></span>${chevron}</button>`}
         <div class="gr" style="cursor:default"><span class="gt"><b>이용 통계 보내기</b>${DidakoTip.btn('이름과 쓴 글은 빼고, 누른 횟수와 머문 시간 같은 숫자만 보내요.', '이용 통계 보내기')}</span><button type="button" class="switch${usageOff() ? '' : ' on'}" role="switch" aria-checked="${!usageOff()}" aria-label="이용 통계 보내기" data-act="usageoff"><span></span></button></div>
-        ${SB && FamilyPushAccount.available() && CM.list.some(c => c.role === 'leader') ? FamilyPushAccount.row(DidakoTip.btn('알림에는 신청한 분의 이름이 나오지 않아요.', '새 신청 알림')) : ''}
+        ${SB && FamilyPushAccount.available() && (CM.list.some(c => c.role === 'leader') || FamilyPushAccount.on()) ? FamilyPushAccount.row(DidakoTip.btn('새 신청이 오거나 내 신청이 승인되면 알려요. 알림에 이름은 나오지 않아요.', '신청과 승인 알림')) : ''}
         ${SB ? `<a class="gr" href="#account"><span class="gt"><b>계정과 동기화</b><span class="gd">${(() => { const i = syncInfo(); return i.on ? '연결됨' + i.at : '켜면 기기를 바꿔도 기록이 이어져요'; })()}</span></span>${chevron}</a>` : ''}
       </div>
       <div class="gl">디다코</div><div class="gc">
