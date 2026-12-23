@@ -636,7 +636,7 @@ body.pop-open { overflow: hidden; }
 .wgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
 .sn { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 4px; padding: 10px 12px; box-shadow: 0 2px 6px var(--shadow); color: var(--ink); font: 400 .9375rem/1.45 var(--f-body); }
 .sn .mk { display: block; width: 22px; height: 22px; border-radius: 11px; background: var(--accent-soft); color: var(--accent-deep); font: 700 .8125rem/22px var(--f-body); text-align: center; margin-bottom: 6px; }
-.sn .tx4 { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; }
+.sn .tx4 { white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; }
 .sn .mt { display: block; font: 400 .78rem/1.4 var(--f-body); color: var(--ink-2); margin-top: 8px; }
 .sn.y { background: var(--note-paper); color: var(--note-ink); border-color: transparent; }
 .sn.y .mk { background: var(--note-ink); color: var(--note-paper); }
@@ -734,7 +734,7 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 4px; paddi
 .pop-sheet .oldrow + .oldrow { border-top: 1px solid var(--line); }
 .pop-sheet .oldrow .sf { font-family: var(--f-body); font-size: .9375rem; font-weight: 700; }
 .pop-sheet .oldrow .tx { white-space: nowrap; }
-.pop-sheet .nb { background: var(--note-paper); color: var(--note-ink); border-radius: 12px; padding: 10px 14px; font-size: .9375rem; line-height: 1.5; }
+.pop-sheet .nb { white-space: pre-line; background: var(--note-paper); color: var(--note-ink); border-radius: 12px; padding: 10px 14px; font-size: .9375rem; line-height: 1.5; }
 .pop-sheet .ask { font-weight: 700; font-size: .9375rem; margin-top: 10px; }
 .pop-sheet .cand { padding: 14px 16px; }
 .pop-sheet .cand .sf { font-family: var(--f-body); font-size: 1.125rem; line-height: 1.4; }
@@ -4602,7 +4602,7 @@ function viewPair(fid) {
   const f = getF(fid), cands = candQs(f, 3);
   if (P.fid !== fid || !cands.some(q => q.id === P.sel)) P = { fid, sel: cands[0] ? cands[0].id : '' };
   return `<div class="col"><div class="back-row" style="justify-content:space-between">${FamilySubhead.back('내 기록', '#/mine')}${trashButton('d', f.id)}</div>
-    <div class="band lf" style="margin-top:10px;font-size:1rem;padding:12px 14px"><b>!</b> ${esc(f.text)}</div>
+    <div class="band lf" style="margin-top:10px;font-size:1rem;padding:12px 14px;white-space:pre-line"><b>!</b> ${esc(f.text)}</div>
     <div class="sm pdate">${fDate(f)}</div>
     ${cands.length ? `<div class="pq-h">이 질문의 답일까요?</div>
       <div role="radiogroup" aria-label="후보 질문">${cands.map(q => `<button class="card pc" type="button" role="radio" aria-checked="${q.id === P.sel}" data-act="pair-sel" data-id="${q.id}"><span>${esc(q.text)}<span class="sm">${qSub(q)}</span></span></button>`).join('')}</div>
@@ -4617,7 +4617,7 @@ function viewPick(fid) {
   if (!list.some(q => q.id === P.sel)) P.sel = '';
   const paired = Boolean(f.q);
   return `<div class="col"><div class="back-row">${FamilySubhead.back(paired ? '내 기록' : '짝 찾기', paired ? '#/mine' : '#/mine/pair/' + f.id)}</div>
-    <div class="band lf" style="margin-top:10px;font-size:1rem;padding:12px 14px"><b>!</b> ${esc(f.text)}</div>
+    <div class="band lf" style="margin-top:10px;font-size:1rem;padding:12px 14px;white-space:pre-line"><b>!</b> ${esc(f.text)}</div>
     <div style="font-size:1.25rem;font-weight:700;margin-top:12px">어느 질문의 답인가요?</div>
     <div role="radiogroup" aria-label="질문 고르기">${list.map(q => `<button class="card pc pk" type="button" role="radio" aria-checked="${q.id === P.sel}" data-act="pick-sel" data-id="${q.id}"><span><span style="display:block">${esc(q.text)}</span><span class="sm">${qSub(q)}</span></span>${q.id === P.sel ? RADIO_ON : RADIO_OFF}</button>`).join('')}</div>
     <div class="stickbar"><button class="btn wide" type="button" data-act="pick-go"${P.sel ? '' : ' disabled'}>이 질문에 잇기</button><div class="sm">맞는 질문이 없으면 그대로 두세요.</div></div>
@@ -4698,6 +4698,45 @@ function viewOf(key) {
 }
 function go(h) { routeKey() === h ? render(true) : setHash(h); }
 const routeKey = () => location.hash.replace(/^#\/?/, '').replace(/\/$/, '');
+// ── 다른 곳에서 가져온 글 받기(2026-12-23) ──
+//  ① 코이데 노트에서 [디다코에 남기기]로 온 글(#keep=글, family-apps.js): 남기기 칸에 ! 발견으로 채워 연다. 저장은 내가 누를 때 한다
+//  ② 디다코 공동체에서 [디다코 노트로 옮기기]로 고른 기록(sessionStorage didako-move-pick): 바로 발견으로 담는다. 같은 글이 있으면 건너뛴다
+//  아직 로그인 전이면 ①은 이 기기에 30분 맡겨 두었다가 로그인하고 돌아오면 채운다. 따라 하기로 넘어갈 때도 다시 맡긴다
+const KEEP_WAIT = 'didako-keep-wait';
+const keepStash = text => ls.set(KEEP_WAIT, JSON.stringify({ t: Date.now(), text: String(text).slice(0, 1500) }));
+function keepTake() {   // 주소의 글을 맡기고 주소에서 지운다
+  const m = /^#keep=(.+)$/.exec(location.hash); if (!m) return false;
+  let text = ''; try { text = decodeURIComponent(m[1]).trim(); } catch (e) { /* 깨진 글은 버린다 */ }
+  if (text && !TUT) keepStash(text);
+  history.replaceState(null, '', location.pathname + location.search);
+  return true;
+}
+keepTake();
+window.addEventListener('hashchange', e => { if (keepTake()) { e.stopImmediatePropagation(); if (me && (!LIVE || liveReady)) keepArrive(); else setHash(me ? 'today' : 'start', true); } });
+function keepArrive() {
+  if (TUT || !me || (LIVE && !liveReady)) return;
+  let pick = null; try { pick = JSON.parse(sessionStorage.getItem('didako-move-pick') || 'null'); sessionStorage.removeItem('didako-move-pick'); } catch (e) { pick = null; }
+  if (pick && Array.isArray(pick.items) && pick.items.length) { addMoved(pick.items); return; }
+  const w = readJson(KEEP_WAIT); if (!w.text) return;
+  ls.del(KEEP_WAIT);
+  if (Date.now() - w.t > 30 * 60 * 1000) return;
+  const had = W.mode ? '' : W.text.trim();
+  W = newDraft('', 'f'); W.text = (had ? had + '\n' : '') + w.text;
+  const r = findRef(W.text); if (r) { W.ref = r.text; W.refFromText = true; W.refFound = r.raw; }
+  CMP_OPEN = true; if (routeKey() === 'write') render(); else setHash('write');
+}
+function addMoved(items) {
+  const now = Date.now(); let n = 0, skip = 0;
+  items.forEach(x => {
+    const text = String(x.text || '').trim(); if (!text) return;
+    if (N.fs.some(f => f.text === text)) { skip++; return; }
+    const r = parseRef(String(x.ref || '')), at = Number(x.at) || now;
+    N.fs.push({ id: newId('f'), text, ref: r ? r.text : String(x.ref || ''), since: '', place: '', at, touched: at, q: '' }); n++;
+  });
+  if (n) saveNotes();
+  const say = () => toast(`${n ? `기록 ${n}개를 노트에 옮겼어요.` : '새로 옮긴 기록이 없어요.'}${skip ? ` 같은 글 ${skip}개는 건너뛰었어요.` : ''}`);
+  if (routeKey() === 'mine') { render(); say(); } else { after = say; setHash('mine'); }
+}
 function setHash(h, replace) { tapNav = performance.now(); replace ? location.replace('#/' + h) : (location.hash = '#/' + h); }
 function guard(key) {
   const pm = /^today\/past\/(\d{4}-\d{2})$/.exec(key);
@@ -4881,6 +4920,7 @@ function render(fromHash, still) {
   if (LIVE) paintSyncStatus();
   if (after) { const f = after; after = null; f(); }   // 화면을 옮긴 뒤에 띄울 것(카드, 알림)
   scheduleVineMoment();
+  keepArrive();   // 코이데나 디다코 공동체에서 가져온 글이 있으면 채우거나 담는다
   NoteGuide.maybe();   // 처음 온 사람이면 따라 하기(연습 페이지)로
   NoteNudge.maybe();   // 기록이 쌓였는데 동기화가 꺼져 있으면, 아이폰 앱을 며칠 썼으면 방울이 한 번 알려 준다
   if (!TUT && me) window.didakoPlace && window.didakoPlace.used('note');   // 로그인 뒤 화면 전환에도 마지막 곳 기억(D-59)
@@ -5723,7 +5763,9 @@ async function bootSb() {
   let err = null; try { err = sessionStorage.getItem('didako-note-sb-err'); sessionStorage.removeItem('didako-note-sb-err'); } catch (_) { /* 없음 */ }
   if (err) setTimeout(() => toast(err === 'access_denied' ? '로그인을 취소했어요.' : '로그인을 마치지 못했어요. 다시 해 주세요.'), 300);
   const resume = ls.get(SB_RESUME); ls.del(SB_RESUME);
-  const h = ls.get(SBH);
+  let h = ls.get(SBH);
+  // 교회나 공동체에서 로그인하고 노트는 처음인 기기: 로그인(didako-note-sb)은 같은 자리에 있으니 다시 묻지 않고 그 계정의 노트를 연다(2026-12-23)
+  if (!h) { try { const u = JSON.parse(ls.get(SB_STORE) || 'null'); if (u && u.user && u.user.id) { h = await sbHash(u.user.id); ls.set(SBH, h); } } catch (_) { /* 못 읽으면 로그인 화면 */ } }
   if (!h) return;
   switchOwner('sb:' + h); liveReady = true; ob.kakao = ob.church = true;
   // 새 길은 이름도 동의 한 장도 묻지 않고 로그인하면 바로 노트로 들어간다(코이데 노트와 같다. 2026-11-23). 이름은 어디에도 보이지 않고 로그인한 계정으로 이미 알 수 있다.
@@ -6204,7 +6246,7 @@ const NoteGuide = (() => {
   const running = () => !!window.DidakoGuide && DidakoGuide.running();   // guide.js를 못 받았어도 노트는 그대로 돈다
   const noRecords = () => !N.qs.length && !N.fs.length && !N.ex.length && !N.wk.length;
   // 연습 페이지(?tutorial)로 간다. 저절로 보낼 때(auto)는 replace: 방문 기록에 진짜 노트를 남기면 연습 중 '뒤로 가기'가 안 마친 노트로 돌아가 다시 끌려온다
-  const goTutorial = auto => { const to = location.pathname + '?tutorial' + PRE; if (auto === true) location.replace(to); else location.href = to; };
+  const goTutorial = auto => { const to = location.pathname + '?tutorial' + PRE; if (auto === true && !W.mode && W.text.trim()) keepStash(W.text); if (auto === true) location.replace(to); else location.href = to; };
   const back = route => { leaving = true; location.replace(location.pathname + '?tutdone' + PRE + '#/' + route); };
   const fail = () => { try { sessionStorage.setItem('didako-note-tut-off', '1'); } catch (e) { /* 표시를 못 남겨도 돌아간다 */ } leaving = true; location.replace(location.pathname + '?tutdone=fail' + PRE); };
   // 창이나 시작 화면이 떠 있으면 시작하지 않는다
