@@ -3009,6 +3009,7 @@ function moreView() {
       ${leader ? (past ? `<button class="gr" type="button" data-act="cm-invite-new"${shut ? ' disabled' : ''}>${rowText('새 초대 링크 만들기', '링크 기간이 지났어요')}${chevron}</button>` : `<button class="gr" type="button" data-act="cm-invite-copy"${shut || n >= CM_PEOPLE ? ' disabled' : ''}>${rowText(inviteText, inviteDesc)}${chevron}</button>`) : ''}
       ${leader ? (shut ? `<div class="gr" aria-disabled="true">${rowText('교재 관리', cmEnded() ? '끝난 공동체는 읽기만 해요' : '지금은 읽기만 해요')}</div>` : linkRow('교재 관리', '', '#manage')) : ''}
       ${leader ? (shut ? `<div class="gr" aria-disabled="true">${rowText('공동체 관리', cmEnded() ? '끝난 공동체는 읽기만 해요' : '지금은 읽기만 해요')}</div>` : `<button class="gr" type="button" data-act="cm-manage">${rowText('공동체 관리', '')}${chevron}</button>`) : ''}
+      <button class="gr" type="button" data-act="mv-open">${rowText('디다코 노트로 옮기기')}${chevron}</button>
       ${end ? `<p class="hint">이 공동체는 ${end} 열려 있어요.</p>` : ''}
       <div class="cm-foot">${g.state === '닫음' ? '' : `<button class="icon-btn" type="button" data-act="cm-report" aria-label="신고하기" title="신고하기">${ic('flag')}</button>`}<button class="icon-btn danger" type="button" data-act="cm-leave" aria-label="공동체에서 나가기" title="공동체에서 나가기">${ic('leave')}</button></div>
     </div>`;
@@ -3099,7 +3100,7 @@ const GUIDE_CARDS = [
   ['shelf','책장','질문으로 묵상하기 연재와 교재가 꽂혀 있어요. 모임장이 공동체가 지금 읽을 책 한 권을 골라요. 책 안에서 과를 펼쳐 모임 전에 미리 읽고 생각을 남길 수 있어요. 남기는 것은 원할 때만 해요.'],
   ['share','나눔하기','지금 읽는 책의 과로 함께 모여 질문 하나씩 나눠요.  이야기하는 동안에는 화면을 내려놓아요.'],
   ['log','내 기록','모임 뒤에 마음에 남은 한 문장과 작은 실천을 남겨요. 달마다 간직한 말씀과 묵상을 모아 보고, 기록 상세에서 돌아보기를 남겨요.'],
-  ['more','더보기','화면 모드와 색, 글씨 크기를 바꿔요. 공동체에서 쓴 기록은 이 기기에만 남아요.']
+  ['more','더보기','화면 모드와 색, 글씨 크기를 바꿔요. 공동체에서 쓴 기록은 이 기기에만 남아요. 내 기록의 디다코 노트로 옮기기로 내 노트에 담아 두세요.']
 ];
 
 let faqOpen = new Set();
@@ -4267,7 +4268,8 @@ function hideOpening(quiet) {
 }
 
 // ── 오늘 남길 것(펼치기 끝의 "모임에 가지 못했다면"과 나눔하기의 "오늘 남길 것"이 같은 자리 K.keep을 쓴다) ──
-// 실제 기록은 과별로 모으고, 처음 만든 날짜는 그대로 둔다
+// 실제 기록은 과별로 모으고, 처음 만든 날짜는 그대로 둔다. 새 길(SB)도 과별로 모은다(2026-12-23, 전에는 한 자리에만 적어서 다음 과를 쓰면 지난 기록이 덮였다)
+const REC = LIVE || SB;
 function readLive() {
   const v = readJson(K.liveRec);
   return !Array.isArray(v) ? v : {};
@@ -4298,8 +4300,16 @@ function touchLive(lessonId, patch) {
   all[lessonId] = row;
   return ls.set(K.liveRec, JSON.stringify(all));
 }
+// 예전에 한 자리(K.keep)에 적어 둔 글을 그 과의 기록으로 한 번 옮긴다. 어느 과인지는 함께 적힌 장절로 찾고, 못 찾으면 이번 과로 본다
+function keepMove() {
+  const k = readJson(K.keep); if (!k.sentence && !k.action) return;
+  let id = thisLesson().id;
+  DATA.books.some(b => { const l = k.ref && b.lessons.find(x => x.ref === k.ref); if (l) id = b.id + ':' + l.no; return !!l; });
+  if (readLive()[id] || touchLive(id, { sentence: k.sentence || '', action: k.action || '', shared: ls.get(K.shareDone) === '1' })) { ls.del(K.keep); ls.del(K.shareDone); }
+}
 function readKeep() {
-  if (!LIVE) return readJson(K.keep);
+  if (!REC) return readJson(K.keep);
+  if (SB) keepMove();
   const row = readLive()[thisLesson().id];
   return row ? { sentence: row.sentence, action: row.action, ref: row.ref, at: row.at } : {};
 }
@@ -4348,7 +4358,7 @@ function usageRoute(v, arg) {
   } catch (e) { /* 기록 못 해도 앱은 그대로 */ }
 }
 function putKeep(sentence, action) {
-  const ok = LIVE ? touchLive(thisLesson().id, { sentence, action })
+  const ok = REC ? touchLive(thisLesson().id, { sentence, action })
     : (sentence || action) ? ls.set(K.keep, JSON.stringify({ sentence, action, ref: thisLesson().ref, at: Date.now() })) : (ls.del(K.keep), true);
   if (ok) usageKeep(sentence, action);
   return ok;
@@ -4878,7 +4888,7 @@ function renderStep() {
     nav = prev + next();
   } else if (s.t === 'done') {
     usageShareDone();
-    if (LIVE) touchLive(thisLesson().id, { shared: true }); else ls.set(K.shareDone, '1');   // 나눔하기를 끝까지 넘겼다: 이때부터 내 기록에 이번 주 기록이 나타난다
+    if (REC) touchLive(thisLesson().id, { shared: true }); else ls.set(K.shareDone, '1');   // 나눔하기를 끝까지 넘겼다: 이때부터 내 기록에 이번 주 기록이 나타난다
     html = `<div class="st-in center">${bookmarkSvg()}<div class="center">${bookHtml(true)}</div><h1 class="h2d" style="margin:.5em 0 0;font-size:1.2em">오늘 나눈 말씀 · ${esc(L.ref)}</h1>
       <div class="done-btns"><button class="btn" type="button" data-act="pray">${ic('cord')}기도하기 → 코이데로 이동</button><button class="btn ghost" type="button" data-act="finish">마치기</button></div>
       ${D.role !== 'leader' ? '<p class="hint">다음 과는 모임장이 열어요</p>' : nextNo() ? '<button class="quiet-link" type="button" data-act="cm-next">다음 과로 넘어가기</button>' : ''}</div>`;
@@ -5206,7 +5216,7 @@ function recRows() {
   if (ls.get(K.recHide) === '1') return [];
   const del = recDeleted(), ed = readJson(K.recEdit), refl = readJson(K.recRefl), tq = tqOf('john:3');
   let rows;
-  if (LIVE) {
+  if (REC) {
     const ans = readJson(K.answers);
     rows = Object.entries(readLive()).filter(([, r]) => r && (r.sentence || r.action || r.shared === true)).map(([lessonId, r]) => {
       const answers = Object.entries(r.qs || {}).filter(([id]) => String(ans[id] || '').trim()).map(([id, q]) => ({ q, a: ans[id] }));
@@ -5307,7 +5317,32 @@ function recordView(arg) {
       <a class="icon-btn" href="#gallery" aria-label="올해의 그림">${ic('gallery')}</a></div>
     ${keepCard()}
     <div id="recBody">${reportHtml()}</div>
+    ${recRows().length ? '<button class="btn ghost wide" type="button" data-act="mv-open" style="margin-top:12px">디다코 노트로 옮기기</button>' : ''}
   </div>`;
+}
+// ── 디다코 노트로 옮기기(2026-12-23, 코이데 공동체의 "코이데 노트로 옮기기"와 같다) ──
+// 공동체 기록은 이 기기에만 남는다. 고른 기록을 과마다 한 장으로 묶어 노트에 발견(!)으로 담으면 동기화를 켠 노트에서 이어진다. 여기 기록은 그대로 둔다(복사)
+let MV = null;
+function mvText(e) {
+  const line = (k, v) => (String(v || '').trim() ? (k ? k + ': ' : '') + String(v).trim() : '');
+  return [line('', e.keep), line('작은 실천', e.action), ...Object.entries(e.threads || {}).map(([k, vs]) => line(k, vs.join(' '))),
+    ...answersOf(e).map(a => (String(a.a || '').trim() ? a.q + '\n' + String(a.a).trim() : '')), ...(e.reflections.length ? e.reflections.map(r => line('돌아보기', r.text)) : [line('돌아보기', e.reflection)]),
+    [recBookName(e), e.title].filter(Boolean).join(', ')].filter(Boolean).join('\n');
+}
+const mvHas = e => !!(e.keep || e.action || e.reflections.length || answersOf(e).length || Object.keys(e.threads || {}).length);
+function mvSheet() {
+  const n = MV.list.filter((_, i) => MV.sel[i]).length;
+  openSheet(`<h2 id="popT">디다코 노트로 옮기기${DidakoTip.btn('고른 기록을 내 노트에 옮겨 적어요. 여기 기록은 그대로 있어요.', '디다코 노트로 옮기기')}</h2>
+    ${MV.list.length ? `<div style="display:flex;gap:12px"><button class="link" type="button" data-act="mv-all" data-v="1">전체 선택</button><button class="link" type="button" data-act="mv-all" data-v="0">전체 해제</button></div>
+    <div class="stage-checks">${MV.list.map((e, i) => `<button type="button" class="chk${MV.sel[i] ? ' on' : ''}" role="checkbox" aria-checked="${!!MV.sel[i]}" data-act="mv-tog" data-i="${i}"><span class="box">${ic('check')}</span><span>${esc(e.title)}</span><small style="white-space:nowrap">${e.year === THIS_YEAR ? '' : e.year + '년 '}${esc(e.date)}</small></button>`).join('')}</div>` : '<p class="hint">옮길 기록이 아직 없어요.</p>'}
+    <div class="set-btns"><button type="button" class="btn ghost" data-act="pop-close">닫기</button>${MV.list.length ? `<button type="button" class="btn" data-act="mv-go"${n ? '' : ' disabled'}>${n}개 옮기기</button>` : ''}</div>`);
+}
+function mvRedraw(focus) { const p = $('#popSheet'), y = p.scrollTop; mvSheet(); p.scrollTop = y; const f = focus && $(focus); if (f) f.focus({ preventScroll: true }); }
+function mvGo() {
+  const items = MV.list.filter((_, i) => MV.sel[i]).map(e => ({ text: mvText(e), ref: e.ref || '', at: new Date(e.year, e.month - 1, dayOf(e) || 1, 12).getTime() }));
+  if (!items.length) return;
+  try { sessionStorage.setItem('didako-move-pick', JSON.stringify({ items })); } catch (e) { toast('옮길 기록을 임시로 보관하지 못했어요. 다시 해 주세요.'); return; }
+  location.href = '../note/' + (LIVE || SB ? '' : '?demo') + '#/mine';
 }
 function recordsView() {
   return `<div class="record-wrap">
@@ -5837,6 +5872,10 @@ const acts = {
     if (no) cmNowSheet(no);
   },
   // 내 기록
+  'mv-open'() { const list = recNewest(recRows()).filter(mvHas); MV = { list, sel: list.map(() => true) }; mvSheet(); },
+  'mv-tog'(e, el) { const i = Number(el.dataset.i); MV.sel[i] = !MV.sel[i]; mvRedraw(`[data-act="mv-tog"][data-i="${i}"]`); },
+  'mv-all'(e, el) { MV.sel = MV.list.map(() => el.dataset.v === '1'); mvRedraw(`[data-act="mv-all"][data-v="${el.dataset.v}"]`); },
+  'mv-go'() { mvGo(); },
   'rec-prev'() { recStep(-1); }, 'rec-next'() { recStep(1); },
   'rec-period'() { periodSheet(); },
   'rec-period-pick'(e, el) { rec.year = el.dataset.v === '1'; closeSheet(); recRedraw(); },
@@ -5868,7 +5907,7 @@ const acts = {
     const { id } = rec.action, e = recById(id);
     // 이번 주 기록은 기기에 남은 글(오늘 남길 것, 펼치기에서 쓴 내 생각)을 모아 보인 것이라, 지우면 그 글도 함께 지운다. 예시 기록은 지운 것으로만 표시해 두고 설정에서 되살린다
     if (e && e.live) {
-      if (LIVE) {
+      if (REC) {
         const all = readLive(), lessonId = Object.keys(all).find(k => 'live-' + k.replace(':', '-') === id);
         if (lessonId) {
           const row = all[lessonId], ans = readJson(K.answers);
