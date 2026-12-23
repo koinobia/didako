@@ -26,6 +26,7 @@
 <script src="widget-bridge.js"></script>
 <script src="info-tip.js"></script>
 <script src="family-push.js"></script>
+<script src="family-push-account.js"></script>
 <script src="family-vault.js"></script>
 <script src="family-subhead.js"></script>
 <script src="family-sample.js"></script>
@@ -5515,7 +5516,7 @@ function sbLost() {
 // 사용자 id를 그대로 기기에 두지 않고 SHA-256 앞 16자만 남긴다(V.sb). 남의 보관함에 올리지 않으려는 비교용
 async function sbHash(id) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(String(id))))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16); }
 async function sbMe() { const s = await sbSession(); if (!s) throw sbLost(); return { id: s.user.id, h: await sbHash(s.user.id), token: s.access_token }; }
-async function sbSignOut() { try { window.didakoPlace && window.didakoPlace.forget(); } catch (_) { /* 기억을 못 지워도 로그아웃한다 */ } try { await (await sbClient()).auth.signOut({ scope: 'local' }); } catch (_) { /* 이 기기의 세션만 지우면 된다(다른 기기의 같은 계정과 이 기기에 기억해 둔 다른 계정은 그대로) */ } }
+async function sbSignOut() { await FamilyPushAccount.clear({ app: 'didako', url: CFG.SUPABASE_URL, key: CFG.SUPABASE_KEY }); try { window.didakoPlace && window.didakoPlace.forget(); } catch (_) { /* 기억을 못 지워도 로그아웃한다 */ } try { await (await sbClient()).auth.signOut({ scope: 'local' }); } catch (_) { /* 이 기기의 세션만 지우면 된다(다른 기기의 같은 계정과 이 기기에 기억해 둔 다른 계정은 그대로) */ } }
 // 새 길 요청: apikey 헤더에는 publishable 키, Authorization에는 로그인 access_token. 오류는 postLive와 같은 모양(login · net · bad)
 async function sbFetch(path, opt) {
   const who = await sbMe(), e = epoch;
