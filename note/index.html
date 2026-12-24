@@ -213,6 +213,7 @@ body.tabs-off .stickbar { bottom: env(safe-area-inset-bottom, 0px); }
 @media (max-width: 999px) and (prefers-reduced-motion: reduce) { .topbar { transition: none; } }
 /* 따라 하기(guide.js) 중에는 위·아래 막대를 늘 보이게: 안내가 가리키는 탭이 스크롤로 숨지 않게 */
 html.kg-on body.tabs-off .topbar, html.kg-on body.tabs-off .tabs { transform: none; }
+.kg { --kg-c: #6B4A2E; }   /* 따라 하기 방울 색: 디다코 갈색(2026-12-24, 공용 family-guide.css가 이 색 하나로 방울을 그린다) */
 
 /* 시안 보기 설정(톱니, 데모에만 있다) */
 .gear { position: fixed; top: 0; right: 0; z-index: 30; width: 44px; height: 44px; padding: 3px 0 0; display: flex; align-items: flex-start; justify-content: center; background: none; border: 0; color: var(--ink-2); opacity: .6; }
