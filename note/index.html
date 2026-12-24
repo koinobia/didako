@@ -164,7 +164,7 @@ body.tabs-off .stickbar { bottom: env(safe-area-inset-bottom, 0px); }
 .topbar-in { position: relative; max-width: var(--w-shell); height: 100%; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: .6em; }   /* 막대 높이 52px · 좌우 여백 16px · 칸 사이 .6em은 코이데와 같다(가족 앱 공용 규칙 48번) */
 .brand { display: inline-flex; align-items: center; gap: .45em; padding: .3em 0; min-height: 44px; font: 400 1rem var(--f-body); white-space: nowrap; color: var(--ink); text-decoration: none; }
 .topnav { display: flex; align-items: center; gap: .2em; margin-left: 1.2em; }
-@media (min-width: 1000px) { .col.more { max-width: var(--w-shell); } }   /* 첫 화면(탭 화면) 폭 1160px: 코이데 노트와 같다. 하위 페이지는 .col의 640px(--w-page) */
+@media (min-width: 1000px) { .col.more { max-width: var(--w-shell); } }   /* 첫 화면(탭 화면) 폭 1004px: 코이데 노트와 같다. 하위 페이지는 .col의 640px(--w-page) */
 .tm { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 12px; border-radius: 10px; background: none; border: 0; font: 500 .875rem var(--f-body); color: var(--ink-2); white-space: nowrap; text-decoration: none; }
 /* 위쪽 메뉴 글자 모양(.topnav 안 .tm)은 공용 family-subhead.js가 정한다. 아래 .tm는 설정 톱니(.tm.ic-btn)를 위한 것 */
 .tm.ic-btn { width: 44px; padding: 0; color: var(--ink); margin-left: auto; font-size: 1rem; }
@@ -434,7 +434,7 @@ html.kg-on body.tabs-off .topbar, html.kg-on body.tabs-off .tabs { transform: no
 .pcard .d { font-size: .8125rem; color: var(--ink-2); }
 .pcard.on { background: var(--accent-soft); border-color: transparent; }   /* 지금 펴 둔 지난 질문 */
 .pcard .pq { font: 700 1.0625rem/1.35 var(--f-body); }
-/* 넓은 화면: 옆 칸과 가운데 내용을 한 틀로 묶어 위쪽 메뉴 줄 안쪽 폭(1160px, --w-shell)으로 가운데에 둔다. 옆 칸과 내용 사이는 32px, 내용은 옆 칸 바로 곁에 붙는다 */
+/* 넓은 화면: 옆 칸과 가운데 내용을 한 틀로 묶어 위쪽 메뉴 줄 안쪽 폭(1004px, --w-shell)으로 가운데에 둔다. 옆 칸과 내용 사이는 32px, 내용은 옆 칸 바로 곁에 붙는다 */
 .t8 { display: flex; align-items: flex-start; gap: 32px; max-width: var(--w-shell); margin: 0 auto; padding: 0 16px; }
 .t8-list { flex: 0 0 300px; width: 300px; position: sticky; top: 68px; height: calc(100vh - 84px); margin-top: 16px; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 10px 14px; }
 .t8-list .lbl { font-weight: 700; font-size: .8125rem; margin: 6px 2px 8px; color: var(--ink-2); }
@@ -945,7 +945,9 @@ label.wr-row > input, label.vc > input { position: absolute; inset: 0; width: 10
 .xpk .pv { display: block; font-size: .875rem; color: var(--ink-2); }
 /* 넓은 화면(T1 ~ T6): 왼쪽 탐구 목록, 가운데 본문, (하나씩 쓰기) 오른쪽 단계 목록 */
 .xw { display: flex; align-items: stretch; gap: 32px; max-width: var(--w-shell); margin: 0 auto; padding: 0 16px; min-height: calc(100vh - 52px); }
-.xw.has-r { gap: 16px; }   /* 오른쪽 단계 목록이 있으면 가운데가 너무 좁아지지 않게 사이를 줄인다 */
+.xw.has-r { gap: 16px; }   /* 오른쪽 단계 목록이 있으면 가운데가 너무 좁아지지 않게 사이와 양옆 목록 폭을 줄인다 */
+.xw.has-r .xw-l { flex-basis: 240px; width: 240px; }
+.xw.has-r .xw-r { flex-basis: 220px; width: 220px; }
 .xw-l { flex: 0 0 300px; width: 300px; align-self: flex-start; position: sticky; top: 68px; height: calc(100vh - 84px); margin-top: 16px; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 10px 14px; }
 .xw-r { flex: 0 0 280px; width: 280px; align-self: flex-start; position: sticky; top: 68px; height: calc(100vh - 84px); margin-top: 16px; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 12px 0; }
 .xw-r .xfd .tt span { white-space: normal; line-height: 1.4; }
